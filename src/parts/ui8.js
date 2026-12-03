@@ -34,7 +34,7 @@ function scopeTick(dt){ const turn = (keys.ArrowLeft || keys.KeyA ? 1 : 0) - (ke
   SCOPE.vy += (turn * 1.4 * k - SCOPE.vy) * Math.min(1, dt * 6); SCOPE.vp += (tilt * 1.0 * k - SCOPE.vp) * Math.min(1, dt * 6); yaw += SCOPE.vy * dt; pitch = clamp(pitch + SCOPE.vp * dt + joy.y * dt * -k, -1.2, 1.0); yaw -= joy.x * dt * k;
   if (Math.abs(camera.fov - SCOPE.fov) > .01){ camera.fov += (SCOPE.fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
   camera.position.set(px, camY, pz); camera.rotation.set(pitch, yaw, 0); camera.updateMatrixWorld();
-  if ((frame % 6) === 0){ scRay.setFromCamera(scV, camera); const targets = [WORLD.mesh, FRREG.mesh, PLREG.mesh, WN.mesh, BFLD.mesh].filter(Boolean); const hit = scRay.intersectObjects(targets)[0]; const bearing = ((-yaw * 180 / PI) % 360 + 360) % 360, card = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(bearing / 45) % 8];
+  if ((frame % 6) === 0){ scRay.setFromCamera(scV, camera); scRay.ray.origin.y += liftAt(px, camY, pz); const targets = [WORLD.mesh, FRREG.mesh, PLREG.mesh, WN.mesh, BFLD.mesh].filter(Boolean); const hit = scRay.intersectObjects(targets)[0]; const bearing = ((-yaw * 180 / PI) % 360 + 360) % 360, card = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(bearing / 45) % 8];
     let txt = `Bearing ${Math.round(bearing)}° ${card} · magnification ×${(70 / camera.fov).toFixed(1)}`;
     if (hit){ const d = hit.distance, vx = hit.point.x, vz = hit.point.z; let best = null, bd = 1e9; for (const s of SIGHTS2()){ const dd = Math.hypot(vx - s.x, vz - s.z); if (dd < s.r && dd < bd){ bd = dd; best = s; } }
       txt = `${best ? `<b style="font-size:17px">${best.n}</b><br>${best.info ? best.info() + '<br>' : ''}` : ''}${(d / 1066.8).toFixed(1)} versts away · ${txt}`; }

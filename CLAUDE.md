@@ -13,7 +13,7 @@ Read this before changing anything. The game is large (about 840 KB of JavaScrip
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `ui8`.
+  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -30,6 +30,15 @@ Read this before changing anything. The game is large (about 840 KB of JavaScrip
 - `floorH(x,z)` asks `GROUND_FNS` in order and the **first defined value wins**. Regional terrains (Ugra, Wolf's Nest, French, Poles) register first; `BASEH` (the estate hills and the outer rolling country) registers last.
 - `SURF` holds extra walkable surfaces such as stairs, mine galleries and the bridge.
 - `addCol(x0,x1,z0,z1,y0,y1,off)` adds a height-aware collider. The default `y0` is `-100`, so in the mine (feet below -5.5) only colliders with an explicit `y0` count.
+
+### Relief: the logic is flat, the drawing is raised
+- The house stands on a 9 m ridge and the village rolls below it, but **only in the picture**. Positions, `floorH`, colliders, hotspots and saves all stay on the flat plane, so place new things at the height they would have on level ground.
+- `landH(x,z)` is the height added when drawing. `liftAt(x,y,z)` is the same, but underground (`y < -1.2` inside `RELIEF.deep`) it is the ridge height, so the cellars and mine rise in one piece.
+- `relief.js` hooks `THREE.Material.prototype.onBeforeCompile`. A material that sets its own `onBeforeCompile` is **not** raised. `renderer.render` is wrapped to raise the camera, sun and top-level point lights for the frame.
+- Buildings stand on level plots taken from `VIL.huts`, `KAM.huts`, `QTR.houses`, `ROOFED` and any collider at least 2.9 m each way. A large new building needs one of these, or it will be bent by the slope.
+- Long flat meshes present at load are subdivided to follow the ground. Ones added later are not.
+- The relief is 0 at the redoubts and on the battlefields, except for Kamenka itself, behind the lines in the `def` field. The camera is not raised in battle.
+- `LAND` is something else: the landing of the main staircase, in base.html.
 
 ### World registries
 - Zones: `ZONE_FNS`, `ZONES[name] = [title, blurb]`, and `INDOOR`, which turns off snowfall.
@@ -71,6 +80,7 @@ Wrap them:
 | defenses | three redoubts (`DEF`), upgrade levels 1–3 (`G.def.level`, `applyDef`) |
 | factions | French (`FRC`) and Poles (`PLC`): their terrain (`makeRegion`), camps, garrisons; `FACT`, inter-faction fights, raids, the `french`, `poles`, `def`, `defN` and `defE` fields, War Council (K) |
 | ui8 | tower lift, free-look telescope (`SCOPE`, `scopeOn`, T for the pocket glass), seasons (`SEASON`, `applySeason`, N) |
+| relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Battle fields
 

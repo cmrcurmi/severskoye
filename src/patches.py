@@ -51,3 +51,21 @@ rep("""  bctx.textAlign = 'center'; bctx.font = `italic ${Math.round(s * 6.4)}px
   for (const r of DEF.redoubts){ bctx.save(); bctx.translate(toX(r.x), toY(r.z)); bctx.rotate(PI / 4); bctx.fillStyle = G.def.level >= 3 ? '#4a4c52' : '#7a5a30'; bctx.fillRect(-9, -9, 18, 18); bctx.restore(); } bctx.restore();
   bctx.textAlign = 'center'; bctx.font = `600 ${Math.max(22, Math.round(s * 9))}px ${SERIF}`;
   for (const [txt, x, z] of MAPLABELS){ bctx.lineWidth = 6;""")
+# relief.js: the ground sheet is replaced by a finer one, and cutscenes say what they are looking at
+rep("const ground = new THREE.Mesh(gg, M.snow); ground.receiveShadow = true; scene.add(ground);","const ground = new THREE.Mesh(gg, M.snow); ground.receiveShadow = true; scene.add(ground); GROUND = ground;")
+rep("const SURF = [];","const SURF = []; let GROUND = null;")
+rep("camera.position.set(...c.p); camera.lookAt(...c.l); }","camera.position.set(...c.p); camera.lookAt(...c.l); CINE.look = c.l; }")
+# H calls Orlik to wherever you stand, and puts you in the saddle
+rep("else toast('Orlik waits at the hitching rail in the stable yard, west of the forecourt.'); }", "else callHorse(); }")
+rep("function dismount(stay){\n", """function callHorse(){
+  if (mounted || !started || noteOpen || CINE.on || BATTLE.on || SCOPE.on) return;
+  if (feetY < -1 || INDOOR.has(zoneAt(px, pz, feetY))){ toast('Orlik cannot come to you in here. Step outside and call again.'); return; }
+  let spot = null; mounted = true; for (let r = 0; r <= 4 && !spot; r++) for (let k = 0; k < (r ? 12 : 1); k++){ const x = px + Math.cos(k * PI / 6) * r, z = pz + Math.sin(k * PI / 6) * r; if (!blocked(x, z) && Math.abs(floorH(x, z) - feetY) < .7){ spot = [x, z]; break; } } mounted = false;
+  if (!spot){ toast('There is no room for Orlik here. Step into the open and call again.'); return; }
+  horse.g.position.set(spot[0], 0, spot[1]); horse.g.rotation.y = yaw + PI; mount();
+}
+function dismount(stay){
+""")
+rep("Mount or dismount Orlik, the Count’s horse, who waits in the stable yard", "Call Orlik, the Count’s horse, to you and mount, wherever you are out of doors; again to dismount")
+rep('<button id="sabreBtn">Sabre</button>', '<button id="horseBtn">Horse</button><button id="sabreBtn">Sabre</button>')
+rep("$('sabreBtn').addEventListener('click',", "$('horseBtn').addEventListener('click', () => { if (!started || mapOpen || ledgerOpen) return; if (mounted) dismount(); else callHorse(); });\n$('sabreBtn').addEventListener('click',")
