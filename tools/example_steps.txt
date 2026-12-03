@@ -1,0 +1,3 @@
+[('js', "__T.setPos(0, 62, 0, 0.1)"), ('js', "__T.anim(1)"), ('shot', 'front_of_house'),
+ ('js', "__T.ev('G.army.cmd = true; BATTLE.start({ field: \"poles\" }); document.getElementById(\"bgo\").click(); for (let k = 0; k < 600; k++){ bStep(.05); bDraw(.05); } JSON.stringify(BATTLE.units.map(u => [u.name, aliveN(u), u.state]))')"),
+ ('shot', 'battle')]

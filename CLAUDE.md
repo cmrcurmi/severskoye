@@ -1,0 +1,105 @@
+# CLAUDE.md: how this codebase works
+
+Read this before changing anything. The game is large (about 840 KB of JavaScript in one page), and most of its systems hook into one another.
+
+## Build
+
+- `python3 build.py` produces `index.html` from three inputs:
+  1. `src/base.html`
+  2. `src/patches.py`, run with `exec`. It calls `rep(old, new)`, which **asserts that the old text exists exactly once**. Base text contains curly apostrophes (’) and `’` escapes. Copy them exactly or the assert fails.
+  3. `src/parts/*.js`, in the order of the `PARTS` list in `build.py`. They are inserted just before the marker `/* ------------------------------------------------------------------ simulation */`.
+- **Exception:** `world0.js` is inserted by `patches.py` *before tree generation*, because trees sit on its terrain function `BASEH`.
+- **Order matters.** Later parts use globals from earlier ones:
+  - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
+  - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
+  - `outlaw` gives `WN` and `OUT`.
+  - `grounds`, then `defenses`, then `factions`, then `ui8`.
+- **Never edit `index.html` directly.**
+
+## Core conventions (defined in base.html)
+
+### Scene helpers
+- Primitives: `B(w,h,d,mat,x,y,z,parent,cast)`, `cyl(rt,rb,h,mat,x,y,z,parent,seg)`, `sph`, `plane(w,h,mat,x,y,z,ry,parent)`, `rod`, `prism(w,h,len,mat)`, `grp(x,z,ry,y)`, `column(...)`.
+- Materials and textures: `mat(color,opts)`, `LIN(hex)` (returns a linear `THREE.Color`), `canvasTex`, `worldUV`, and the shared materials `M.*` and `PMAT.*`.
+- **Draw calls are the main performance cost** (about 5,800 at the front of the house).
+  - Merge static geometry with `mergeGeos(list)`, `mergeDeep(group)` or `mergeStatic(firstChildIndex)`.
+  - Use instancing for crowds (`Crowd`, `Herd`).
+  - `mergeStatic` only merges plain meshes that are direct children of the scene. To protect a mesh from merging, set `userData.dynamic = true` (it is animated) or `userData.keep = true`.
+
+### Ground and collision
+- `floorH(x,z)` asks `GROUND_FNS` in order and the **first defined value wins**. Regional terrains (Ugra, Wolf's Nest, French, Poles) register first; `BASEH` (the estate hills and the outer rolling country) registers last.
+- `SURF` holds extra walkable surfaces such as stairs, mine galleries and the bridge.
+- `addCol(x0,x1,z0,z1,y0,y1,off)` adds a height-aware collider. The default `y0` is `-100`, so in the mine (feet below -5.5) only colliders with an explicit `y0` count.
+
+### World registries
+- Zones: `ZONE_FNS`, `ZONES[name] = [title, blurb]`, and `INDOOR`, which turns off snowfall.
+- Hotspots: `hotspots.push({x,z,y?,r,label,title,text,stats?,choices})`, or `hot(x,z,title,text,{r})`. Choices are `{label, fn, disabled?}`, rendered by `openNote` (digit keys 1–7 also choose).
+- `ANIM`: callbacks run every frame.
+
+### Extending existing functions
+Wrap them:
+
+```js
+{ const _ro = rollover; rollover = function(){ _ro(); /* more */ }; }
+```
+
+- This only works for **function declarations**, not `const` arrow functions.
+- Watch the temporal dead zone: code that runs while the script is still loading cannot touch a `const` declared in a later part.
+- `try { SEASON... } catch` is used in one place for exactly this reason.
+
+## State
+
+- The game state `G` is saved to localStorage under `severskoye-estate-v3`. One day of game time is 75 seconds, and `rollover()` runs once per game day.
+- State added after launch is created lazily so old saves still load: `ensureArmy`, `ensureOutlaw`, `ensureWar`, `ensureDef`, `G.qtr`, `G.mine`, `G.fam`. These are re-run through the `applyWorld` wrapper.
+- Seasons: `G.seasonSel` is `'auto'` or a season name, applied by `applySeason()`.
+
+## The parts
+
+| file | what it does |
+|---|---|
+| world0 | `HILLS`, `estH`, `outerH`, `BASEH`, `WORLD` bounds |
+| crowd | instanced `Crowd` (people) and `Herd` (horses), `mergeStatic`, `underGround` |
+| terrain | Ugra battlefield (`BFLD`, `bfH`), horizon hills ring, crows |
+| mine | three levels under the house, veins that regrow, fire-setting, seam fires, pithead |
+| glue5 | mine zones, deep-ground colliders, lantern, snow drifts |
+| house2 | dome, balustrade, statues, lions, fountain, garden colonnade; the Count's family (`FAM`) |
+| village5 | New Quarter (`QTR`), street crowds (`FOLK`, which can be struck with the sabre), loyalty and justified discipline |
+| army2 | the battalion: `FORM` formations, `SMOKE`, `gunSound`, drill, soldiers' offences, Army panel (U) |
+| battle | the tactical battle engine: `BATTLE`, `BFIELDS`, `FLD`, `UT`, river and fort crossing, breaching and storming walls, morale, the Count's presence, the battle interface |
+| outlaw | the Wolf's Nest (`WN`, `wnH`), its garrison, raids (`OUT`), the `fort` field |
+| grounds | railed enclosure (`GRD`), gates with iron plates, hedges, parterres, temple on Krasnaya Gorka |
+| defenses | three redoubts (`DEF`), upgrade levels 1–3 (`G.def.level`, `applyDef`) |
+| factions | French (`FRC`) and Poles (`PLC`): their terrain (`makeRegion`), camps, garrisons; `FACT`, inter-faction fights, raids, the `french`, `poles`, `def`, `defN` and `defE` fields, War Council (K) |
+| ui8 | tower lift, free-look telescope (`SCOPE`, `scopeOn`, T for the pocket glass), seasons (`SEASON`, `applySeason`, N) |
+
+## Battle fields
+
+A field in `BFIELDS` is an object with these keys:
+
+```
+id, title, h(x,z), x0,x1,z0,z1, mesh, woods, obj{x,z,r}, cover[{x,z,r,side,mult}],
+river?, fort?{x,z,R,step,segs}, deploy{x,z,f}, cam, pExit, eExit, retire, centre, leave,
+prepare(), reset(), brief(), opening, setup({P,E,...}), ai(), check(...), end(...)
+```
+
+- `setup` creates the enemy units with `E(name, kind, n, look, x, z, form, extra)`.
+- The player's units are deployed automatically at `deploy`.
+- `ai()` runs twice a second. `check()` returns true (win), false (loss) or null (continue).
+- Start a battle with `BATTLE.start({field})`.
+- While `BATTLE.on`, the main loop calls `battleUpdate` and normal input is gated.
+
+## Content guidelines
+
+The game is historically grounded: Kaluga province in 1812, after Maloyaroslavets. Kaluga has no mountains, only rolling hills.
+
+- Punishments and violence are shown cinematically and cut away before anything happens. There is no gore.
+- No romantic or sexual content between the lord and serfs, because serfs could not consent.
+
+## Testing
+
+See README. The test hook is `window.__T`:
+- `ev(code)` runs code inside the game's scope.
+- `setPos(x, z, yaw, pitch, feetY)` moves the player.
+- `anim(seconds)` steps the simulation.
+
+To test a battle, call `bStep(.05)` and `bDraw(.05)` in a loop.
