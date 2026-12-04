@@ -15,7 +15,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -99,7 +99,7 @@ Wrap them:
 | battle | the tactical battle engine: `BATTLE`, `BFIELDS`, `FLD`, `UT`, river and fort crossing, breaching and storming walls, morale, the Count's presence, the battle interface |
 | outlaw | the Wolf's Nest (`WN`, `wnH`), its garrison, raids (`OUT`), the `fort` field |
 | grounds | railed enclosure (`GRD`), gates with iron plates, hedges, parterres, temple on Krasnaya Gorka |
-| defenses | three redoubts (`DEF`), upgrade levels 1–3 (`G.def.level`, `applyDef`) |
+| defenses | three redoubts (`DEF`), their section by distance from the parapet (`RDT.h`, `RDT.S`; the ground is a sheet over a hole, `redoubtGround`), upgrade levels 1–3 (`G.def.level`, `applyDef`) |
 | factions | French (`FRC`) and Poles (`PLC`): their terrain (`makeRegion`), camps, garrisons; `FACT`, inter-faction fights, raids, the `french`, `poles`, `def`, `defN` and `defE` fields, War Council (K) |
 | ui8 | tower lift, free-look telescope (`SCOPE`, `scopeOn`, T for the pocket glass), seasons (`SEASON`, `applySeason`, N) |
 | outposts | redoubt garrisons and their officers (`POST`), and the enemy camps' reaction to the Count (`CAMPS`, `campTick`): challenge, alarm and pursuit, capture |
@@ -123,6 +123,7 @@ Wrap them:
 | country | the country between the armies: roads (`CTY.roads`, `ctyRoad`), farms (`FARMS`, `farmOps`), the Half-Way Inn (`INN`), travellers (`TRV`, `KINDT`), copses and the forest at the edge (`ctyPlot`, `trunkAt`); `ctySee(objs, x, z, r)` draws things only when near; its people are entries in `CAST` |
 | nature | grass, flowers, bushes and boulders laid round the Count (`Scatter`; `bare(x, z)` says where nothing grows), the water (`WATERS`, `waterAt`, `WATERM`), wading and wetness (`G.wet`, `fireNear`) |
 | estate | the Grand Ballroom (`BR`), a ball in progress (`BALL`, `ballStart`, `waltz`), the guests (`LADIES`, `GUESTS`, `G.lov`, `G.soc`), the Great Cascade (`CASC`), the maze; `PADS` are level plots that relief.js reads |
+| camps | the armies behind the three enemy camps (`CANT`, bounds `ANX` in world0): tents, guns, companies of 100 that aim and fire by volleys when the camp is alarmed (`CAMPS[k].ann`) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world

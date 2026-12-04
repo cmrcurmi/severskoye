@@ -66,7 +66,7 @@ function campBeaten(c){ const F = FACT[c.k], st = F.st, k = c.dead || 0; st.str 
 function campTaken(c){ const F = FACT[c.k], horsed = mounted; if (SCOPE.on) scopeOff(); campStand(c); c.calm = 3; const sum = Math.min(c.ransom, Math.max(30, Math.round(G.treasury * .25))), r = DEF.redoubts[c.home];
   const home = () => fadeJump(() => { if (mounted) dismount(true); px = r.hx; pz = r.hz; yaw = r.face; pitch = 0; feetY = floorH(px, pz); camY = feetY + 1.62; horse.g.position.set(-13.1, 0, 25.5); horse.g.rotation.y = -PI / 2; if (typeof guardsTeleport === 'function') guardsTeleport(); save(); });
   captureNote(c.k, c.cap, sum, home, horsed); }
-function campTick(c, dt){ const F = FACT[c.k], st = F.st, dx = px - F.x, dz = pz - F.z, d = Math.hypot(dx, dz), e = d - c.R, P = c.crowd().p;
+function campTick(c, dt){ const F = FACT[c.k], st = F.st, dx = px - F.x, dz = pz - F.z, d = Math.hypot(dx, dz), e = Math.min(d - c.R, c.ann ? cantD(c.ann, px, pz) : 1e9), P = c.crowd().p;
   if (c.calm > 0){ c.calm -= dt; return; } /* just released: the fade home is still running */
   if (G.day - (st.taken === undefined ? -99 : st.taken) < 8 || st.str < 25 || e > 130){ if (c.lv) { if (c.lv === 2 && e > 130 && CB.f.some(f => f.camp === c && alive(f))) toast(`${F.who[0].toUpperCase() + F.who.slice(1)} give up the chase and turn back to their camp.`); campStand(c); } return; }
   if (!c.lv){ if (e > 80) return; c.lv = 1; c.t = 0; let best = null, bd = 1e9; for (const m of c.men()){ const q = P[m.i], l = Math.hypot(q.x - px, q.z - pz); if (q.vis && l < bd){ bd = l; best = q; } } if (best) campSay(c, best, c.call[0]); SMOKE.puff(F.x + dx / d * c.R, c.h(F.x + dx / d * c.R, F.z + dz / d * c.R) + 3, F.z + dz / d * c.R, 2); gunSound(1, e + 10);

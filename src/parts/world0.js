@@ -11,3 +11,7 @@ const WORLD = { x0: -1640, x1: 1780, z0: -1660, z1: 1260, inn: [-900, 1000, -960
 /* the fortress stands on a hill of its own, as high as the house, west of the drill ground, with a low valley between */
 const FKR = { x: -430, z: 120, a: 130, b: 110, H: 9, x0: -640, x1: -226, z0: -78, z1: 312 };
 const inFK = (x, z) => x > FKR.x0 && x < FKR.x1 && z > FKR.z0 && z < FKR.z1;
+
+/* the armies behind the enemy camps (camps.js): x0, x1, z0, z1. No trees are planted here */
+const ANX = { french: [-62, 186, -1212, -1112], poles: [1136, 1262, 46, 202], wolf: [-1142, -1058, 520, 622] };
+const inAnx = (x, z) => { for (const k in ANX){ const r = ANX[k]; if (x > r[0] - 3 && x < r[1] + 3 && z > r[2] - 3 && z < r[3] + 3) return true; } return false; };
