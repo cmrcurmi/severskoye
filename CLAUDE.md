@@ -14,7 +14,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -119,6 +119,7 @@ Wrap them:
 | school | the General's book and field days (`LSN`, the `school` field at `TRG`), and the General at his table |
 | fortress | the great fortress west of the drill ground (`FKR` in world0, its ground in factions): walls offset from `FKR.poly`, `fkWall` blocks the parapet and ditch, buildings inside (`FKR.blds`), the dais |
 | host | the brigade of 2,400 (`HOST`, `G.brig`): `mkHost` makes a company of 100 as one draw call, posed by swapping its geometry; `hostOps` are the Count's words to all of them |
+| country | the country between the armies: roads (`CTY.roads`, `ctyRoad`), farms (`FARMS`, `farmOps`), the Half-Way Inn (`INN`), travellers (`TRV`, `KINDT`), copses and the forest at the edge (`ctyPlot`, `trunkAt`); `ctySee(objs, x, z, r)` draws things only when near; its people are entries in `CAST` |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world
