@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------ the house made splendid: dome, balustrade, statues, lions, fountain, garden colonnade; and the family of the house */
 const FAM_FLAG = { m: null }; // the flag on the dome
 const H2N0 = scene.children.length;
+const muse = i => ({ coat: '#fff', long: '#fff', gown: true, legs: 'dark', hair: '#fff', bun: i % 2 === 0 });
 function statue(o, x, y, z, ry, s = 1){ const fg = makeFigure(o); fg.g.traverse(c => { if (c.isMesh) c.material = M.marble; }); fg.g.position.set(x, y, z); fg.g.rotation.y = ry; fg.g.scale.setScalar(s); scene.add(fg.g); mergeDeep(fg.g); fg.g.traverse(c => { c.userData.dynamic = false; }); fg.g.userData.dynamic = false; return fg.g; }
 {
   /* the great dome over the ballroom, on a drum ringed with columns */
@@ -21,7 +22,6 @@ function statue(o, x, y, z, ry, s = 1){ const fg = makeFigure(o); fg.g.traverse(
     const rg = new THREE.BoxGeometry(L + .1, .14, .26); rg.rotateY(-Math.atan2(z1 - z0, x1 - x0)); rg.translate((x0 + x1) / 2, EXT_H + .76, (z0 + z1) / 2); rail.push(rg); };
   run(-15.4, 10.4, 15.4, 10.4); run(-15.4, -10.4, 15.4, -10.4); run(-15.4, -10.4, -15.4, 10.4); run(15.4, -10.4, 15.4, 10.4);
   for (const [l, m] of [[bal, M.white], [rail, M.trim], [urnG, M.marble]]){ const o = new THREE.Mesh(mergeGeos(l), m); o.castShadow = true; scene.add(o); }
-  const muse = i => ({ coat: '#fff', long: '#fff', gown: true, legs: 'dark', hair: '#fff', bun: i % 2 === 0 });
   [-13, -9.5, 9.5, 13].forEach((x, i) => statue(muse(i), x, EXT_H + .8, 10.4, 0, 1.15));
   [-13, 13].forEach((x, i) => statue(muse(i + 1), x, EXT_H + .8, -10.4, PI, 1.15));
   /* the perron: stone lions guarding the portico steps */

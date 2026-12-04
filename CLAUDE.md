@@ -15,7 +15,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -122,6 +122,7 @@ Wrap them:
 | host | the brigade of 2,400 (`HOST`, `G.brig`): `mkHost` makes a company of 100 as one draw call, posed by swapping its geometry; `hostOps` are the Count's words to all of them |
 | country | the country between the armies: roads (`CTY.roads`, `ctyRoad`), farms (`FARMS`, `farmOps`), the Half-Way Inn (`INN`), travellers (`TRV`, `KINDT`), copses and the forest at the edge (`ctyPlot`, `trunkAt`); `ctySee(objs, x, z, r)` draws things only when near; its people are entries in `CAST` |
 | nature | grass, flowers, bushes and boulders laid round the Count (`Scatter`; `bare(x, z)` says where nothing grows), the water (`WATERS`, `waterAt`, `WATERM`), wading and wetness (`G.wet`, `fireNear`) |
+| estate | the Grand Ballroom (`BR`), a ball in progress (`BALL`, `ballStart`, `waltz`), the guests (`LADIES`, `GUESTS`, `G.lov`, `G.soc`), the Great Cascade (`CASC`), the maze; `PADS` are level plots that relief.js reads |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world

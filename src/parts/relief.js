@@ -16,7 +16,7 @@ RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
   const raw = [], bb = new THREE.Box3(), pad = (a, b, c, d) => { if (b < x0 || a > x1 || d < z0 || c > z1) return; if (ridge.some(r => a >= r[0] && b <= r[1] && c >= r[2] && d <= r[3])) return; raw.push([a, b, c, d]); };
   for (const h of [...VIL.huts, ...KAM.huts]){ bb.setFromObject(h.g); pad(bb.min.x, bb.max.x, bb.min.z, bb.max.z); }
   for (const h of QTR.houses) pad(h.x - 4, h.x + 4, h.z - 4, h.z + 4);
-  for (const r of ROOFED) pad(...r);
+  for (const r of ROOFED) pad(...r); for (const r of PADS) pad(...r);
   pad(55, 100.5, 24.5, 61); pad(SX - 8, SX + 8, -42, -32); pad(SX + 13, SX + 21, -42, -34); pad(170.5, 201.5, 42.5, 62.5);
   for (const c of colliders){ const w = c.x1 - c.x0, d = c.z1 - c.z0; if (w >= 2.9 && d >= 2.9 && w < 40 && d < 40 && c.y1 > -1) pad(c.x0, c.x1, c.z0, c.z1); }
   for (const r of raw){ r[0] -= .9; r[1] += .9; r[2] -= .9; r[3] += .9; }
