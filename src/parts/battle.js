@@ -14,7 +14,7 @@ const BATTLE = { on: false, units: [], sel: null, speed: 1, paused: true, t: 0, 
 }
 /* how many men stand on the field for each one the fields were first drawn up with */
 BATTLE.S = isTouch ? 1.5 : 2.5; /* the enemy brings more than that. A field may override it with foe */
-const FOEK = { wolf: 2.1, french: 2.4, poles: 3, hq: 1 }, BIG = (n, f) => Math.round(n * BATTLE.S * (FOEK[f] || 1.5) / 10) * 10;
+const FOEK = { wolf: 2.5, french: 2.8, poles: 3.4, hq: 1.15 }, BIG = (n, f) => Math.round(n * BATTLE.S * (FOEK[f] || 1.5) / 10) * 10;
 /* the fields on which the battalion can fight */
 const BFIELDS = {};
 BFIELDS.ugra = { id: 'ugra', river: true, h: (x, z) => bfH(x, z), x0: BFLD.x0, x1: BFLD.x1, z0: BFLD.z0, z1: BFLD.z1, get mesh(){ return BFLD.mesh; }, get woods(){ return BFLD.woods; }, obj: { x: BFLD.farm.x, z: BFLD.farm.z, r: 17 }, pExit: [-238, BFLD.z1 + 20], eExit: [-300, BFLD.z0 - 20], retire: [-238, -168], centre: [-290, -280], deploy: { x: -238, z: -188, f: PI } };
@@ -35,7 +35,7 @@ function fortGap(u, x, z){ const F = FLD.fort, i0 = inFort(u.cx, u.cz); const ou
   let best = null, bd = 1e9; for (const sg of F.segs){ if (!segOpen(sg, u.side)) continue; const [ox, oz] = out(sg, F.R + 9), [ix, iz] = out(sg, F.R - 9); const d = i0 ? Math.hypot(ix - u.cx, iz - u.cz) + Math.hypot(x - ox, z - oz) : Math.hypot(ox - u.cx, oz - u.cz) + Math.hypot(x - ix, z - iz); if (d < bd){ bd = d; best = sg; } }
   if (best && (u.side === 'E' || bd < Math.hypot(x - u.cx, z - u.cz) * 1.7 + 90)) return best;
   for (const sg of F.segs){ const [ox, oz] = out(sg, F.R + 9); const d = Math.hypot(ox - (i0 ? x : u.cx), oz - (i0 ? z : u.cz)); if (d < bd || !best){ bd = d; best = sg; } } return best; }
-function bMkUnit(o){ const T2 = UT[o.kind]; if (o.kind !== 'lord' && !o.exact){ o.n = Math.round(o.n * BATTLE.S * (o.side === 'E' && !T2.gun ? CMP.fight ? 1.15 : { ugra: 1.2, def: 2.1, defN: 2.4, defE: 3, poles: 2.4, french: 1.9, fort: 1.7 }[FLD.id] || 1 : 1)); if (T2.gun) o.guns = (o.guns || 1) * 2; } const u = Object.assign({ id: BATTLE.units.length, men: [], guns: [], f: o.side === 'P' ? PI : 0, form: 'line', order: null, path: [], morale: 60, state: 'ok', reload: R(0, 3), fireAtWill: true, kills: 0, lastHit: -99, lastShot: -99, tired: 0, still: 0, charging: 0, rallyT: -99 }, o, { guns: [], men: [] });
+function bMkUnit(o){ const T2 = UT[o.kind]; if (o.kind !== 'lord' && !o.exact){ o.n = Math.round(o.n * BATTLE.S * (o.side === 'E' && !T2.gun ? CMP.fight ? 1.15 : { ugra: 1.2, def: 2.5, defN: 2.8, defE: 3.4, poles: 2.2, french: 1.8, fort: 1.7 }[FLD.id] || 1 : 1)); if (T2.gun) o.guns = (o.guns || 1) * 2; } const u = Object.assign({ id: BATTLE.units.length, men: [], guns: [], f: o.side === 'P' ? PI : 0, form: 'line', order: null, path: [], morale: 60, state: 'ok', reload: R(0, 3), fireAtWill: true, kills: 0, lastHit: -99, lastShot: -99, tired: 0, still: 0, charging: 0, rallyT: -99 }, o, { guns: [], men: [] });
   u.T = T2; const crowd = T2.horse ? BATTLE.C.rid : u.side === 'P' ? BATTLE.C.pf : BATTLE.C.ef; u.crowd = crowd;
   for (let k = 0; k < o.n; k++){ if (crowd.n >= crowd.max || (T2.horse && BATTLE.C.herd.n >= BATTLE.C.herd.max)) break; const ci = crowd.add(...o.look(k)); const hi = T2.horse ? BATTLE.C.herd.add() : -1; const [x, z] = FORM.world(u.cx, u.cz, u.f, FORM.slots(u.form, o.n)[k] || [0, 0]); Object.assign(crowd.p[ci], { x, z, y: FH(x, z), vis: true, down: 0, pose: 0, ry: u.f }); if (hi >= 0) Object.assign(BATTLE.C.herd.p[hi], { x, z, y: FH(x, z), vis: true, down: 0, ry: u.f }); u.men.push({ ci, hi, alive: true }); }
   if (T2.gun) for (let k = 0; k < (o.guns || 1); k++) u.guns.push(BATTLE.mkGun(u.side === 'E'));
@@ -53,7 +53,8 @@ function bSetup(ex){ BATTLE.units = []; for (const k of ['pf', 'ef', 'rid']){ BA
   const D = FLD.deploy || { x: -238, z: -188, f: PI }; const DP = (lat, back) => FORM.world(D.x, D.z, D.f, [lat, back]);
   if (FLD.own) FLD.own({ P, a, MIL, GRN, JAG, COS, CREW }); else {
   { const q = DP(26, 0); P('First Company', 'inf', 44, MIL, q[0], q[1], 'column', { f: D.f }); } { const q = DP(0, 0); P('Second Company', 'inf', 44, MIL, q[0], q[1], 'column', { f: D.f }); } { const q = DP(-26, 0); P('Grenadiers', 'gren', 44, GRN, q[0], q[1], 'column', { mb: 10, f: D.f }); } { const q = DP(62, -14); P('Jägers', 'jag', 30, JAG, q[0], q[1], 'skirmish', { f: D.f }); }
-  { const q = DP(-62, 14); P('Cossack Sotnia', 'cav', 26, COS, q[0], q[1], 'line', { mb: 5, f: D.f }); } { const q = DP(0, 22); P('The Battery', 'art', 12, CREW, q[0], q[1], 'line', { guns: 2, f: D.f }); } }
+  { const q = DP(-62, 14); P('Cossack Sotnia', 'cav', 26, COS, q[0], q[1], 'line', { mb: 5, f: D.f }); } { const q = DP(0, 22); P('The Battery', 'art', 12, CREW, q[0], q[1], 'line', { guns: 2, f: D.f }); }
+  if (!FLD.river){ for (const [nm, l, b] of [['The Kaluga Regiment, First Battalion', 40, 46], ['The Kaluga Regiment, Second Battalion', -40, 46]]){ const q = DP(l, b); P(nm, 'inf', 44, k => ['#2a4632', '#ece8dc', '#161616'], q[0], q[1], 'column', { f: D.f }); } } }
   { const q = DP(0, FLD.own ? 24 : 14); BATTLE.lord = bMkUnit({ side: 'P', name: 'The Count and his escort', kind: 'lord', n: 7, look: k => k === 0 ? ['#1e3a28', '#d8d4c4', '#1a1a1a'] : ['#5a6a5a', '#d8d4c4', '#1a1a1a'], cx: q[0], cz: q[1], f: D.f, form: 'column', morale: 90 }); }
   if (0){ P('First Company', 'inf', 44, MIL, -262, -188, 'column'); P('Second Company', 'inf', 44, MIL, -238, -188, 'column'); P('Grenadiers', 'gren', 44, GRN, -214, -188, 'column', { mb: 10 }); P('Jägers', 'jag', 30, JAG, -286, -196, 'skirmish');
   P('Cossack Sotnia', 'cav', 26, COS, -190, -178, 'line', { mb: 5 }); P('The Battery', 'art', 12, CREW, -238, -170, 'line', { guns: 2 });
@@ -160,7 +161,7 @@ function bStep(dt){ BATTLE.t += dt; if ((BATTLE.t * 2 | 0) !== ((BATTLE.t - dt) 
   const P = U.filter(u => u.side === 'P' && u.kind !== 'lord'), E = U.filter(u => u.side === 'E');
   const pUp = P.filter(u => isUp(u) && u.state !== 'rout').length, eAl = E.reduce((a, u) => a + (isUp(u) && u.state !== 'rout' ? aliveN(u) : 0), 0), eN = E.reduce((a, u) => a + u.n0, 0);
   const farmHeld = !!FLD.obj && P.some(u => isUp(u) && u.state !== 'rout' && atFarm(u.cx, u.cz)) && !E.some(u => isUp(u) && u.state !== 'rout' && Math.hypot(u.cx - FLD.obj.x, u.cz - FLD.obj.z) < FLD.obj.r * 2);
-  if (!BATTLE.over){ const res = FLD.check ? FLD.check({ P, E, pUp, eAl, eN, farmHeld, dt }) : null; if (res === true || (res === null && (eAl < eN * .2 || farmHeld || E.every(u => !isUp(u) || u.state === 'rout')))) bEnd(true); else if (res === false || pUp === 0) bEnd(false); }
+  if (!BATTLE.over){ const res = FLD.check ? FLD.check({ P, E, pUp, eAl, eN, farmHeld, dt }) : null; if (res !== true && P.reduce((a, u) => a + aliveN(u), 0) < P.reduce((a, u) => a + u.n0, 0) * .12) bEnd(false); else if (res === true || (res === null && (eAl < eN * .2 || farmHeld || E.every(u => !isUp(u) || u.state === 'rout')))) bEnd(true); else if (res === false || pUp === 0) bEnd(false); }
 }
 /* drawing the men */
 function bDraw(dt){ const U = BATTLE.units;

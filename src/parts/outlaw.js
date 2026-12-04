@@ -1,13 +1,13 @@
 function cap1(t){ return t[0].toUpperCase() + t.slice(1); }
 /* ------------------------------------------------------------------ the Wolf's Nest: an outlaw army's stronghold in the forest six versts to the south-west */
-const WN = { x: -680, z: 430, R: 46, step: 1.5, n: 24, segs: [], rx0: -900, rx1: -440, rz0: 210, rz1: 650 };
-WN.gateA = Math.atan2(296 - WN.z, -548 - WN.x);
+const WN = { x: -980, z: 490, R: 46, step: 1.5, n: 24, segs: [], rx0: -1200, rx1: -740, rz0: 270, rz1: 710 };
+WN.gateA = Math.atan2(356 - WN.z, -848 - WN.x);
 function wnH(x, z){ if (x < WN.rx0 || x > WN.rx1 || z < WN.rz0 || z > WN.rz1) return 0;
   const ex = Math.min(1, Math.max(0, Math.min(x - WN.rx0, WN.rx1 - x, z - WN.rz0, WN.rz1 - z) / 40)); const d = Math.hypot(x - WN.x, z - WN.z);
   const hill = 10 * Math.exp(-(Math.max(d, WN.R + 8) ** 2) / (2 * 80 * 80)), roll = 1.6 * Math.sin(x * .031 + .7) * Math.cos(z * .027) + 1.1 * Math.sin((x - z) * .019);
   return Math.max(0, hill + roll * Math.min(1, Math.max(0, (d - WN.R - 10) / 30)) + .4) * ex + outerH(x, z) * (1 - ex); }
 const WNN0 = scene.children.length;
-Object.assign(ZONES, { wolfwood: ['The Forest of the Wolf\u2019s Nest', 'Old spruce forest a verst south-west of the manor, with a sledge track running through it to an outlaw fortress on its hill.'], kampath: ['The Kamenka Track', 'The sledge track from Kamenka into the forest: the road the outlaws take when they come raiding.'] });
+Object.assign(ZONES, { wolfwood: ['The Forest of the Wolf\u2019s Nest', 'Old spruce forest two versts south-west of the manor, with a sledge track running through it to an outlaw fortress on its hill.'], kampath: ['The Kamenka Track', 'The sledge track from Kamenka into the forest: the road the outlaws take when they come raiding.'] });
 ZONE_FNS.unshift((x, z) => x > WN.rx0 && x < WN.rx1 && z > WN.rz0 && z < WN.rz1 ? 'wolfwood' : (x > -440 && x < -60 && z > 245 && z < 560) ? 'kampath' : null);
 GROUND_FNS.push((x, z) => (x > WN.rx0 && x < WN.rx1 && z > WN.rz0 && z < WN.rz1) ? wnH(x, z) : undefined);
 {
@@ -16,17 +16,17 @@ GROUND_FNS.push((x, z) => (x > WN.rx0 && x < WN.rx1 && z > WN.rz0 && z < WN.rz1)
   for (let i = 0; i < p.count; i++){ const x = p.getX(i) + (WN.rx0 + W / 2), z = p.getZ(i) + (WN.rz0 + D / 2); p.setXYZ(i, x, wnH(x, z) + .03, z); } g.computeVertexNormals(); worldUV(g, 0, 0, 0, 8);
   const tm = new THREE.Mesh(g, M.snow); tm.receiveShadow = true; tm.userData.keep = true; scene.add(tm); WN.mesh = tm; WORLD.regions.push([WN.rx0, WN.rx1, WN.rz0, WN.rz1]);
   /* the forest that hides it: spruce all round, and copses on the approach */
-  WN.woods = [[-640, 335, 20], [-590, 395, 16], [-735, 320, 22], [-600, 470, 18]];
+  WN.woods = [[-940, 395, 20], [-890, 455, 16], [-1035, 380, 22], [-900, 530, 18]];
   const crowns = [], trunks = [], cone = new THREE.ConeGeometry(1, 1, 7), tk = new THREE.CylinderGeometry(.18, .26, 1, 5);
   const tree = (x, z, s) => { const y = wnH(x, z); const c1 = cone.clone(); c1.scale(2.4 * s, 7 * s, 2.4 * s); c1.translate(x, y + 5.2 * s, z); crowns.push(c1); const c2 = cone.clone(); c2.scale(1.7 * s, 5 * s, 1.7 * s); c2.translate(x, y + 8.2 * s, z); crowns.push(c2); const t1 = tk.clone(); t1.scale(s, 2.4 * s, s); t1.translate(x, y + 1.2 * s, z); trunks.push(t1); };
-  const appr = (x, z) => { const ax = -548, az = 296, bx = WN.x, bz = WN.z, vx = bx - ax, vz = bz - az, u = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz), 0, 1); return Math.hypot(x - (ax + vx * u), z - (az + vz * u)); };
-  for (let k = 0; k < 1300; k++){ const x = R(WN.rx0 + 10, WN.rx1 - 10), z = R(WN.rz0 + 10, WN.rz1 - 10), d = Math.hypot(x - WN.x, z - WN.z); if (d < 105) continue; if (appr(x, z) < 55 && d < 230) continue; if (x > -560 && z < 330) continue; tree(x, z, R(.8, 1.3)); }
+  const appr = (x, z) => { const ax = -848, az = 356, bx = WN.x, bz = WN.z, vx = bx - ax, vz = bz - az, u = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz), 0, 1); return Math.hypot(x - (ax + vx * u), z - (az + vz * u)); };
+  for (let k = 0; k < 1300; k++){ const x = R(WN.rx0 + 10, WN.rx1 - 10), z = R(WN.rz0 + 10, WN.rz1 - 10), d = Math.hypot(x - WN.x, z - WN.z); if (d < 105) continue; if (appr(x, z) < 55 && d < 230) continue; if (x > -860 && z < 390) continue; tree(x, z, R(.8, 1.3)); }
   for (const [cx, cz, r] of WN.woods) for (let k = 0; k < r * 1.6; k++){ const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * r; tree(cx + Math.cos(a) * d, cz + Math.sin(a) * d, R(.7, 1.1)); }
   for (let k = 0; k < 140; k++){ const a = rnd() * PI * 2, d = R(120, 330), x = -230 + Math.cos(a) * d * 1.2, z = 470 + Math.sin(a) * d * .5; if (x > -60 || z < 270 || x < -440) continue; tree(x, z, R(.8, 1.2)); }
   scene.add(new THREE.Mesh(mergeGeos(crowns), M.spruce)); scene.add(new THREE.Mesh(mergeGeos(trunks), M.bark));
   /* the sledge track from Kamenka */
-  const track = [[-62, 244], [-150, 290], [-260, 322], [-380, 330], [-470, 318], [-548, 296], [WN.x + Math.cos(WN.gateA) * (WN.R + 6), WN.z + Math.sin(WN.gateA) * (WN.R + 6)]];
-  const tg = []; for (let k = 0; k < track.length - 1; k++){ const [x0, z0] = track[k], [x1, z1] = track[k + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 6); for (let j = 0; j < n; j++){ const u0 = j / n, u1 = (j + 1) / n, xa = x0 + (x1 - x0) * u0, za = z0 + (z1 - z0) * u0, xb = x0 + (x1 - x0) * u1, zb = z0 + (z1 - z0) * u1, b = new THREE.PlaneGeometry(Math.hypot(xb - xa, zb - za) + .6, 3.4); b.rotateX(-PI / 2); b.rotateY(-Math.atan2(zb - za, xb - xa)); b.translate((xa + xb) / 2, Math.max(wnH((xa + xb) / 2, (za + zb) / 2), 0) + .05, (za + zb) / 2); tg.push(b); } }
+  const track = [[-62, 244], [-150, 290], [-260, 322], [-380, 334], [-540, 338], [-700, 350], [-848, 356], [WN.x + Math.cos(WN.gateA) * (WN.R + 6), WN.z + Math.sin(WN.gateA) * (WN.R + 6)]];
+  const tg = []; for (let k = 0; k < track.length - 1; k++){ const [x0, z0] = track[k], [x1, z1] = track[k + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 6); for (let j = 0; j < n; j++){ const u0 = j / n, u1 = (j + 1) / n, xa = x0 + (x1 - x0) * u0, za = z0 + (z1 - z0) * u0, xb = x0 + (x1 - x0) * u1, zb = z0 + (z1 - z0) * u1, b = new THREE.PlaneGeometry(Math.hypot(xb - xa, zb - za) + .6, 3.4); b.rotateX(-PI / 2); b.rotateY(-Math.atan2(zb - za, xb - xa)); b.translate((xa + xb) / 2, Math.max(wnH((xa + xb) / 2, (za + zb) / 2), BASEH((xa + xb) / 2, (za + zb) / 2)) + .07, (za + zb) / 2); tg.push(b); } }
   const tr = new THREE.Mesh(mergeGeos(tg), M.trampled); tr.receiveShadow = true; scene.add(tr);
   /* the palisade, in twenty-four sections, with a gate-tower facing the estate */
   const logM = mat('#5a4430', { roughness: .95 }), walkM = M.darkwood || logM, step = WN.step;
@@ -58,7 +58,7 @@ GROUND_FNS.push((x, z) => (x > WN.rx0 && x < WN.rx1 && z > WN.rz0 && z < WN.rz1)
   mergeDeep(C);
   WN.fires = []; for (const [dx, dz] of [[-12, 4], [12, 12], [0, -18], [-18, 24], [20, -20]]){ const [x, z] = at(dx, dz), y = wnH(x, z); B(1.4, .3, 1.4, mat('#ff7a2a', { emissive: '#ff4a10' }), x, y, z); pointLight(x, y + 1.2, z, .9, 14, '#ff9040'); WN.fires.push([x, z]); }
   /* the Cossack picket that watches the Wolf's Nest for the Count */
-  { const x = -545, z = 296, y = wnH(x, z); B(1.2, .3, 1.2, mat('#ff7a2a', { emissive: '#ff5a1a' }), x + 2, y, z + 1); pointLight(x + 2, y + 1, z + 1, .7, 9, '#ff9a4a'); const ck = makeFigure({ coat: '#1e2a4a', legs: 'boots', hat: 'fur', beard: 'short', musket: true }); ck.g.position.set(x, y, z); ck.g.rotation.y = WN.gateA + PI / 2 - PI; scene.add(ck.g); WN.picket = ck; }
+  { const x = -845, z = 356, y = wnH(x, z); B(1.2, .3, 1.2, mat('#ff7a2a', { emissive: '#ff5a1a' }), x + 2, y, z + 1); pointLight(x + 2, y + 1, z + 1, .7, 9, '#ff9a4a'); const ck = makeFigure({ coat: '#1e2a4a', legs: 'boots', hat: 'fur', beard: 'short', musket: true }); ck.g.position.set(x, y, z); ck.g.rotation.y = WN.gateA + PI / 2 - PI; scene.add(ck.g); WN.picket = ck; }
 }
 mergeStatic(WNN0);
 { const objs = scene.children.slice(WNN0); let lv = null; ANIM.push(() => { const v = (BATTLE.on && FLD && FLD.id === 'fort') || (!BATTLE.on && (Math.hypot(px - WN.x, pz - WN.z) < 640 || SCOPE.on)); if (v !== lv){ lv = v; objs.forEach(o => { if (!o.userData.wnHide) o.visible = v; }); WN.segs.forEach(sg => { sg.mesh.visible = v && !sg.open; }); } }); }
@@ -83,7 +83,7 @@ ensureOutlaw();
 { const _aw = applyWorld; applyWorld = function(){ _aw(); ensureOutlaw(); }; }
 const OUT = { pending: null };
 function outlawReport(){ const o = G.outlaw, f = Math.round; return `<b>Strength</b><span>about ${f(o.str)} men</span><b>On the palisade</b><span>${f(o.str * .32)} muskets in four sectors</span><b>Guns</b><span>${o.str > 150 ? 'two, in the gate-towers' : 'one'}</span><b>Horse</b><span>${f(o.str * .08)} riders</span><b>Their spirit</b><span>${o.mor > 60 ? 'bold' : o.mor > 40 ? 'steady' : 'shaken'}</span>`; }
-hotspots.push({ pos: () => ({ x: -544, y: wnH(-544, 296), z: 296 }), r: 3, label: 'Speak with', title: 'Yesaul Gordei Ponomarev’s Picket',
+hotspots.push({ pos: () => ({ x: -844, y: wnH(-844, 356), z: 356 }), r: 3, label: 'Speak with', title: 'Yesaul Gordei Ponomarev’s Picket',
   text: () => `A fire in the snow at the edge of the forest, a picketed horse and four Cossacks of the battalion’s sotnia, watching the Wolf’s Nest a verst away through the trees. The yesaul has counted the smoke of their fires every morning since October. “It is a proper fortress, your Excellency: a palisade of whole pines, towers, two guns from the Smolensk road, and an ataman who was a sergeant in the Tenginsky Regiment before he deserted. Deserters, runaways, French stragglers and every thief in three districts. They will raid us again; they always do.”`,
   stats: outlawReport,
   choices: () => { const o = G.outlaw, a = G.army; return [
@@ -109,9 +109,9 @@ function raidPlunder(n, kept){ const g = Math.min(G.grain, R(12, 24)), money = M
 ANIM.push(() => { if (OUT.pending && !noteOpen && !BATTLE.on && !CINE.on && started && !mapOpen) raidNote(OUT.pending); });
 /* the field of battle before the Wolf's Nest */
 const UT_E = { sp: .9, rng: 280, rel: 12, acc: 0, mel: .2, fire: true, gun: true }; UT.eart = UT_E;
-BFIELDS.fort = { id: 'fort', title: 'The Storming of the Wolf’s Nest', h: wnH, x0: -880, x1: -470, z0: 240, z1: 630, get mesh(){ return WN.mesh; }, woods: [[-640, 335, 20], [-590, 395, 16], [-735, 320, 22], [-600, 470, 18]],
-  fort: { x: WN.x, z: WN.z, R: WN.R, step: WN.step, segs: WN.segs }, obj: { x: WN.x, z: WN.z, r: 14 }, pExit: [-478, 244], eExit: [-870, 620], retire: [-525, 280], centre: [-640, 400], leave: [-540, 290, yawTo(WN.x + 540, WN.z - 290)],
-  deploy: { x: WN.x + Math.cos(WN.gateA) * 245, z: WN.z + Math.sin(WN.gateA) * 245, f: Math.atan2(-Math.cos(WN.gateA), -Math.sin(WN.gateA)) }, cam: { x: -560, z: 315, yaw: Math.atan2(1, -1) + .1, dist: 150, pitch: .85 },
+BFIELDS.fort = { id: 'fort', title: 'The Storming of the Wolf’s Nest', h: wnH, x0: -1180, x1: -770, z0: 300, z1: 690, get mesh(){ return WN.mesh; }, woods: [[-940, 395, 20], [-890, 455, 16], [-1035, 380, 22], [-900, 530, 18]],
+  fort: { x: WN.x, z: WN.z, R: WN.R, step: WN.step, segs: WN.segs }, obj: { x: WN.x, z: WN.z, r: 14 }, pExit: [-778, 304], eExit: [-1170, 680], retire: [-825, 340], centre: [-940, 460], leave: [-840, 350, yawTo(WN.x + 840, WN.z - 350)],
+  deploy: { x: WN.x + Math.cos(WN.gateA) * 245, z: WN.z + Math.sin(WN.gateA) * 245, f: Math.atan2(-Math.cos(WN.gateA), -Math.sin(WN.gateA)) }, cam: { x: -860, z: 375, yaw: Math.atan2(1, -1) + .1, dist: 150, pitch: .85 },
   prepare(){ WN.segs.forEach(sg => { sg.open = false; sg.hp = sg.gate ? 12 : 18; sg.mesh.visible = true; }); },
   reset(){ WN.segs.forEach(sg => { sg.open = false; sg.hp = sg.gate ? 12 : 18; sg.mesh.visible = true; }); },
   brief(){ const o = G.outlaw; return `<h2>The Storming of the Wolf’s Nest</h2><p>The battalion has marched through the forest by night and forms up at Ponomarev’s picket at dawn. A verst away on its hill stands the Wolf’s Nest: a ring of sharpened pines twice a man’s height, with a walkway behind it, towers, and a gate facing you. Some ${Math.round(o.str)} outlaws hold it: musketeers on the palisade, two guns in the gate-towers, a mob of runaways and the ataman’s own guard in reserve, horsemen behind the gate, and marksmen in the copse before the walls.</p>
@@ -124,7 +124,7 @@ BFIELDS.fort = { id: 'fort', title: 'The Storming of the Wolf’s Nest', h: wnH,
     E('The Runaway Mob', 'mob', Math.round(64 * k), OUT_LOOK, F.x - 6, F.z + 10, 'mob', { m: o.mor - 6, home: [F.x - 6, F.z + 10] });
     E('The Ataman’s Guard', 'des', Math.round(32 * k), OUT_LOOK, F.x + Math.cos(WN.gateA) * 10, F.z + Math.sin(WN.gateA) * 10, 'line', { m: o.mor + 18, home: [F.x + Math.cos(WN.gateA) * 10, F.z + Math.sin(WN.gateA) * 10], f: Math.atan2(Math.cos(WN.gateA), Math.sin(WN.gateA)), guard: true });
     { const x = F.x + Math.cos(WN.gateA) * (F.R - 14), z = F.z + Math.sin(WN.gateA) * (F.R - 14); E('The Ataman’s Horse', 'ecav', Math.round(26 * k), OUT_LOOK, x, z, 'line', { m: o.mor + 5, home: [x, z], f: WN.gateA }); }
-    E('Outlaw Marksmen', 'reb', Math.round(28 * k), OUT_LOOK, -640, 335, 'skirmish', { m: o.mor - 4, home: [-640, 335], f: Math.atan2(-548 + 640, 296 - 335) }); },
+    E('Outlaw Marksmen', 'reb', Math.round(28 * k), OUT_LOOK, -940, 395, 'skirmish', { m: o.mor - 4, home: [-940, 395], f: Math.atan2(-848 + 940, 356 - 395) }); },
   ai(){ const U = BATTLE.units, E = U.filter(u => u.side === 'E' && isUp(u) && u.state !== 'rout'), P = U.filter(u => u.side === 'P' && isUp(u) && u.state !== 'rout' && u.kind !== 'lord'), F = FLD.fort;
     const nearP = (x, z, list = P) => { let b = null, bd = 1e9; for (const v of list){ const d = Math.hypot(v.cx - x, v.cz - z); if (d < bd){ bd = d; b = v; } } return [b, bd]; };
     const inside = P.filter(v => inFort(v.cx, v.cz)), breaches = F.segs.filter(sg => sg.open);

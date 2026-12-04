@@ -14,7 +14,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -44,6 +44,11 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 - The tunnel to the headquarters (`RELIEF.deep2`, x 4 to 24, z -176 to -68) comes down evenly from 9 to 0 when `y < -1.2`. The rule is written twice, in `liftAt` and in the shader's `landAt`; change both.
 - The relief is 0 at the headquarters, at the redoubts and on the battlefields, except for Kamenka itself, behind the lines in the `def` field. The camera is not raised in battle.
 - `LAND` is something else: the landing of the main staircase, in base.html.
+
+### The edge of the world
+- `WORLD` holds the bounds. Inside `WORLD.inn` the ground is one fine sheet; outside it is coarse 240 m `WORLD.tiles`, shown only when near.
+- A region with its own ground must be in `GROUND_FNS` and `WORLD.regions` before `WORLD.mesh` is built in `factions.js`.
+- The fortress hill is real height (9 m), not relief: `FKR.d(x, z)` is the distance from the trace, negative inside.
 
 ### Below ground
 - `wwDeep()` says whether the Count is in the war works (`wwIn` holds the boxes). There, colliders with the default `y0` are ignored, the light is dim, and `camera.far` is short. The mine has its own conditions in `mine.js` and `glue5.js`, which exclude `wwDeep()`.
@@ -112,6 +117,8 @@ Wrap them:
 | drill | soldiers' visible mistakes at drill (`DRL`, `DKIND`) |
 | tactics | what decides a battle (`tacFire`, `tacMel`, `bLos`, `bArc`, `tacStep`), the General's live advice (`SITS`, `LESS`), opening plans (`PLANS`), hard choices (`bChoice`), named men (`nameMen`, `G.school`), the review |
 | school | the General's book and field days (`LSN`, the `school` field at `TRG`), and the General at his table |
+| fortress | the great fortress west of the drill ground (`FKR` in world0, its ground in factions): walls offset from `FKR.poly`, `fkWall` blocks the parapet and ditch, buildings inside (`FKR.blds`), the dais |
+| host | the brigade of 2,400 (`HOST`, `G.brig`): `mkHost` makes a company of 100 as one draw call, posed by swapping its geometry; `hostOps` are the Count's words to all of them |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world

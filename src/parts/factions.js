@@ -10,16 +10,23 @@ function makeRegion(o){ const blend = (x, z) => { if (x < o.x0 || x > o.x1 || z 
   GROUND_FNS.push((x, z) => (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) ? o.h(x, z) : undefined); WORLD.regions.push([o.x0, o.x1, o.z0, o.z1]); return o; }
 /* the exercise ground at Loshki, where the General teaches: a plain, a long ridge across it, a knoll and a wood. l is across, f is towards the enemy */
 const TRG = { x: 690, z: -430 }; TRG.reg = makeRegion({ x0: 480, x1: 900, z0: -800, z1: -220, local: (x, z) => { const l = x - TRG.x, f = TRG.z - z, e = Math.min(1, Math.max(0, (175 - Math.abs(l)) / 60)); return 4 + 8.5 * Math.exp(-f * f / 1150) * e * e * (3 - 2 * e) + 5.5 * Math.exp(-((l - 110) ** 2 + (f - 190) ** 2) / 900) + .5 * Math.sin(x * .05) * Math.cos(z * .04); } });
+/* the fortress hill: a bastioned trace, with its ditch and glacis. d is the distance outside the line of the wall, less than nothing within */
+{ const { a, b } = FKR, g = 36, f = 15, e = 30, P = []; for (const [sx, sz, k] of [[1, -1, 0], [1, 1, 1], [-1, 1, 0], [-1, -1, 1]]){ const L = [[a, b - g], [a + f, b - g + 3], [a + e, b + e], [a - g + 3, b + f], [a - g, b]].map(([u, v]) => [FKR.x + sx * u, FKR.z + sz * v]); P.push(...(k ? L : L.reverse())); } FKR.poly = P; }
+FKR.d = (x, z) => { const P = FKR.poly; let m = 1e9, inn = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [x0, z0] = P[j], [x1, z1] = P[i], vx = x1 - x0, vz = z1 - z0, u = clamp(((x - x0) * vx + (z - z0) * vz) / (vx * vx + vz * vz), 0, 1); m = Math.min(m, Math.hypot(x - x0 - vx * u, z - z0 - vz * u)); if ((z0 > z) !== (z1 > z) && x < (x1 - x0) * (z - z0) / (z1 - z0) + x0) inn = !inn; } return inn ? -m : m; };
+FKR.R = 7.5; FKR.cut = 3.8; /* half the width of the road through the gate */
+FKR.prof = (d, s) => { const S2 = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }; return d < -22 ? FKR.H : d < -12 ? FKR.H + FKR.R * (d + 22) / 10 : d < 1.6 + s ? FKR.H + FKR.R : d < 18.6 + s ? 4.4 : 10.3 * (1 - S2((d - 19) / 44)); };
+FKR.h = (x, z, s = 0) => { const d = FKR.d(x, z); if (Math.abs(z - FKR.z) < FKR.cut + s * .4 && x > FKR.x + 60 && d > -24) return d < 20 ? FKR.H : FKR.H * (1 - clamp((d - 20) / 46, 0, 1)); return FKR.prof(d, s); };
+{ const o = FKR, st = 2.5, nx = Math.round((o.x1 - o.x0) / st), nz = Math.round((o.z1 - o.z0) / st), g = new THREE.PlaneGeometry(o.x1 - o.x0, o.z1 - o.z0, nx, nz); g.rotateX(-PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++){ const x = p.getX(i) + (o.x0 + o.x1) / 2, z = p.getZ(i) + (o.z0 + o.z1) / 2; p.setXYZ(i, x, o.h(x, z, 1) + .02, z); } g.computeVertexNormals(); worldUV(g, 0, 0, 0, 8); o.mesh = new THREE.Mesh(g, M.snow); o.mesh.receiveShadow = true; o.mesh.userData.keep = true; scene.add(o.mesh); GROUND_FNS.push((x, z) => inFK(x, z) ? o.h(x, z) : undefined); WORLD.regions.push([o.x0, o.x1, o.z0, o.z1]); }
 /* spruce and birch woods for the enemy country, merged */
 function woodsAt(list, hFn, avoid){ const crowns = [], trunks = [], cone = new THREE.ConeGeometry(1, 1, 7), tk = new THREE.CylinderGeometry(.18, .26, 1, 5);
   for (const [cx, cz, r, n] of list) for (let k = 0; k < n; k++){ const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (avoid && avoid(x, z)) continue; const y = hFn(x, z), s = R(.75, 1.25);
     const c1 = cone.clone(); c1.scale(2.4 * s, 7 * s, 2.4 * s); c1.translate(x, y + 5.2 * s, z); crowns.push(c1); const c2 = cone.clone(); c2.scale(1.7 * s, 5 * s, 1.7 * s); c2.translate(x, y + 8.2 * s, z); crowns.push(c2); const t1 = tk.clone(); t1.scale(s, 2.4 * s, s); t1.translate(x, y + 1.2 * s, z); trunks.push(t1); }
   scene.add(new THREE.Mesh(mergeGeos(crowns), M.spruce)); scene.add(new THREE.Mesh(mergeGeos(trunks), M.bark)); }
 /* ---- the French at Dobroye: a redoubt of earth on a hill, round the ruins of a burned manor ---- */
-const FRC = { x: 60, z: -760, R: 40, step: 2.78, n: 24, segs: [] };
+const FRC = { x: 60, z: -1060, R: 40, step: 2.78, n: 24, segs: [] };
 FRC.gateA = Math.atan2(0 - FRC.z, 0 - FRC.x) * 0 + Math.atan2(-300 - FRC.z, -20 - FRC.x);
 const FRN0 = scene.children.length;
-const FRREG = makeRegion({ x0: -160, x1: 280, z0: -960, z1: -560, local: (x, z) => { const d = Math.hypot(x - FRC.x, z - FRC.z); return 7 * Math.exp(-(Math.max(d, FRC.R + 8) ** 2) / (2 * 75 * 75)) + 1.5 * Math.sin(x * .027) * Math.cos(z * .031) * Math.min(1, Math.max(0, (d - FRC.R - 10) / 30)) + 1.5; } });
+const FRREG = makeRegion({ x0: -160, x1: 280, z0: -1260, z1: -860, local: (x, z) => { const d = Math.hypot(x - FRC.x, z - FRC.z); return 7 * Math.exp(-(Math.max(d, FRC.R + 8) ** 2) / (2 * 75 * 75)) + 1.5 * Math.sin(x * .027) * Math.cos(z * .031) * Math.min(1, Math.max(0, (d - FRC.R - 10) / 30)) + 1.5; } });
 const frH = FRREG.h;
 { const earth = EARTHM, gabM = mat('#6a5a3e', { roughness: 1, side: THREE.DoubleSide }), gi = ((Math.round((FRC.gateA + PI * 2) / (PI * 2 / FRC.n) - .5)) % FRC.n + FRC.n) % FRC.n; FRC.gi = gi;
   const sh = new THREE.Shape(); sh.moveTo(-3.4, 0); sh.lineTo(3.4, 0); sh.lineTo(1.0, 3.1); sh.lineTo(-1.4, 3.1); sh.lineTo(-3.4, 0);
@@ -44,9 +51,9 @@ const frH = FRREG.h;
 }
 mergeStatic(FRN0);
 /* ---- the Poles at Kremenki: a lancers' bivouac in a burned village ---- */
-const PLC = { x: 780, z: 120 };
+const PLC = { x: 1080, z: 120 };
 const PLN0 = scene.children.length;
-const PLREG = makeRegion({ x0: 560, x1: 1000, z0: -100, z1: 340, local: (x, z) => 2.2 + 2.0 * Math.sin(x * .021 + .5) * Math.cos(z * .018) + 1.2 * Math.sin((x - z) * .013) });
+const PLREG = makeRegion({ x0: 860, x1: 1300, z0: -100, z1: 340, local: (x, z) => 2.2 + 2.0 * Math.sin(x * .021 + .5) * Math.cos(z * .018) + 1.2 * Math.sin((x - z) * .013) });
 const plH = PLREG.h;
 { const C = new THREE.Group(); scene.add(C);
   for (const [dx, dz] of [[-24, -18], [-10, -20], [6, -18], [22, -20], [-20, 16], [-4, 18], [14, 16], [28, 14]]){ const x = PLC.x + dx, z = PLC.z + dz, y = plH(x, z); B(1.3, 6.5, 1.3, brickM, x, y, z, C); B(6, .5, 5, charM, x + 1.5, y, z + 1, C); for (let k = 0; k < 4; k++){ const b = B(.28, .28, 5, charM, x + R(-3, 3), y - .04, z + R(-2, 2), C); b.rotation.y = rnd() * 3; } }
@@ -63,10 +70,17 @@ const plH = PLREG.h;
 }
 mergeStatic(PLN0); const PLN1 = scene.children.length;
 /* the land between: one sheet of rolling country, under every region that has ground of its own */
-{ const { x0, x1, z0, z1 } = WORLD, st = 6, nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); g.rotateX(-PI / 2); const p = g.attributes.position;
+{ const [x0, x1, z0, z1] = WORLD.inn, st = 6, nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); g.rotateX(-PI / 2); const p = g.attributes.position;
   const inReg = (x, z) => WORLD.regions.some(r => x > r[0] + 1 && x < r[1] - 1 && z > r[2] + 1 && z < r[3] - 1) || (x > BFLD.x0 - 29 && x < BFLD.x1 + 29 && z > BFLD.z0 - 29 && z < BFLD.z1 + 29);
   for (let i = 0; i < p.count; i++){ const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i) + (z0 + z1) / 2, h = BASEH(x, z); p.setXYZ(i, x, inReg(x, z) ? -1.5 : h < .06 ? -.06 : h + .02, z); }
-  g.computeVertexNormals(); worldUV(g, 0, 0, 0, 8); const m = new THREE.Mesh(g, M.snow); m.receiveShadow = true; m.userData.keep = true; scene.add(m); WORLD.mesh = m; }
+  g.computeVertexNormals(); worldUV(g, 0, 0, 0, 8); const m = new THREE.Mesh(g, M.snow); m.receiveShadow = true; m.userData.keep = true; scene.add(m); WORLD.mesh = m;
+  /* and beyond it, squares that are drawn only when they are near */
+  const C = 240, SP = 12, tiles = WORLD.tiles = []; for (let cx = WORLD.x0 - 300; cx < WORLD.x1 + 300; cx += C) for (let cz = WORLD.z0 - 300; cz < WORLD.z1 + 300; cz += C){ const n = C / SP, pos = [], ix = [], id = new Map(); const out = (x, z) => !(x > x0 - .1 && x < x1 + .1 && z > z0 - .1 && z < z1 + .1), deepR = (x, z) => WORLD.regions.some(r => x > r[0] + 7 && x < r[1] - 7 && z > r[2] + 7 && z < r[3] - 7);
+    const X = []; for (let i = 0; i <= n; i++) X.push(cx + i * SP); const Z = []; for (let j = 0; j <= n; j++) Z.push(cz + j * SP); for (const e of [x0, x1]) if (e > cx && e < cx + C && !X.includes(e)) X.push(e); for (const e of [z0, z1]) if (e > cz && e < cz + C && !Z.includes(e)) Z.push(e); X.sort((a, b) => a - b); Z.sort((a, b) => a - b);
+    const vt = (i, j) => { const k = i * 100 + j; if (!id.has(k)){ id.set(k, pos.length / 3); pos.push(X[i], deepR(X[i], Z[j]) ? -1.5 : BASEH(X[i], Z[j]) + .02, Z[j]); } return id.get(k); };
+    for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++){ if (!out((X[i] + X[i + 1]) / 2, (Z[j] + Z[j + 1]) / 2)) continue; const a = vt(i, j), b = vt(i + 1, j), c = vt(i + 1, j + 1), d = vt(i, j + 1); ix.push(a, d, b, b, d, c); }
+    if (!ix.length) continue; const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); tg.setIndex(ix); tg.computeVertexNormals(); worldUV(tg, 0, 0, 0, 8); const tm = new THREE.Mesh(tg, M.snow); tm.userData.keep = tm.userData.dynamic = true; tm.visible = false; scene.add(tm); tiles.push({ m: tm, x: cx + C / 2, z: cz + C / 2 }); }
+  ANIM.push(() => { if (frame % 12) return; const c = BATTLE.on ? BATTLE.cam : { x: px, z: pz }, D = SCOPE.on ? 9999 : BATTLE.on || feetY > 15 ? 760 : 480; for (const q of tiles) q.m.visible = feetY > -3 && Math.hypot(q.x - c.x, q.z - c.z) < D; }); }
 GROUND_FNS.push((x, z) => { const h = BASEH(x, z); return h > .03 ? h : undefined; });
 /* the enemy garrisons, seen from a distance */
 function garrison(max, look, tall, ring, cx, cz, R0, hFn, fires){ const C = new Crowd(max, { musket: true, tallHat: tall }), men = [];
@@ -131,9 +145,9 @@ function raidPlunder2(p, kept){ if (p.f === 'wolf') return raidPlunder(p.n, kept
 woodsAt([[TRG.x - 135, TRG.z - 175, 26, 46]], TRG.reg.h);
 const FR_U = k => FR_LOOK(k), PL_U = k => PL_LOOK(k);
 BFIELDS.fort.lex = { horse: 'the ataman’s horsemen', guard: 'The Ataman’s Guard', mob: 'The runaway mob', wall: 'the walkway' };
-BFIELDS.french = { id: 'french', title: 'The Assault on the Redoubt at Dobroye', h: frH, x0: -120, x1: 240, z0: -940, z1: -505, get mesh(){ return FRREG.mesh; }, woods: FRC.woods,
+BFIELDS.french = { id: 'french', title: 'The Assault on the Redoubt at Dobroye', h: frH, x0: -120, x1: 240, z0: -1240, z1: -805, get mesh(){ return FRREG.mesh; }, woods: FRC.woods,
   fort: { x: FRC.x, z: FRC.z, R: FRC.R, step: FRC.step, segs: FRC.segs }, obj: { x: FRC.x, z: FRC.z, r: 13 }, lex: { horse: 'the chasseurs', guard: 'The French grenadiers', mob: 'The French reserve', wall: 'the rampart' },
-  pExit: [FRC.x - 40, -510], eExit: [FRC.x, -935], retire: [FRC.x - 40, -520], centre: [FRC.x, FRC.z + 80], leave: [-20, -280, yawTo(0, -1)],
+  pExit: [FRC.x - 40, -810], eExit: [FRC.x, -1235], retire: [FRC.x - 40, -820], centre: [FRC.x, FRC.z + 80], leave: [-20, -280, yawTo(0, -1)],
   get deploy(){ return { x: FRC.x + Math.cos(FRC.gateA) * 230, z: FRC.z + Math.sin(FRC.gateA) * 230, f: Math.atan2(-Math.cos(FRC.gateA), -Math.sin(FRC.gateA)) }; }, get cam(){ return { x: FRC.x + Math.cos(FRC.gateA) * 170, z: FRC.z + Math.sin(FRC.gateA) * 170, yaw: Math.atan2(Math.cos(FRC.gateA), Math.sin(FRC.gateA)), dist: 150, pitch: .85 }; },
   prepare(){ FRC.segs.forEach(sg => { sg.open = false; sg.hp = sg.gate ? 14 : 28; sg.mesh.visible = true; }); }, reset(){ this.prepare(); },
   brief(){ const s = G.war.french; return `<h2>The Assault on the Redoubt at Dobroye</h2><p>Cut off from the Grande Armée since Maloyaroslavets, some ${Math.round(s.str)} French have dug themselves into a ring redoubt of earth round the ruins of the Dobroye manor: veteran line infantry on the rampart, three guns, a company of grenadiers in reserve, voltigeurs in the woods before the ditch, and a troop of chasseurs à cheval. They are hungry, and they are good soldiers.</p><p>The rampart is earth, not timber: it will take long battering to breach, and the gate (a barricade of carts) is the weak point. Select the battery and press <b>Batter a breach</b>; or send a company to <b>storm</b> a section with ladders. Expect the chasseurs to ride at your guns, and the grenadiers to counter-attack at any breach. Take the ruins in the centre, or break them, to win.</p>`; },
@@ -148,8 +162,8 @@ BFIELDS.french = { id: 'french', title: 'The Assault on the Redoubt at Dobroye',
   ai(){ BFIELDS.fort.ai.call(this); },
   check({ P, E, eAl, eN }){ const held = P.some(u => isUp(u) && u.state !== 'rout' && Math.hypot(u.cx - FRC.x, u.cz - FRC.z) < 13) && !E.some(u => isUp(u) && u.state !== 'rout' && Math.hypot(u.cx - FRC.x, u.cz - FRC.z) < 30); return held || eAl < eN * .18 ? true : null; },
   end({ won, lost, wounded, eDead }){ return warEnd('french', won, lost, wounded, eDead, 'The Redoubt at Dobroye is Taken', 'the redoubt is carried, the tricolour hauled down from its staff and the survivors marched off to Kaluga as prisoners. In the ruins are a regimental chest, a wagon of plunder from Moscow (church plate, furs, a gilt clock) and the colonel’s sword, which he surrenders to the Count in person.'); } };
-BFIELDS.poles = { id: 'poles', title: 'The Battle at Kremenki', h: plH, x0: 540, x1: 990, z0: -80, z1: 320, get mesh(){ return PLREG.mesh; }, woods: PLC.woods, obj: { x: PLC.x, z: PLC.z, r: 18 }, cover: [{ x: PLC.x, z: PLC.z, r: 34, side: 'E', mult: .6 }],
-  pExit: [545, 120], eExit: [985, 120], retire: [555, 120], centre: [PLC.x - 60, PLC.z], leave: [440, 60, yawTo(-1, 0)], deploy: { x: PLC.x - 210, z: PLC.z, f: PI / 2 }, cam: { x: PLC.x - 160, z: PLC.z + 10, yaw: -PI / 2, dist: 150, pitch: .85 },
+BFIELDS.poles = { id: 'poles', title: 'The Battle at Kremenki', h: plH, x0: 840, x1: 1290, z0: -80, z1: 320, get mesh(){ return PLREG.mesh; }, woods: PLC.woods, obj: { x: PLC.x, z: PLC.z, r: 18 }, cover: [{ x: PLC.x, z: PLC.z, r: 34, side: 'E', mult: .6 }],
+  pExit: [845, 120], eExit: [1285, 120], retire: [855, 120], centre: [PLC.x - 60, PLC.z], leave: [440, 60, yawTo(-1, 0)], deploy: { x: PLC.x - 210, z: PLC.z, f: PI / 2 }, cam: { x: PLC.x - 160, z: PLC.z + 10, yaw: -PI / 2, dist: 150, pitch: .85 },
   brief(){ const s = G.war.poles; return `<h2>The Battle at Kremenki</h2><p>Some ${Math.round(s.str)} Polish lancers of Prince Poniatowski’s corps have made a bivouac in the burned village of Kremenki, living off the country. Three squadrons of lancers, riflemen holding the ruins, and a light gun. They are the finest light horse in the French service, and they know it.</p><p>There are no walls here: this is a battle of horse against foot. <b>Form square</b> when the lancers come, and they will break on the bayonets; be caught in line or column and they will ride straight through you. Use the guns on the ruins and the riflemen, keep the Count near any company that wavers, then take the village.</p>`; },
   opening: 'The battalion deploys on the snow west of Kremenki. Pennons are moving in the village: the lancers are mounting.',
   setup({ E }){ const s = G.war.poles, k = clamp(s.str / 260, .35, 1.25) * .85, X = PLC.x, Z = PLC.z;

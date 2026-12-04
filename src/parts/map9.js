@@ -20,6 +20,7 @@ const PLACES = [
   { n: 'The Poles at Kremenki', x: PLC.x, z: PLC.z, k: 'f', go: 'Before Kremenki (the Poles)', t: () => campLine('poles') },
   { n: 'The Wolf’s Nest', x: WN.x, z: WN.z, k: 'f', go: 'Before the Wolf’s Nest', t: () => campLine('wolf') },
   ...DEF.redoubts.map((r, i) => ({ n: ['The Kamenka Redoubt', 'The North Redoubt', 'The Medyn Road Redoubt'][i], x: r.x, z: r.z, k: 'd', go: ['The Kamenka Redoubt', 'The North Redoubt', 'The Medyn Road Redoubt'][i], t: () => `${postN()} men and ${2 + G.def.level} guns. ${['', 'Field earthworks.', 'Abatis and palisades.', 'Armoured with iron.'][G.def.level]}` })),
+  { n: 'The Fortress', x: FKR.x, z: FKR.z, k: 'd', go: 'The Fortress', t: () => `${BRIG().men} men of the Kaluga brigade, behind brick and earth.` },
   { n: 'The New Quarter', x: 130, z: 185, k: 'e', go: 'The New Quarter', t: () => `${QTR.houses.length} households. The mood is ${moodWord(G.qtr.mood).toLowerCase()}.` },
   { n: 'Kamenka', x: KAM.x, z: 195, k: 'e', go: 'Kamenka', t: () => 'A hamlet across the high road, and the first place the outlaws make for.' },
   { n: 'The Cantonment', x: -150, z: -35, k: 'd', go: 'The Cantonment', t: () => `The battalion: ${G.army.men} men. ${G.army.cmd ? 'You are in command.' : 'You have not taken command (press U).'}` },
@@ -28,7 +29,7 @@ const PLACES = [
   { n: 'The Tower', x: TWR.x, z: TWR.z, k: 'e', go: 'The Top of the Tower', t: () => 'The belvedere, with the great telescope at the top.' },
   { n: 'The Ugra Valley', x: -300, z: -300, k: 'e', go: 'The Ugra Valley', t: () => 'The river, the ford, the bridge and the burned farm.' },
   { n: 'Krasnaya Gorka', x: HILLS[0][0], z: HILLS[0][1], k: 'e', go: 'Krasnaya Gorka', t: () => 'A round hill in the park, with a temple on top.' },
-  { n: 'Ponomarev’s Picket', x: -545, z: 296, k: 'd', go: 'Before the Wolf’s Nest', t: () => 'Cossacks, watching the Wolf’s Nest.' } ];
+  { n: 'Ponomarev’s Picket', x: -845, z: 356, k: 'd', go: 'Before the Wolf’s Nest', t: () => 'Cossacks, watching the Wolf’s Nest.' } ];
 for (const p of PLACES) if (p.go) p.to = (destOf(p.go) || []).slice(1);
 const PCOL = { e: '#6a4a22', d: '#2a5a3a', f: '#a02018' };
 function travelTo(d){ if (mounted) dismount(true); px = d[0]; pz = d[1]; yaw = d[2]; pitch = 0; feetY = d[3] !== undefined ? d[3] : floorH(px, pz); camY = feetY + 1.62; if (typeof guardsTeleport === 'function') guardsTeleport(); toggleMap(false); lockPointer(); }
@@ -43,9 +44,10 @@ function markFlag(g, x, y, k){ g.save(); g.translate(x, y); g.scale(k, k); g.str
     for (const [x, z, r] of [...FRC.woods, ...PLC.woods, ...BFLD.woods, ...BFIELDS.fort.woods, [FRC.x - 120, FRC.z - 60, 70], [FRC.x + 130, FRC.z - 40, 70], [PLC.x + 140, PLC.z - 120, 80], [PLC.x + 150, PLC.z + 130, 70]]) disc(x, z, r, 'rgba(40,70,50,.28)');
     for (const [x, z, r] of HILLS) for (let k = 1; k <= 3; k++){ g.strokeStyle = 'rgba(120,90,50,.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(mvX(x), mvZ(z), r * s * k / 3, 0, PI * 2); g.stroke(); }
     g.strokeStyle = 'rgba(120,160,190,.9)'; g.lineWidth = Math.max(3, s * 8); g.beginPath(); for (let x = BFLD.x0 - 30; x <= BFLD.x1 + 30; x += 5) g.lineTo(mvX(x), mvZ(BFLD.riverZ + 8 * Math.sin(x * .02))); g.stroke();
-    g.strokeStyle = 'rgba(120,95,65,.7)'; g.lineWidth = Math.max(2, s * 2); g.setLineDash([8, 6]); g.beginPath(); for (const [x, z] of [[-62, 244], [-150, 290], [-260, 322], [-380, 330], [-470, 318], [-548, 296], [WN.x, WN.z]]) g.lineTo(mvX(x), mvZ(z)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = 'rgba(120,95,65,.7)'; g.lineWidth = Math.max(2, s * 2); g.setLineDash([8, 6]); g.beginPath(); for (const [x, z] of [[-62, 244], [-150, 290], [-260, 322], [-380, 334], [-540, 338], [-700, 350], [-848, 356], [WN.x, WN.z]]) g.lineTo(mvX(x), mvZ(z)); g.stroke(); g.setLineDash([]);
     drawPlan(g, mvX, mvZ, s, s > 7);
     for (const q of QTR.houses){ g.fillStyle = q.rich ? '#8a4422' : '#6a4a30'; g.fillRect(mvX(q.x - 3.2), mvZ(q.z - 3), 6.4 * s, 6 * s); } for (const q of KAM.huts){ const r = q.footRect; g.fillStyle = '#6a4a30'; g.fillRect(mvX(r[0]), mvZ(r[2]), (r[1] - r[0]) * s, (r[3] - r[2]) * s); }
+    { g.fillStyle = 'rgba(150,90,60,.25)'; g.strokeStyle = '#7a3a28'; g.lineWidth = Math.max(2, s * 3); g.beginPath(); FKR.poly.forEach(([x, z], i) => i ? g.lineTo(mvX(x), mvZ(z)) : g.moveTo(mvX(x), mvZ(z))); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#8a5a42'; for (const b of FKR.blds) g.fillRect(mvX(b[0] - b[2] / 2), mvZ(b[1] - b[3] / 2), b[2] * s, b[3] * s); }
     for (const k in CAMPS){ const F = FACT[k]; disc(F.x, F.z, CAMPS[k].R + 80, 'rgba(160,32,24,.08)'); disc(F.x, F.z, CAMPS[k].R, 'rgba(160,32,24,.22)'); }
     g.strokeStyle = 'rgba(60,40,20,.8)'; g.lineWidth = Math.max(2, s * .6); g.setLineDash([6, 4]); g.strokeRect(mvX(GRD.x0), mvZ(GRD.z0), (GRD.x1 - GRD.x0) * s, (GRD.z1 - GRD.z0) * s); g.setLineDash([]);
     for (const r of DEF.redoubts){ g.save(); g.translate(mvX(r.x), mvZ(r.z)); g.rotate(-r.face); const a = Math.max(9, 15 * s); g.fillStyle = G.def.level >= 3 ? '#4a4c52' : '#7a5a30'; g.fillRect(-a, -a, a * 2, a * 2); g.restore(); }

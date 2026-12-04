@@ -30,7 +30,7 @@ rep("const c = new THREE.ConeGeometry(r, h, 9); c.rotateY(rnd() * PI); c.transla
 rep("const s = new THREE.ConeGeometry(r * .7, h * .35, 9); s.translate(x, y + h * .65 + h * .175, z); trees.cap.push(s); }","const s = new THREE.ConeGeometry(r * .7, h * .35, 9); s.translate(x, gy + y + h * .65 + h * .175, z); trees.cap.push(s); }")
 rep("const mesh = new THREE.Mesh(mergeGeos(trees[k]), m); mesh.castShadow = true; mesh.receiveShadow = k !== 'cap'; scene.add(mesh); }","const mesh = new THREE.Mesh(mergeGeos(trees[k]), m); mesh.castShadow = true; mesh.receiveShadow = k !== 'cap'; if (k === 'cap') mesh.userData.treecap = true; scene.add(mesh); }")
 rep("ANIM.push(() => { if (SCOPE.on && (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || Math.hypot(joy.x, joy.y) > .2 || noteOpen)){ SCOPE.on = false; }","ANIM.push(() => { if (SCOPE.on || (typeof BATTLE !== 'undefined' && BATTLE.on)) return;")
-rep("px = clampN(px, -895, 430); pz = clampN(pz, -430, 645);","px = clampN(px, -900, 1000); pz = clampN(pz, -960, 650);")
+rep("px = clampN(px, -895, 430); pz = clampN(pz, -430, 645);","px = clampN(px, WORLD.x0, WORLD.x1); pz = clampN(pz, WORLD.z0, WORLD.z1);")
 import re as _re
 _a = s.index("const MAPLABELS = ["); _b = s.index("let mapMode")
 s = s[:_a] + """const MAPLABELS = [['Severskoye House', -5, 2], ['Belvedere Tower', 80, -16], ['Church', 88, 64], ['Village', 152, -45], ['New Quarter', 130, 207], ['Kamenka', KAM.x, KAM.z1 + 10], ['Cantonment', -150, -95], ['Pithead', 82, -60], ['Fields', 330, 100],
@@ -42,8 +42,9 @@ s = s[:_a] + """const DEST = [
   ['The House', null], ['The Vestibule', 0, 8.6, yawTo(0, -1)], ['The Ballroom', 0, .8, yawTo(0, -1)], ['The Count\\u2019s Study', 5.9, 7.4, yawTo(6.7, -1.4)], ['The Upper Hall', -.5, 9.0, yawTo(0, -1), F2],
   ['The Grounds', null], ['The Portico', 0, 18, 0], ['The Parterres', 18.5, -12.5, yawTo(0, -1)], ['The Foot of the Tower', TWR.x - 9, TWR.z, yawTo(1, 0)], ['The Top of the Tower', TWR.x - 1.5, TWR.z + 1.5, yawTo(1, -.4), TWR.H], ['Krasnaya Gorka', -70, -163, yawTo(0, -1)],
   ['The Estate', null], ['The Village Gate', SX - 28, 23, yawTo(1, 0)], ['The New Quarter', 112, 185, yawTo(1, 0)], ['Kamenka', KAM.x, 128, yawTo(0, 1)], ['The Cantonment', -128, 19.5, yawTo(0, -1)], ['The Pithead', 100, -6, yawTo(-1, 0)], ['The Great Chamber (the mine)', 20, -6, yawTo(-1, 0), -14],
+  ['The Fortress', null], ['The Fortress', -330, 120, yawTo(-1, 0)], ['The Parade of the Fortress', -488, 120, yawTo(1, 0)],
   ['The Frontier', null], ['The North Redoubt', -23.1, -278.3, yawTo(.17, -.985)], ['The Kamenka Redoubt', -97.5, 296, yawTo(-.974, .224)], ['The Medyn Road Redoubt', 437.3, 56.7, yawTo(.983, .181)], ['The Ugra Valley', -175, -165, yawTo(-1, -1)],
-  ['Before the Wolf\\u2019s Nest', -540, 288, yawTo(-140, 142)], ['Before Dobroye (the French)', 40, -520, yawTo(0, -1)], ['Before Kremenki (the Poles)', 540, 120, yawTo(1, 0)],
+  ['Before the Wolf\\u2019s Nest', -840, 348, yawTo(-140, 142)], ['Before Dobroye (the French)', 40, -820, yawTo(0, -1)], ['Before Kremenki (the Poles)', 840, 120, yawTo(1, 0)],
 """ + s[_b:]
 rep("""  bctx.textAlign = 'center'; bctx.font = `italic ${Math.round(s * 6.4)}px ${SERIF}`;
   for (const [txt, x, z] of MAPLABELS){ bctx.lineWidth = 3.5;""", """  bctx.save(); for (const [hx, hz, hr] of HILLS){ for (let k = 1; k <= 3; k++){ bctx.strokeStyle = 'rgba(120,90,50,.35)'; bctx.lineWidth = 1.5; bctx.beginPath(); bctx.arc(toX(hx), toY(hz), hr * s * k / 3, 0, PI * 2); bctx.stroke(); } }
@@ -82,10 +83,10 @@ rep("pow(s, 6.0) * 0.45", "pow(s, 6.0) * 0.45 * glow")
 rep("openings: [hole(.9, 1.2)] })","openings: [hole(-3.9, 2.6, 2.45), hole(.9, 1.2)] })")
 rep("  for (let i = 0; i < 5; i++){ const sk = sph(.35, mat('#b9a27a', { roughness: 1 }), -9 + i * .8,","  for (let i = 0; i < 5; i++){ const sk = sph(.35, mat('#b9a27a', { roughness: 1 }), -12.5 + i * .8,")
 rep("for (const [k, m] of [['birch', M.birch]","""{ /* cleared for the headquarters and the road to it: done afterwards, so that every other tree stays where it was */
-  const gone = (x, z) => hqNear(x, z) < 5 || (x > -78 && x < -43 && z > -42 && z < 26) || (z > -176 && z < -86 && Math.abs(x - (14 - 17.2 * ((z) => z * z * (3 - 2 * z))((z + 180.5) / 94))) < 5), v = new THREE.Vector3();
+  const gone = (x, z) => hqNear(x, z) < 5 || inFK(x, z) || (x > -78 && x < -43 && z > -42 && z < 26) || (z > -176 && z < -86 && Math.abs(x - (14 - 17.2 * ((z) => z * z * (3 - 2 * z))((z + 180.5) / 94))) < 5), v = new THREE.Vector3();
   for (const k in trees) trees[k] = trees[k].filter(g => { if (g.tree) return !gone(g.tree[0], g.tree[1]); g.computeBoundingBox(); g.boundingBox.getCenter(v); return !gone(v.x, v.z); });
   for (let i = treeDots.length - 1; i >= 0; i--) if (gone(treeDots[i][0], treeDots[i][1])) treeDots.splice(i, 1);
-  for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i]; if (c.x1 - c.x0 < 2 && c.z1 - c.z0 < 2 && gone((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) && (c.z1 < -87 || (c.x1 < -45 && c.x0 > -78 && c.z1 < 20))) colliders.splice(i, 1); } }
+  for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i]; if (c.x1 - c.x0 < 2 && c.z1 - c.z0 < 2 && gone((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) && (c.z1 < -87 || inFK(c.x0, c.z0) || (c.x1 < -45 && c.x0 > -78 && c.z1 < 20))) colliders.splice(i, 1); } }
 for (const [k, m] of [['birch', M.birch]""")
 rep("  ['The Frontier', null],","  ['The War Works', null], ['The War Vaults', -3.9, -30, yawTo(0, -1), -11], ['The Headquarters', 14, -172, yawTo(0, -1)], ['The War Room', 14, -293, yawTo(0, -1), -14],\n  ['The Frontier', null],")
 # the floor of the old passage begins inside the cellar: there was a gap at the wall, and the Count could fall through it into the mine

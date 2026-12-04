@@ -6,4 +6,8 @@ function estH(x, z){ const q = hqNear(x, z); if (q <= 0) return 0; let h = 0; fo
 function outerH(x, z){ const m = Math.max(Math.abs(x), Math.abs(z)); if (m < 450) return 0; const ramp = Math.min(1, (m - 450) / 90);
   return Math.max(0, ramp * (6 + 5 * Math.sin(x * .011 + 1.3) * Math.cos(z * .009) + 3.5 * Math.sin((x + z) * .017) + 2 * Math.sin(x * .031 - z * .023))); }
 function BASEH(x, z){ return estH(x, z) + outerH(x, z); }
-const WORLD = { x0: -900, x1: 1000, z0: -960, z1: 650, regions: [] };
+/* inn is the sheet of country drawn finely round the estate; outside it the land goes on in coarser squares to the edge of the world */
+const WORLD = { x0: -1640, x1: 1780, z0: -1660, z1: 1260, inn: [-900, 1000, -960, 650], regions: [] };
+/* the fortress stands on a hill of its own, as high as the house, west of the drill ground, with a low valley between */
+const FKR = { x: -430, z: 120, a: 130, b: 110, H: 9, x0: -640, x1: -226, z0: -78, z1: 312 };
+const inFK = (x, z) => x > FKR.x0 && x < FKR.x1 && z > FKR.z0 && z < FKR.z1;
