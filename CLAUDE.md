@@ -14,7 +14,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -103,7 +103,18 @@ Wrap them:
 | warworks | iron doors in the storeroom, War Vaults, tunnels, the fortified headquarters, the war room and its table (`WW`); `THEATRE`, `drawTheatre`, `roadAt` |
 | campaign | the three columns (`COLS`, `KS`), the planning table (`campOpen`, `OPS`, `SPEND`), dated events (`CEV`), the Great Assault, the occupation, the endings, the `hq` field |
 | work | drawing only: seasonal field work (`WORK.groups`: ploughing, sowing, haymaking, reaping), the trades of the street, livestock; `Hands` (instanced people with bending backs and tools), `Stock` (instanced beasts), `workGroup(name,x,z,near,when,parts,step)` |
+| combat | the Count's health (`G.body`), arms (`G.arms`, `ARMS`), guard and parry, firearms; `CB.f` is every fighter of both sides (`mkFighter`, `stepF`, `dropFighter`), `ME` is the Count as a target; weapons on the ground (`CB.drops`), blood marks, the fall (`cbFallen`), death and the heir |
+| escort | the mounted escort (`ESC`, `G.escort`, B): fighters with `keep` and the brain `escRide` |
+| captive | the glassworks at Ugodka (`PR`), captivity and escape (`G.captive`, `CAP`); sentries are fighters with `calm` set until they see the Count |
+| armoury | the Great Armoury (`ARY`): stands where arms are taken up or put back, and the trophy wall |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
+
+## Fighting in the world
+
+- A fighter's options are `{side: 'foe'|'ally', look, arm, x, z, y, hp, skill, horse, fac, camp, brain, calm, brave, keep, onDown}`. `fac` (`french`, `poles`, `wolf`) decides who takes the Count prisoner; without it he is carried home.
+- `brain(f, dt, go1)` returns true while it is steering the man itself. `f.look` is the name of his figure, so do not reuse it.
+- A raid is `campTick` in `outposts.js`: challenge, first party, second party, then `campBeaten`. Two men at most strike at the Count at once (three in a large fight).
+- Balance was tuned with a bot: alone against a camp he loses; with twelve riders he usually wins; with riders and the foot guard he wins.
 
 ## Battle fields
 
@@ -126,7 +137,7 @@ prepare(), reset(), brief(), opening, setup({P,E,...}), ai(), check(...), end(..
 
 The game is an alternate 1813: Napoleon wintered in Smolensk and marches on Kaluga. Everything up to the winter of 1812 happened as in history, and places, dress and manners stay accurate. Kaluga has no mountains, only rolling hills.
 
-- Punishments and violence are shown cinematically and cut away before anything happens. There is no gore.
+- The user has decided that violence is shown in the world, with some blood: fights, arrests, beatings, floggings and executions play out, with blood on clothes and ground. There is no dismemberment in close-up, and children are never its target.
 - No romantic or sexual content between the lord and serfs, because serfs could not consent.
 
 ## Testing
