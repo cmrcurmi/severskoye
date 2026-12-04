@@ -2,7 +2,9 @@
    TOWNS (world0) places them, each on level ground of its own (TWN.reg). G.twn[id] is a town's state: loy (0-100), tax (0 light, 1 usual, 2 heavy), ev (what the Count has been told: [piece, true or false]), share, agent (0 the first man, 1 the one who came after), gone.
    AGENTS says what each agent takes, how he hides it, and who will talk. Two true pieces are needed to break him; one false piece breaks the case. */
 const TWN = { T: {}, crowd: {} }; for (const T of TOWNS) TWN.T[T.id] = T;
-function ensureTwn(){ const w = G.twn = G.twn || {}; for (const T of TOWNS) w[T.id] = Object.assign({ loy: T.loy, tax: 1, ev: {}, share: 0, agent: 0, gone: 0, riot: 0, iss: 0, issDay: -9, seen: 0, paid: 0 }, w[T.id]); return w; }
+/* fills in what a save does not have, without making a new object: callers keep hold of what they were given */
+function fillIn(o, d){ for (const k in d) if (o[k] === undefined) o[k] = d[k]; return o; }
+function ensureTwn(){ const w = G.twn = G.twn || {}; for (const T of TOWNS) w[T.id] = fillIn(w[T.id] || {}, { loy: T.loy, tax: 1, ev: {}, share: 0, agent: 0, gone: 0, riot: 0, iss: 0, issDay: -9, seen: 0, paid: 0 }); return w; }
 const AGENTS = {
   zav: { name: 'Karl Ivanovich Reiss', t: 'manager of the ironworks', base: 46, skim: .12, look: { coat: '#2c2c34', legs: 'breeches', hair: '#c8b890' }, claim: 'Eleven hundred poods this month, your Excellency, every pood in the book. A German book.', lines: ['I do not steal. I have seen how Russians steal. It is not worth doing so badly.', 'Iron has no opinions, your Excellency. It is the great charm of iron.'],
     crime: 'sells bar iron to the French at Dobroye, carted at night by the Yukhnov track and entered as slag', back: 260, treason: true, next: ['Timofey Grachov', 'who was the clerk, and is now frightened of his own signature', { coat: '#4a4a3a', legs: 'boots', hair: '#7a6a5a', beard: 'short' }] },
