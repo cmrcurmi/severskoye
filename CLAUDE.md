@@ -14,7 +14,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -99,6 +99,7 @@ Wrap them:
 | fate | risk choices, the timing strike, countdowns; `raidForce`, `raidNote`, `captureNote` |
 | warworks | iron doors in the storeroom, War Vaults, tunnels, the fortified headquarters, the war room and its table (`WW`); `THEATRE`, `drawTheatre`, `roadAt` |
 | campaign | the three columns (`COLS`, `KS`), the planning table (`campOpen`, `OPS`, `SPEND`), dated events (`CEV`), the Great Assault, the occupation, the endings, the `hq` field |
+| work | drawing only: seasonal field work (`WORK.groups`: ploughing, sowing, haymaking, reaping), the trades of the street, livestock; `Hands` (instanced people with bending backs and tools), `Stock` (instanced beasts), `workGroup(name,x,z,near,when,parts,step)` |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Battle fields

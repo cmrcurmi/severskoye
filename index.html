@@ -1305,7 +1305,7 @@ BUILD_Y = F;
 
 /* ============================== THE CELLAR, THE COLD ROOM, AND THE SECRET PASSAGES */
 BUILD_Y = BF;
-const SECRET = { lib: false, tunnel: false, hatch: false }, HATCH = [.3, 1.5, -65.4, -62.7]; HOLES_G.push(HATCH);
+const SECRET = { lib: false, tunnel: false, hatch: false }, HATCH = [.3, 1.5, -65.4, -62.5]; HOLES_G.push(HATCH);
 const ironM = mat('#3a3a3e', { roughness: .45, metalness: .7 });
 {
   for (const [x, z] of [[-8, 8.7], [8, 8.7], [-8, 2.8], [1.8, -2], [10, 3.5]]) pointLight(x, BF + 2.1, z, .75, 9, '#ffb060');
@@ -1366,10 +1366,10 @@ const ironM = mat('#3a3a3e', { roughness: .45, metalness: .7 });
   SURF.push({ r: [.3, 1.5, -60.6, -9.8], h: () => BF });
   SURF.push({ r: [.3, 1.5, -65.5, -60.6], h: (x, z) => clampN(BF + (-61.4 - z) / 4.0 * (.5 - BF), BF, .5) });
   slab([[.3, 1.5, -61.4, -60.6]], BF, cellarFloor, 2.4, true); flight(.3, 1.5, -61.4, -65.4, BF, .5, brick, false);
-  for (const x of [.24, 1.56]){ B(.12, 3.38, 4.9, brick, x, BF, -63.05); B(.12, .06, 2.82, M.trim, x, .46, -64.05); } B(1.44, 3.3, .12, brick, .9, BF, -65.46); B(1.44, .12, 1.5, brick, .9, BF + 2.4, -61.35); B(1.44, .5, .12, brick, .9, BF + 2.4, -62.1); B(1.44, .12, .65, brick, .9, -.12, -62.4);
+  for (const x of [.24, 1.56]){ B(.12, 2.86, 1.95, brick, x, BF, -61.57); B(.12, 3.36, 2.9, brick, x, BF, -64.0); B(.12, .06, 2.9, M.trim, x, .46, -64.0); } B(1.44, 3.3, .12, brick, .9, BF, -65.46); B(1.44, .12, 1.5, brick, .9, BF + 2.4, -61.35); B(1.44, .44, .12, brick, .9, BF + 2.4, -62.1); B(1.44, .1, .4, brick, .9, -.16, -62.35);
   for (const z of [-12, -35, -59]) pointLight(.9, BF + 1.9, z, .55, 8, '#ff9840');
   GROUND_FNS.push((x, z) => SECRET.hatch && inR(x, z, HATCH) ? -50 : undefined);
-  addCol(.3, 1.5, -65.4, -62.7, -1.6, .4, () => SECRET.hatch);
+  addCol(.3, 1.5, -65.4, -62.5, -1.6, .4, () => SECRET.hatch);
   const lid = new THREE.Group(); lid.position.set(1.5, .44, -65.4); scene.add(lid); lid.userData.dynamic = true; { const L = B(1.2, .07, 2.7, M.stone, -.6, 0, 1.35, lid), r = new THREE.Mesh(new THREE.TorusGeometry(.09, .016, 6, 14), ironM); r.rotation.x = PI / 2; r.position.set(-1.0, .085, 1.35); lid.add(r); L.castShadow = true; lid.traverse(o => { o.userData.dynamic = true; }); }
   let lidT = 0; ANIM.push(dt => { const tg = SECRET.hatch ? -1.95 : 0; if (Math.abs(tg - lidT) < .001) return; lidT += (tg - lidT) * Math.min(1, dt * 4); lid.rotation.z = lidT; });
   const toggleHatch = () => { SECRET.hatch = !SECRET.hatch; toast(SECRET.hatch ? 'The flagstone lifts on hidden hinges, and steps lead down into the dark beneath the temple.' : 'The flagstone falls back into place.'); };
@@ -1476,7 +1476,7 @@ function spruce(x, z, H){
     const s = new THREE.ConeGeometry(r * .7, h * .35, 9); s.translate(x, gy + y + h * .65 + h * .175, z); trees.cap.push(s); }
   addCol(x - .5, x + .5, z - .5, z + .5); treeDots.push([x, z, 1]);
 }
-for (const s of [-1, 1]) for (let z = 26; z <= 92; z += 7.4) deciduous(s * 6.4, z + R(-.3, .3), R(11, 13), trees.dark, .25);
+for (const s of [-1, 1]) for (let z = 48.2; z <= 92; z += 7.4) deciduous(s * 6.4, z + R(-.3, .3), R(11, 13), trees.dark, .25);
 function forbidden(x, z){
   if (x > 58 && x < 104 && z > -46 && z < 18) return true; if (x > -470 && x < -130 && z > -470 && z < -118) return true; if (x > -215 && x < -86 && z > -96 && z < 30) return true;
   if (x > -26 && x < 26 && z > -22 && z < 26) return true;
@@ -1759,7 +1759,7 @@ const VLEN = 106;
   const gatePost = (x, z) => { B(.28, 3.4, .28, M.darkwood, x, 0, z, null, true); addCol(x - .2, x + .2, z - .2, z + .2); };
   const gate = (x0, z0, x1, z1) => { gatePost(x0, z0); gatePost(x1, z1); const L = Math.hypot(x1 - x0, z1 - z0), bm = B(L + .6, .22, .22, M.darkwood, (x0 + x1) / 2, 3.3, (z0 + z1) / 2); bm.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
     const rf = prism(.9, .45, L + 1.0, M.snowCap); rf.position.set((x0 + x1) / 2, 3.52, (z0 + z1) / 2); rf.rotation.y = -Math.atan2(z1 - z0, x1 - x0); scene.add(rf);
-    const leaf = B(L * .48, 1.1, .06, mat('#7a6a52', { roughness: 1 }), 0, 0, 0); leaf.position.set(x0 + (x0 === x1 ? -.9 : L * .2), 0, z0 + (x0 === x1 ? L * .2 : -.9)); leaf.rotation.y = x0 === x1 ? -1.2 : .4; };
+    const leaf = B(L * .48, 1.1, .06, mat('#7a6a52', { roughness: 1 }), 0, 0, 0); leaf.position.set(x0 - (x0 === x1 ? L * .24 : 0), .08, z0 - (x0 === x1 ? 0 : L * .24)); leaf.rotation.y = x0 === x1 ? 0 : PI / 2; /* hung on its post, and standing open */ };
   for (const [a, b] of GATES_W) gate(SX - 22, a, SX - 22, b); for (const [a, b] of GATES_E) gate(SX + 22, a, SX + 22, b);
   gate(SX - 5, VLEN, SX + 5, VLEN); gate(SX - 11.5, -26, SX + 11.5, -26);
   fence(EX0, EZ0, EX1, EZ0); fence(EX0, EZ1, EX1, EZ1); { let z0 = EZ0; for (const e of ENDS){ fence(EX1, z0, EX1, e.z - 4); gate(EX1, e.z - 4, EX1, e.z + 4); z0 = e.z + 4; } fence(EX1, z0, EX1, EZ1); }
@@ -4100,7 +4100,7 @@ const DUTY = {
   coachman: { label: s => `Have ${s} bring the carriage round, and drive you somewhere…`, fn: () => openNote({ title: 'Where to, your Excellency?', text: 'The coachman has the troika in the shafts and the bells on the harness.', choices: () => DEST.filter(d => d[1] !== null && d[4] === undefined && /Portico|Stable|Village Street|Church Square|Cantonment Gate|Kamenka|Belvedere|Scaffold|Upper End|Lower End|Winter Field|Felling|Gates$/.test(d[0])).map(d => ({ label: d[0], fn: () => { if (mounted) dismount(true); px = d[1]; pz = d[2]; yaw = d[3]; pitch = 0; feetY = floorH(px, pz); camY = feetY + 1.62; if (G.guard.follow) guardsTeleport(); toast(`The troika takes you to ${d[0].replace(/^The /, 'the ')}, bells ringing.`); } })) }) },
   gardener: { label: s => `Have ${s} light the lanterns along the avenue and the park paths`, fn: () => { G.court.lanterns = true; PARKLAMPS.forEach(a => { a.on = true; }); toast('The gardener goes down the avenue with a ladder and a taper, lighting the lanterns one by one.'); } },
 };
-const PARKLAMPS = []; for (let z = 30; z < 95; z += 13) for (const s of [-1, 1]){ B(.1, 2.6, .1, M.black, s * 5.2, 0, z); const lg = new THREE.Group(); lg.position.set(s * 5.2, 2.6, z); scene.add(lg); B(.25, .3, .25, M.glass, 0, 0, 0, lg); const a = pointLight(s * 5.2, 2.75, z, .8, 9, '#ffc070'); a.on = false; PARKLAMPS.push(a); }
+const PARKLAMPS = []; for (let z = 51; z < 95; z += 11) for (const s of [-1, 1]){ B(.1, 2.6, .1, M.black, s * 5.2, 0, z); const lg = new THREE.Group(); lg.position.set(s * 5.2, 2.6, z); scene.add(lg); B(.25, .3, .25, M.glass, 0, 0, 0, lg); const a = pointLight(s * 5.2, 2.75, z, .8, 9, '#ffc070'); a.on = false; PARKLAMPS.push(a); }
 function householdPanel(){
   if (!started || mapOpen || ledgerOpen || CINE.on) return; if (noteOpen){ if (curNote && curNote.mustChoose) return; closeNote(); }
   openNote({ title: 'Your Household', text: `${G.servants.length ? `Servants taken from the village: ${G.servants.map(s => `${s.name} (${ROLES.find(r => r.id === s.role).name.toLowerCase()})`).join('; ')}.` : 'No one from the village is yet in service at the house.'}${G.court.members.length ? `<br>Your court: ${G.court.members.map(id => COURTIERS.find(c => c.id === id).name).join('; ')}.` : ''}${G.court.visitor ? `<br><b>A visitor waits in the vestibule.</b>` : ''}`,
@@ -4294,13 +4294,13 @@ G.mine = G.mine || { ore: 0, coal: 0, stone: 0, crews: 4, sold: 0, finds: [] };
     /* the portal: ashlar piers, a heavy oak frame, the year over it, lamps, and the rails coming out to the tip */
     for (const s of [-1, 1]){ B(1.5, 4.3, 1.3, M.stone, 9.3, 0, s * 2.75, g, true); B(1.7, .25, 1.5, M.trim, 9.3, 4.3, s * 2.75, g); B(.42, 3.0, .42, M.darkwood, 9.75, 0, s * 1.85, g, true); const br = B(.2, 1.3, .2, M.darkwood, 9.75, 2.2, s * 1.45, g); br.rotation.x = s * .75; B(.3, .4, .3, M.windowGlow, 10.2, 2.5, s * 2.75, g); B(.4, .06, .4, M.black, 10.2, 2.9, s * 2.75, g); B(.5, .05, .06, M.black, 10.0, 2.95, s * 2.75, g); }
     B(.55, .5, 4.9, M.darkwood, 9.75, 3.0, 0, g, true); B(1.5, 1.1, 4.4, M.stone, 9.3, 3.5, 0, g, true); B(.06, .7, 2.6, M.darkwood, 10.08, 3.65, 0, g);
-    { const tx = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#2a1d14'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8b860'; c.font = '600 64px Georgia'; c.textAlign = 'center'; c.fillText('СЕВЕРСКАЯ · 1792', w / 2, 86); }); plane(2.5, .62, mat('#ffffff', { map: tx, roughness: .8 }), 10.12, 4.0, 0, PI / 2, g); }
-    for (const s of [-.45, .45]) B(9, .07, .07, M.iron || M.black, 13.5, .03, s, g); for (let k = 0; k < 11; k++) B(.2, .05, 1.5, M.darkwood, 9.4 + k * .82, .005, 0, g); B(.25, .6, 1.7, M.darkwood, 18, 0, 0, g); addCol(105.8, 106.2, -6.9, -5.1, 0, .7);
+    { const tx = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#2a1d14'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8b860'; c.font = '600 46px Georgia'; c.textAlign = 'center'; c.fillText('СЕВЕРСКАЯ · 1792', w / 2, 86); }); plane(2.5, .62, mat('#ffffff', { map: tx, roughness: .8 }), 10.12, 4.0, 0, PI / 2, g); }
+    for (const s of [-.45, .45]) B(5.5, .07, .07, M.iron || M.black, 11.75, .03, s, g); for (let k = 0; k < 7; k++) B(.2, .05, 1.5, M.darkwood, 9.4 + k * .82, .005, 0, g);
     for (const s of [-1, 1]) addCol(96.5, 98.1, -6 + s * 2.75 - .65, -6 + s * 2.75 + .65, 0, 5);
     pointLight(98.5, 2.6, -6, 1.1, 10, '#ffb060');
     addCol(79, 97, -8.3, -7.8, 0, 3.4); addCol(79, 97, -4.2, -3.7, 0, 3.4); }
   GROUND_FNS.push((x, z) => (x > 79.5 && x < 97 && z > -7.8 && z < -4.2) ? -100 : undefined);
-  roadP(97, 103, -7.8, -4.2); roadP(70, 101, -34, -9, M.trampled, 5);
+  roadP(97, 106, -8.6, -3.4); roadP(70, 101, -34, -9, M.trampled, 5);
   const ginG = grp(84, -21, 0, 0); cyl(1.6, 1.6, 1.4, M.darkwood, 0, 0, 0, ginG, 12); cyl(.25, .25, 4.2, M.darkwood, 0, 0, 0, ginG, 8); const arms = new THREE.Group(); arms.position.y = 3.6; ginG.add(arms); B(9, .2, .2, M.darkwood, 0, 0, 0, arms); B(.2, .2, 9, M.darkwood, 0, 0, 0, arms);
   const ginH = makeHorseStatic(1); ginH.position.set(4.2, -3.6, 0); arms.add(ginH); arms.userData.dynamic = true; ANIM.push(dt => { arms.rotation.y += dt * .25; });
   B(3, 1.2, 3, M.logs, 78, 0, -21); B(3.4, .2, .4, M.darkwood, 78, 3.6, -21); for (const s of [-1, 1]) B(.25, 3.8, .25, M.darkwood, 78 + s * 1.6, 0, -21); addCol(76.3, 79.7, -22.7, -19.3); addCol(82.2, 85.8, -22.8, -19.2, 0, 1.5);
@@ -6273,6 +6273,126 @@ function campBrief(){ const I = G.inv, n = KS.filter(k => !I.cols[k].here).sort(
 function invPanel(){ if (!started || mapOpen || ledgerOpen || CINE.on || BATTLE.on || CMP.open) return; if (noteOpen){ if (curNote && curNote.mustChoose) return; closeNote(); } const I = G.inv; openNote({ title: PHASE[I.ph][0], text: PHASE[I.ph][1] + (I.ph === 'won' ? '' : ' The campaign is directed from the table in the war room, under Lysaya Gora: down from the cellar through the War Vaults, or in by the gate of the headquarters.'), stats: () => I.ph === 'won' ? '' : KS.map(k => `<b>${COLS[k].n}</b><span>${colMen(k)}, ${I.cols[k].here ? 'arrived' : `here about ${dateStr(G.day + colEta(k))}`}</span>`).join('') + `<b>The invasion</b><span>${Math.round(invPow() * 100)}% of its strength</span>`, choices: () => I.ph === 'won' ? [] : [{ label: wwDeep() && pz < -290 ? 'Go to the table' : 'Go to the war room', fn: () => { if (wwDeep() && pz < -290) setTimeout(() => campOpen(), 30); else fadeJump(() => { if (mounted) dismount(true); px = WW.CX; pz = -297.5; feetY = WW.RY; camY = feetY + 1.62; yaw = yawTo(0, -1); pitch = -.15; }); } }, { label: 'Open the War Council', fn: warPanel }] }); }
 { const _rs = renderStats; renderStats = function(){ _rs(); const I = G.inv; if (!I) return; const n = KS.filter(k => !I.cols[k].here).map(colEta).sort((a, b) => a - b)[0]; $('stats').insertAdjacentHTML('beforeend', `<div class="row" style="cursor:pointer" onclick="invPanel()"><span>The invasion</span><span style="color:${I.ph === 'won' ? '#8aa860' : I.ph === 'muster' ? '#c8b040' : '#e07850'}">${I.ph === 'muster' ? `marches in ${Math.max(0, CMP.MARCH - G.day)} d.` : I.ph === 'approach' ? `${n} days off` : { siege: 'Besieging', assault: 'Assaulting', occupied: 'In the house', won: 'Broken', lost: 'Victorious' }[I.ph]}</span></div>`); }; }
 campFlags(); campPieces();
+
+/* ------------------------------------------------------------------ the work of the estate: horse-ploughing, sowing, reaping and haymaking by season, the trades of the street, and the livestock
+   Drawing only: the steward's accounts are kept elsewhere. Everything is instanced, and nothing moves or is drawn when the Count is far off. */
+const WORK = { groups: [], teams: [], voice: new THREE.Object3D(), sayT: 4 }; scene.add(WORK.voice);
+/* join boxes and the like into one geometry with a colour for each piece: [geometry, colour] */
+function tinted(list){ const pos = [], nor = [], col = []; for (const [g0, c] of list){ const g = g0.index ? g0.toNonIndexed() : g0, k = LIN(c), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++){ pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(k.r, k.g, k.b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; }
+const wBox = (w, h, d, x, y, z, rx = 0, rz = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g; };
+const wBall = (r, x, y, z, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 9, 7); g.scale(sx, sy, sz); g.translate(x, y, z); return g; };
+const wTint = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 });
+const wInst = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.userData.dynamic = true; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); /* made here: setColorAt would size it by count, which is 0 */ o.count = 0; scene.add(o); return o; };
+
+/* people at work: arms with an angle of their own, a back that bends, and a tool in the right hand */
+const TOOLS = {
+  axe: tinted([[wBox(.04, .8, .04, 0, -.3, 0), '#7a5a38'], [wBox(.04, .14, .22, 0, -.66, .08), '#8a8e94']]),
+  scythe: tinted([[wBox(.04, 1.7, .04, 0, -.7, 0), '#7a5a38'], [wBox(.06, .03, .95, 0, -1.54, .42), '#9a9ea4']]),
+  sickle: tinted([[wBox(.04, .2, .04, 0, -.05, 0), '#7a5a38'], [wBox(.03, .04, .34, 0, -.18, .14), '#9a9ea4']]),
+  rake: tinted([[wBox(.04, 1.7, .04, 0, -.7, 0), '#9a7a50'], [wBox(.7, .05, .05, 0, -1.54, 0), '#9a7a50']]),
+  crook: tinted([[wBox(.04, 1.8, .04, 0, -.1, .02), '#6a4a2c']]),
+  yoke: tinted([[wBox(1.4, .05, .07, -.25, .02, -.12), '#8a6a44'], [new THREE.CylinderGeometry(.16, .13, .28, 9).translate(-.9, -.75, -.12), '#8a6a44'], [new THREE.CylinderGeometry(.16, .13, .28, 9).translate(.4, -.75, -.12), '#8a6a44'], [wBox(.02, .62, .02, -.9, -.3, -.12), '#4a3a2a'], [wBox(.02, .62, .02, .4, -.3, -.12), '#4a3a2a']]),
+  basket: tinted([[new THREE.CylinderGeometry(.26, .2, .26, 10).translate(-.25, -.42, .3), '#b89a5a']]),
+  cloth: tinted([[wBox(.5, .05, .34, -.25, -.62, .1), '#e4dccb']]) };
+class Hands {
+  constructor(max){ this.p = []; this.max = max; this.D = new THREE.Object3D(); this.M = new THREE.Matrix4(); this.N = new THREE.Matrix4(); const w = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), leg = new THREE.BoxGeometry(.13, .84, .14), arm = new THREE.BoxGeometry(.1, .6, .11), body = new THREE.CylinderGeometry(.19, .25, .78, 9), skirt = new THREE.CylinderGeometry(.2, .36, .86, 10); leg.translate(0, -.42, 0); arm.translate(0, -.3, 0); body.translate(0, .36, 0); skirt.translate(0, .43, 0);
+    this.legs = wInst(leg, w.clone(), max * 2); this.arms = wInst(arm, w.clone(), max * 2); this.body = wInst(body, w.clone(), max); this.skirt = wInst(skirt, w.clone(), max); this.head = wInst(new THREE.SphereGeometry(.125, 9, 7), PMAT.skin, max); this.hat = wInst(new THREE.CylinderGeometry(.12, .15, .16, 9), w.clone(), max); this.tool = {}; this.all = [this.legs, this.arms, this.body, this.skirt, this.head, this.hat]; }
+  add(o){ const i = this.p.length, q = { x: 0, z: 0, ry: 0, ph: rnd() * 6, mv: 0, aR: 0, aL: 0, bend: 0, fem: false, tool: null, ...o }; this.p.push(q); const c = LIN(q.coat || pick(['#6a5a40', '#5a4a38', '#7a6a50', '#8a7a5a', '#5a5a4a', '#9a9078'])), h = LIN(q.fem ? pick(['#b8302a', '#d8c070', '#e8e0d0', '#3a5a8a']) : pick(['#3a3028', '#8a7a58', '#4e3c2e'])), s = LIN(q.fem ? pick(['#8a2a2a', '#2a4a6a', '#6a4a2a', '#7a5a2a']) : '#c8bea8');
+    this.body.setColorAt(i, c); this.hat.setColorAt(i, h); this.skirt.setColorAt(i, s); for (const k of [0, 1]){ this.arms.setColorAt(i * 2 + k, q.fem ? LIN('#e4dccb') : c); this.legs.setColorAt(i * 2 + k, s); }
+    if (q.tool && !this.tool[q.tool]){ this.tool[q.tool] = wInst(TOOLS[q.tool], wTint(), this.max); this.all.push(this.tool[q.tool]); } for (const m of [this.body, this.hat, this.skirt, this.head]) m.count = i + 1; this.legs.count = this.arms.count = (i + 1) * 2; return q; }
+  setVisible(v){ for (const m of this.all) m.visible = v; }
+  update(){ const D = this.D, n = {}; for (const k in this.tool) n[k] = 0;
+    const at = (m, i, base, x, y, z, rx, rz = 0) => { D.position.set(x, y, z); D.rotation.set(rx, 0, rz); D.scale.setScalar(1); D.updateMatrix(); this.N.multiplyMatrices(base, D.matrix); m.setMatrixAt(i, this.N); };
+    const R0 = new THREE.Matrix4(), T0 = new THREE.Matrix4();
+    this.p.forEach((q, i) => { const s = Math.sin(q.ph) * q.mv; D.position.set(q.x, floorH(q.x, q.z), q.z); D.rotation.set(0, q.ry, 0); D.scale.setScalar(q.hide ? .0001 : 1); D.updateMatrix(); R0.copy(D.matrix);
+      for (const k of [0, 1]) at(this.legs, i * 2 + k, R0, k ? .1 : -.1, .86, 0, (k ? -s : s) * .55); if (q.fem) at(this.skirt, i, R0, 0, .08, 0, 0); else { D.position.set(0, -99, 0); D.updateMatrix(); this.skirt.setMatrixAt(i, D.matrix); }
+      D.position.set(0, .84, 0); D.rotation.set(q.bend, 0, 0); D.scale.setScalar(1); D.updateMatrix(); T0.multiplyMatrices(R0, D.matrix);   /* everything above the hips bends together */
+      at(this.body, i, T0, 0, 0, 0, 0); at(this.head, i, T0, 0, .92, 0, 0); at(this.hat, i, T0, 0, q.fem ? .98 : 1.04, 0, 0); at(this.arms, i * 2, T0, -.25, .7, 0, q.aL - s * .3); at(this.arms, i * 2 + 1, T0, .25, .7, 0, q.aR + s * .3);
+      if (q.tool){ D.position.set(.25, .7, 0); D.rotation.set(q.aR + s * .3, 0, 0); D.updateMatrix(); const A = new THREE.Matrix4().multiplyMatrices(T0, D.matrix); at(this.tool[q.tool], n[q.tool]++, A, 0, q.tool === 'yoke' ? .12 : -.55, 0, q.tool === 'scythe' || q.tool === 'rake' ? -q.aR - .75 - q.bend : 0); } });
+    for (const k in this.tool) this.tool[k].count = n[k]; for (const m of this.all){ m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } } }
+
+/* beasts: one instanced mesh with the head up, and one with it down to graze */
+const BEAST = {
+  cow: { sp: .5, r: 2.6, g: d => [[wBox(.66, .72, 1.6, 0, 1.06, 0), '#8a4a2c'], [wBox(.67, .4, .5, 0, 1.1, .2), '#e8e0d2'], [wBox(.3, .34, .5, 0, d ? .78 : 1.42, d ? 1.0 : .98, d ? .9 : .2), '#8a4a2c'], [wBox(.24, .26, .48, 0, d ? .34 : 1.5, d ? 1.24 : 1.36, d ? .9 : .25), '#e8e0d2'], ...[-1, 1].map(s => [wBox(.05, .2, .05, s * .17, d ? .62 : 1.74, d ? 1.22 : 1.2, 0, -s * .6), '#d8ccb0']), ...[[-.22, .6], [.22, .6], [-.22, -.6], [.22, -.6]].map(([x, z]) => [wBox(.15, .74, .16, x, .37, z), '#6a3a22']), [wBall(.17, 0, .68, -.42), '#e0b0a0'], [wBox(.04, .7, .04, 0, .98, -.84, .12), '#6a3a22']] },
+  sheep: { sp: .55, r: 1.3, g: d => [[wBall(.36, 0, .62, 0, .9, .85, 1.45), '#e6decb'], [wBox(.15, .19, .3, 0, d ? .28 : .82, d ? .64 : .6, d ? .8 : .25), '#3a322a'], ...[-1, 1].map(s => [wBox(.12, .04, .06, s * .12, d ? .38 : .9, d ? .56 : .52), '#3a322a']), ...[[-.14, .28], [.14, .28], [-.14, -.28], [.14, -.28]].map(([x, z]) => [wBox(.07, .4, .07, x, .2, z), '#3a322a'])] },
+  pig: { sp: .7, r: 1.2, g: d => [[wBall(.32, 0, .48, 0, .9, .85, 1.6), '#c8988a'], [wBall(.2, 0, d ? .3 : .5, .52, 1, 1, 1.2), '#c8988a'], [wBox(.13, .11, .1, 0, d ? .24 : .47, .76), '#a87468'], ...[-1, 1].map(s => [wBox(.1, .13, .03, s * .13, d ? .47 : .68, .5), '#a87468']), ...[[-.14, .3], [.14, .3], [-.14, -.3], [.14, -.3]].map(([x, z]) => [wBox(.09, .28, .1, x, .14, z), '#a87468'])] },
+  goose: { sp: .6, r: .7, g: d => [[wBall(.17, 0, .34, 0, .9, .85, 1.5), '#f0ece2'], [wBox(.06, .36, .06, 0, d ? .26 : .58, d ? .3 : .2, d ? 1.2 : .1), '#f0ece2'], [wBall(.065, 0, d ? .16 : .78, d ? .46 : .24), '#f0ece2'], [wBox(.04, .03, .1, 0, d ? .12 : .77, d ? .55 : .34), '#e08a2a'], ...[-1, 1].map(s => [wBox(.03, .2, .05, s * .07, .1, 0), '#e08a2a'])] },
+  hen: { sp: .7, r: .4, g: d => [[wBall(.12, 0, .22, 0, .85, .9, 1.25), '#9a5a2c'], [wBall(.055, 0, d ? .08 : .38, .16), '#9a5a2c'], [wBox(.02, .05, .06, 0, d ? .13 : .45, .16), '#c02a20'], [wBox(.02, .02, .05, 0, d ? .07 : .37, .23), '#e0b040'], [wBox(.04, .16, .1, 0, .34, -.16, -.5), '#2a2a24'], ...[-1, 1].map(s => [wBox(.02, .14, .02, s * .04, .07, 0), '#d8a040'])] } };
+class Stock {
+  constructor(kind, n, r, o = {}){ const K = BEAST[kind]; Object.assign(this, { K, kind, r, n, p: [], D: new THREE.Object3D() }); this.m = [0, 1].map(d => wInst(tinted(K.g(d)), wTint(), n));
+    for (let i = 0; i < n; i++){ const at = o.at ? o.at(i) : [R(r[0], r[1]), R(r[2], r[3])]; this.p.push({ x: at[0], z: at[1], hx: at[0], hz: at[1], ry: rnd() * 7, tx: at[0], tz: at[1], w: rnd() * 9, ph: rnd() * 6, s: R(.88, 1.12), run: 0 }); const c = new THREE.Color().setScalar(R(.72, 1.1)); this.m[0].setColorAt(i, c); this.m[1].setColorAt(i, c); } this.roam = o.roam || 14; }
+  setVisible(v){ for (const m of this.m) m.visible = v; }
+  update(dt){ const D = this.D, c = [0, 0], K = this.K, fast = mounted && (keys.ShiftLeft || keys.ShiftRight); for (const q of this.p){ const dx = q.x - px, dz = q.z - pz, d = Math.hypot(dx, dz) || 1; if (d < (fast ? 9 : K.r)){ q.run = 1.6; q.ry0 = Math.atan2(dx, dz); } let mv = 0;
+      if (q.run > 0){ q.run -= dt; const s = (K.sp * 4 + 1) * dt, nx = q.x + Math.sin(q.ry0) * s, nz = q.z + Math.cos(q.ry0) * s; if (!workWall(nx, nz)){ q.x = nx; q.z = nz; } q.ry = q.ry0; q.w = 0; q.tx = q.x; q.tz = q.z; mv = 1; }
+      else if (q.w > 0) q.w -= dt; else { const ax = q.tx - q.x, az = q.tz - q.z, l = Math.hypot(ax, az); if (l < .2){ q.w = R(4, 16); q.tx = clamp(q.hx + R(-1, 1) * this.roam, this.r[0], this.r[1]); q.tz = clamp(q.hz + R(-1, 1) * this.roam, this.r[2], this.r[3]); } else { const s = Math.min(l, K.sp * dt), nx = q.x + ax / l * s, nz = q.z + az / l * s, a = Math.atan2(ax, az); q.ry += Math.atan2(Math.sin(a - q.ry), Math.cos(a - q.ry)) * Math.min(1, dt * 2.5); if (workWall(nx, nz)){ q.tx = q.x; q.tz = q.z; } else { q.x = nx; q.z = nz; } mv = .5; } }
+      q.ph += dt * (q.run > 0 ? 15 : 7); const k = mv ? 0 : 1; D.position.set(q.x, floorH(q.x, q.z) + Math.abs(Math.sin(q.ph)) * .05 * mv, q.z); D.rotation.set(0, q.ry, Math.sin(q.ph) * .04 * mv); D.scale.setScalar(q.s); D.updateMatrix(); this.m[k].setMatrixAt(c[k], D.matrix); c[k]++; }
+    this.m.forEach((m, k) => { m.count = c[k]; m.instanceMatrix.needsUpdate = true; }); } }
+/* walls near a beast's path: the long list of colliders is asked once for each square metre, and remembered */
+const WWALL = new Map(); function workWall(x, z){ const k = Math.floor(x) * 4096 + Math.floor(z); let v = WWALL.get(k); if (v === undefined){ const a = Math.floor(x), b = Math.floor(z); v = colliders.some(c => c.y0 < 1 && c.y1 > .3 && c.x1 > a && c.x0 < a + 1 && c.z1 > b && c.z0 < b + 1 && c.x1 - c.x0 < 60); WWALL.set(k, v); } return v; }
+
+/* a place of work: drawn and moved only when the Count is within `near` of it */
+function workGroup(name, x, z, near, when, parts, step){ const g = { name, x, z, near, when, parts, step, on: null }; WORK.groups.push(g); return g; }
+const summerish = () => SEASON.cur === 'summer', springish = () => SEASON.cur === 'spring', autumnish = () => SEASON.cur === 'autumn', notWinter = () => SEASON.cur !== 'winter';
+
+/* ---- the plough-teams: a horse, a sokha, and a man behind it, each turning the ground of one strip ---- */
+{ const EARTH = mat('#4e3a28', { roughness: 1 }), sokha = tinted([[wBox(.05, .06, 2.2, -.22, .78, .9, -.1), '#8a6a44'], [wBox(.05, .06, 2.2, .22, .78, .9, -.1), '#8a6a44'], [wBox(.5, .07, .07, 0, .68, -.15), '#7a5a38'], [wBox(.06, .9, .07, -.08, .4, -.15, .35), '#7a5a38'], [wBox(.06, .9, .07, .08, .4, -.15, .35), '#7a5a38'], [wBox(.2, .05, .34, 0, .04, .08, .3), '#8a8e94'], [wBox(.04, .05, .9, -.24, .95, -.5, .25), '#8a6a44'], [wBox(.04, .05, .9, .24, .95, -.5, .25), '#8a6a44']]),
+    harrow = tinted([[wBox(1.5, .07, .07, 0, .16, 0), '#7a5a38'], [wBox(1.5, .07, .07, 0, .16, -.5), '#7a5a38'], [wBox(1.5, .07, .07, 0, .16, -1), '#7a5a38'], ...[-.7, -.23, .23, .7].map(x => [wBox(.07, .07, 1.1, x, .2, -.5), '#8a6a44']), [wBox(.03, .03, 1.5, -.3, .5, .9, -.45), '#4a3a2a'], [wBox(.03, .03, 1.5, .3, .5, .9, -.45), '#4a3a2a']]);
+  const gang = (name, when, n, x0, w, z0, L, harrows) => { const H = new Hands(n + harrows + 5), hd = new Herd(n + harrows), so = wInst(sokha, wTint(), n), ha = wInst(harrow, wTint(), Math.max(1, harrows)), D = new THREE.Object3D(), T = [], mk = () => { const g = new THREE.PlaneGeometry(1, 1, 1, 10); g.rotateX(-PI / 2); g.translate(.5, 0, .5); const o = new THREE.Mesh(g, EARTH); o.receiveShadow = true; o.userData.dynamic = true; scene.add(o); return o; };
+    for (let k = 0; k < n + harrows; k++){ const hw = k >= n, i = k % n; hd.add(); T.push({ hw, x0: x0 + i * w + 1, z0: z0 + (i * 7) % 11, L, row: hw ? 0 : (rnd() * 8) | 0, u: rnd() * L, dir: k % 2 ? 1 : -1, man: H.add({ aL: -.75, aR: -.75, bend: .22 }), done: hw ? null : mk(), cur: hw ? null : mk(), turn: 0 }); }
+    const STEP = .55, ROWS = Math.floor((w - 3) / STEP);
+    const sow = []; for (let k = 0; k < 5; k++) sow.push({ q: H.add({ tool: 'basket', aL: -.5 }), x: x0 + 4 + k * 2.4, u: rnd() * L, dir: 1 });
+    const parts = [H, { setVisible(v){ for (const m of [hd.body, hd.neck, hd.headm, hd.legs, so, ha]) m.visible = v; for (const s of T) if (s.done){ s.done.visible = s.cur.visible = v; } } }];
+    workGroup(name, x0 + n * w / 2, z0 + L / 2, 230, when, parts, dt => { T.forEach((s, k) => { const h = hd.p[k], sp = s.hw ? 1.25 : 1.0; if (s.turn > 0) s.turn -= dt; else s.u += sp * dt; if (s.u >= s.L){ s.u = 0; s.dir *= -1; s.row++; s.turn = 2.2; if (s.row >= ROWS) s.row = 0; }
+        const x = s.x0 + s.row * STEP * (s.hw ? 2.5 : 1) % (w - 2), z = s.dir > 0 ? s.z0 + s.u : s.z0 + s.L - s.u, ry = s.dir > 0 ? 0 : PI, mv = s.turn > 0 ? .15 : 1;
+        const b = s.dir; Object.assign(h, { x, y: floorH(x, z), z: z + b * 2.1, ry, mv: mv * .7 }); h.ph += dt * 5.2 * mv; D.position.set(x, floorH(x, z), z); D.rotation.set(0, ry, 0); D.updateMatrix(); (s.hw ? ha : so).setMatrixAt(s.hw ? k - n : k, D.matrix);
+        const q = s.man; q.x = x + (s.hw ? .9 : 0); q.z = z - b * (s.hw ? .2 : 1.1); q.ry = ry; q.mv = mv * .8; q.ph += dt * 5.6 * mv; if (s.hw){ q.aL = -.2; q.aR = -.9; q.bend = .05; }
+        if (s.done){ s.done.position.set(s.x0 - .25, .05, s.z0); s.done.scale.set(Math.max(.01, s.row * STEP), 1, s.L); s.cur.position.set(x - .25, .052, s.dir > 0 ? s.z0 : z); s.cur.scale.set(STEP, 1, Math.max(.01, s.u)); } });
+      so.count = n; ha.count = harrows; so.instanceMatrix.needsUpdate = ha.instanceMatrix.needsUpdate = true; hd.update();
+      for (const s of sow){ s.u += s.dir * .9 * dt; if (s.u > L || s.u < 0){ s.dir *= -1; s.u = clamp(s.u, 0, L); } const q = s.q; q.x = s.x; q.z = z0 + s.u; q.ry = s.dir > 0 ? 0 : PI; q.mv = .8; q.ph += dt * 5; q.aR = -.5 - .8 * Math.max(0, Math.sin(q.ph * .5)); }
+      H.update(); }); };
+  gang('The Spring Field', springish, 9, 250, 17, 4, 105, 4);
+  gang('The Fallow', () => summerish() || autumnish(), 6, 60, 22, 245, 78, 2); }
+
+/* ---- reaping and haymaking: a line of hands going forward across the field, with what they have cut behind them ---- */
+{ const line = (name, when, n, x0, dx, z0, L, tool, heap, colour, sheaf) => { const H = new Hands(n + 8), hp = wInst(sheaf ? tinted([[new THREE.CylinderGeometry(.2, .34, 1.1, 8).translate(0, .55, 0), colour], [new THREE.CylinderGeometry(.36, .16, .34, 8).translate(0, 1.2, 0), colour], [new THREE.CylinderGeometry(.24, .24, .07, 8).translate(0, .85, 0), '#7a6030']]) : tinted([[wBall(1.3, 0, .55, 0, 1, .95, 1), colour]]), wTint(), heap), D = new THREE.Object3D(), men = []; let u = 0;
+    for (let k = 0; k < n; k++) men.push({ q: H.add({ tool, fem: tool === 'sickle' ? k % 3 > 0 : false }), k }); for (let k = 0; k < 8; k++) men.push({ q: H.add({ tool: 'rake', fem: true }), k, rake: true });
+    workGroup(name, x0 + n * dx / 2, z0 + L / 2, 230, when, [H, { setVisible(v){ hp.visible = v; } }], dt => { u += dt * (tool === 'scythe' ? .34 : .2); if (u > L) u = 0; for (const m of men){ const q = m.q; q.ph += dt * (m.rake ? 2.6 : tool === 'scythe' ? 2.9 : 4); const s = Math.sin(q.ph);
+          if (m.rake){ q.x = x0 + (m.k + .5) * n * dx / 8 + Math.sin(q.ph * .1) * 2; q.z = z0 + Math.max(0, u - 7 - m.k % 3); q.ry = PI; q.bend = .3 + .1 * s; q.aR = -.8 + .4 * s; q.aL = -.8 + .4 * s; }
+          else { q.x = x0 + m.k * dx; q.z = z0 + u - (tool === 'scythe' ? m.k * .9 : (m.k * 37 % 5) * .4) + 4; q.ry = tool === 'scythe' ? s * .7 : 0; q.bend = tool === 'scythe' ? .25 : 1.05; q.aR = tool === 'scythe' ? -.75 : -.6 + .4 * s; q.aL = tool === 'scythe' ? -.85 : -.9 - .3 * s; } }
+      let c = 0; for (let k = 0; k < heap; k++){ const hx = x0 + (k * 7.3 % (n * dx)), hz = z0 + (k / heap) * L; if (hz > z0 + u - 9) continue; D.position.set(hx, floorH(hx, hz), hz); D.rotation.set(0, k, 0); D.scale.setScalar(.9 + (k % 5) * .06); D.updateMatrix(); hp.setMatrixAt(c++, D.matrix); } hp.count = c; hp.instanceMatrix.needsUpdate = true; H.update(); }); };
+  line('The Long Meadow', summerish, 16, -205, 3, 150, 95, 'scythe', 34, '#a8a050', false);
+  line('The Winter Field', () => autumnish() || (summerish() && typeof addDays === 'function' && addDays(3, 5, G.day)[1] > 0 && addDays(3, 5, G.day)[0] >= 6), 26, 254, 2.6, -190, 120, 'sickle', 120, '#d8b860', true);
+  line('The North Field', springish, 18, 160, 2.6, -200, 100, 'sickle', 1, '#6a8a40', true); }
+
+/* ---- the trades of the street: wood, water and washing ---- */
+{ const H = new Hands(48), chop = [], carry = [], wash = [], logs = wInst(tinted([[new THREE.CylinderGeometry(.26, .28, .5, 10).translate(0, .25, 0), '#8a6a48'], [wBox(.16, .3, .16, 0, .64, 0), '#c8a878'], ...[0, 1, 2, 3, 4, 5, 6].map(k => [wBox(.16, .14, .5, .7 + (k % 3) * .18, .08 + ((k / 3) | 0) * .15, .1, 0, 0), k % 2 ? '#c8a878' : '#a88458'])]), wTint(), 12), D = new THREE.Object3D();
+  VIL.huts.forEach((h, i) => { if (i % 3 || chop.length >= 11) return; const s = h.home || h.door, x = s.x + 1.5, z = s.z + 2.2; if (workWall(x, z)) return; chop.push({ q: H.add({ x, z, ry: rnd() * 6, tool: 'axe' }), x, z }); });
+  const well = { x: 178, z: 12 }; VIL.huts.forEach((h, i) => { if (i % 3 !== 1 || carry.length >= 11) return; const s = h.home || h.door; carry.push({ q: H.add({ fem: true, tool: 'yoke', aL: -.2, aR: -.2 }), a: [SX, clamp(s.z, -20, 100)], b: [SX, 8], u: rnd(), dir: 1, side: R(-2.4, 2.4), wait: 0 }); });
+  for (let k = 0; k < 9; k++){ const a = -2.6 + k * .5, x = 186 + Math.cos(a) * 15.2, z = 52.5 + Math.sin(a) * 9.9; if (workWall(x, z)) continue; wash.push(H.add({ x, z, ry: Math.atan2(186 - x, 52.5 - z), fem: true, tool: 'cloth', bend: .9 })); }
+  chop.forEach((c, k) => { const q = c.q; D.position.set(q.x + Math.sin(q.ry) * .75, floorH(q.x, q.z), q.z + Math.cos(q.ry) * .75); D.rotation.set(0, q.ry, 0); D.updateMatrix(); logs.setMatrixAt(k, D.matrix); }); logs.count = chop.length;
+  workGroup('The Street', 160, 40, 150, () => true, [H, { setVisible(v){ logs.visible = v; } }], dt => {
+    for (const c of chop){ const q = c.q; q.ph += dt * 2.6; const u = (q.ph / (PI * 2)) % 1, a = u < .55 ? -2.7 * Math.sin(u / .55 * PI / 2) : u < .68 ? -2.7 + 2.1 * (u - .55) / .13 : -.6 + .6 * (u - .68) / .32; q.aR = q.aL = a; q.bend = u > .55 && u < .9 ? .4 : .1; }
+    for (const c of carry){ const q = c.q; if (c.wait > 0){ c.wait -= dt; q.mv = 0; } else { const L = Math.abs(c.b[1] - c.a[1]) + 1; c.u += c.dir * .9 * dt / L; if (c.u > 1 || c.u < 0){ c.u = clamp(c.u, 0, 1); c.dir *= -1; c.wait = R(3, 7); } q.mv = .8; q.ph += dt * 5.4; } q.x = c.a[0] + c.side; q.z = c.a[1] + (c.b[1] - c.a[1]) * c.u; q.ry = (c.b[1] - c.a[1]) * c.dir > 0 ? 0 : PI; }
+    for (const q of wash){ q.ph += dt * 4.5; q.aR = -.5 + .45 * Math.sin(q.ph); q.aL = -.5 + .45 * Math.sin(q.ph + .5); }
+    H.update(); }); }
+
+/* ---- the livestock: the fallow is the common pasture, and the yards belong to the pigs and the hens ---- */
+{ const herd = (name, x, z, near, when, stocks, herders) => { const H = new Hands(herders.length || 1); herders.forEach(([hx, hz, fem]) => H.add({ x: hx, z: hz, fem, tool: 'crook', ry: rnd() * 6, aR: -.35 })); workGroup(name, x, z, near, when, [...stocks, H], dt => { for (const s of stocks) s.update(dt); for (const q of H.p){ q.ry += Math.sin(t * .2 + q.ph) * dt * .2; } H.update(); }); };
+  herd('The Cows', 130, 222 + 60, 210, notWinter, [new Stock('cow', isTouch ? 20 : 38, [46, 214, 242, 324], { roam: 18 })], [[96, 262], [170, 300, true]]);
+  herd('The Flock', -5, 215, 210, notWinter, [new Stock('sheep', isTouch ? 34 : 80, [-26, 30, 142, 322], { at: i => [2 + (i % 9 - 4) * 2.3 + R(-.8, .8), 205 + ((i / 9) | 0) * 2.3 + R(-.8, .8)], roam: 9 })], [[16, 214], [-16, 232, true]]);
+  const yards = VIL.huts.map(h => h.home || h.door), by = k => i => { const h = yards[(i * k + ((i / 4) | 0)) % yards.length]; let x = 0, z = 0; for (let n = 0; n < 12; n++){ x = h.x + R(-4, 4); z = h.z + R(-4, 4); if (!workWall(x, z)) break; } return [x, z]; };
+  herd('The Yards', 160, 40, 130, () => true, [new Stock('hen', isTouch ? 30 : 70, [105, 226, -50, 106], { at: by(1), roam: 3 }), new Stock('pig', 16, [105, 226, -50, 106], { at: by(5), roam: 6 }), new Stock('goose', 22, [166, 208, 38, 70], { at: i => { const a = i / 22 * PI * 2; return [186 + Math.cos(a) * 17.5 + R(-1, 1), 52.5 + Math.sin(a) * 12 + R(-.6, .6)]; }, roam: 4 })], []); }
+
+/* the people whose work is in the fields are no longer idling in the street */
+{ const gone = FOLK.list.filter((f, i) => i % 5 < 2); let was = null; ANIM.push(() => { const out = notWinter(); if (out === was) return; was = out; for (const f of gone){ if (f.down) continue; f.away = out; f.q.vis = !out; } FOLK.crowd.update(); }); }
+
+const WORKSAY = { 'The Spring Field': ['God be your help, barin!', 'Steady, Savraska. Steady.', 'The ground is heavy this year.', 'We shall have the oats in by St. George’s.'], 'The Fallow': ['Walk on, walk on!', 'Third ploughing, barin, and the best.'], 'The Long Meadow': ['Mow, scythe, while the dew lies!', 'Mind your heels there!'], 'The Winter Field': ['Bread to the master’s table!', 'My back, my back…', 'Bind it tight, girl.'], 'The North Field': ['Thistles. Always thistles.'], 'The Street': ['Mind the buckets, barin!', 'One cord more before dinner.', 'Good day, your Excellency.'], 'The Cows': ['Burenka! Where are you going, you wicked thing?'], 'The Flock': ['Quietly, barin, they are nervous of a horse.'] };
+/* the hay meadow was drawn in winter white all the year round */
+{ let was = null; ANIM.push(() => { if (SEASON.cur === was) return; was = SEASON.cur; AGRI.meadow.userData.m0.color.copy(LIN({ winter: '#e8eef2', spring: '#86a35a', summer: '#8aa04a', autumn: '#a09a58' }[was] || '#86a35a')); }); }
+ANIM.push(dt => { const idle = BATTLE.on || CINE.on; WORK.sayT -= dt;
+  for (const g of WORK.groups){ const d = Math.hypot(px - g.x, pz - g.z), on = !idle && feetY > -1.2 && d < g.near && g.when(); if (on !== g.on){ g.on = on; for (const p of g.parts) p.setVisible(on); } if (!on) continue; g.step(Math.min(dt, .1));
+    if (WORK.sayT <= 0 && WORKSAY[g.name] && !noteOpen){ let b = null, bd = 9; for (const p of g.parts) if (p instanceof Hands) for (const q of p.p){ const e = Math.hypot(q.x - px, q.z - pz); if (e < bd){ bd = e; b = q; } } if (b){ WORK.voice.position.set(b.x, floorH(b.x, b.z), b.z); say(WORK.voice, pick(WORKSAY[g.name]), 3.6); WORK.sayT = R(7, 14); } } } });
 
 /* ------------------------------------------------------------------ the lie of the estate: the house on its ridge, and the village rolling below it
    The game's logic stays on flat ground; only what is DRAWN is raised, by landH(x, z). Every vertex, the camera and the lamps are lifted as the frame is rendered. */
