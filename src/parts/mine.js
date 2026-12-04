@@ -42,8 +42,16 @@ G.mine = G.mine || { ore: 0, coal: 0, stone: 0, crews: 4, sold: 0, finds: [] };
   gallery('z', 8, 34, -76, -72, MINE.L2, MINE.L2); box(GEO.rock, 4.6, 3.8, .6, -74, MINE.L2 + 1.7, 34.2); addCol(-76.5, -71.5, 34, 34.6, MINE.L2 - 1, MINE.L2 + 4);
   gallery('x', -120, -84, -4.8, -1.2, MINE.L3, MINE.L2);
   chamber(-165, -120, -28, 22, MINE.L3, 10, { e: [[-4.8, -1.2]] }, [[-140, -14], [-130, 12]]);
+  HOLES_G.push([79.5, 97, -7.8, -4.2]);
   /* the surface works: the adit house over the descent, a horse gin and shaft, the ore heaps, a bloomery, the miners' barrack */
-  { const g = grp(88, -6, 0, 0); for (const s of [-1, 1]){ B(18, 3.4, .25, M.logs, 0, 0, s * 2.05, g, true); } const r = prism(5.6, 1.9, 18.6, M.snowCap); r.position.y = 3.4; g.add(r); B(.3, 3.4, 4.4, M.logs, -8.9, 0, 0, g); B(.3, .8, 4.4, M.darkwood, 8.9, 2.6, 0, g);
+  { const g = grp(88, -6, 0, 0); for (const s of [-1, 1]){ B(18, 3.4, .25, M.logs, 0, 0, s * 2.05, g, true); } const r = prism(5.6, 1.9, 18.6, M.snowCap); r.position.y = 3.4; g.add(r); B(.3, 3.4, 4.4, M.logs, -8.9, 0, 0, g); 
+    /* the portal: ashlar piers, a heavy oak frame, the year over it, lamps, and the rails coming out to the tip */
+    for (const s of [-1, 1]){ B(1.5, 4.3, 1.3, M.stone, 9.3, 0, s * 2.75, g, true); B(1.7, .25, 1.5, M.trim, 9.3, 4.3, s * 2.75, g); B(.42, 3.0, .42, M.darkwood, 9.75, 0, s * 1.85, g, true); const br = B(.2, 1.3, .2, M.darkwood, 9.75, 2.2, s * 1.45, g); br.rotation.x = s * .75; B(.3, .4, .3, M.windowGlow, 10.2, 2.5, s * 2.75, g); B(.4, .06, .4, M.black, 10.2, 2.9, s * 2.75, g); B(.5, .05, .06, M.black, 10.0, 2.95, s * 2.75, g); }
+    B(.55, .5, 4.9, M.darkwood, 9.75, 3.0, 0, g, true); B(1.5, 1.1, 4.4, M.stone, 9.3, 3.5, 0, g, true); B(.06, .7, 2.6, M.darkwood, 10.08, 3.65, 0, g);
+    { const tx = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#2a1d14'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8b860'; c.font = '600 64px Georgia'; c.textAlign = 'center'; c.fillText('СЕВЕРСКАЯ · 1792', w / 2, 86); }); plane(2.5, .62, mat('#ffffff', { map: tx, roughness: .8 }), 10.12, 4.0, 0, PI / 2, g); }
+    for (const s of [-.45, .45]) B(9, .07, .07, M.iron || M.black, 13.5, .03, s, g); for (let k = 0; k < 11; k++) B(.2, .05, 1.5, M.darkwood, 9.4 + k * .82, .005, 0, g); B(.25, .6, 1.7, M.darkwood, 18, 0, 0, g); addCol(105.8, 106.2, -6.9, -5.1, 0, .7);
+    for (const s of [-1, 1]) addCol(96.5, 98.1, -6 + s * 2.75 - .65, -6 + s * 2.75 + .65, 0, 5);
+    pointLight(98.5, 2.6, -6, 1.1, 10, '#ffb060');
     addCol(79, 97, -8.3, -7.8, 0, 3.4); addCol(79, 97, -4.2, -3.7, 0, 3.4); }
   GROUND_FNS.push((x, z) => (x > 79.5 && x < 97 && z > -7.8 && z < -4.2) ? -100 : undefined);
   roadP(97, 103, -7.8, -4.2); roadP(70, 101, -34, -9, M.trampled, 5);
@@ -111,7 +119,7 @@ ANIM.push(dt => { const under = feetY < -4 && px > -170 && px < 100 && pz > -45 
   MINE.carts.forEach(q => { const u = (Math.sin(t * .12 + q.ph) + 1) / 2, x = 26 + u * 68, y = x < 80 ? MINE.L1 + (MINE.L1 * -1 - 4.8) * (x - 24) / 56 : -4.8 + 4.8 * (x - 80) / 17; q.c.position.set(x, y, -6); q.c.rotation.z = -Math.atan2(9.2, 56) * (x < 80 ? 1 : 0); });
 });
 /* what lies below ground is drawn only when the master is below ground */
-{ mergeStatic(MN0); const ug = underGround(MN0).filter(o => !MINE.miners.some(m => m.g === o)); MINE.ug = ug; let lv = null; ANIM.push(() => { const v = feetY < -1 && px > -175 && px < 100 && pz > -50 && pz < 45 && !wwDeep(); if (v !== lv){ lv = v; ug.forEach(o => { o.visible = v; }); } }); }
+{ mergeStatic(MN0); const ug = underGround(MN0).filter(o => !MINE.miners.some(m => m.g === o)); MINE.ug = ug; let lv = null; ANIM.push(() => { const v = ((feetY < -1 && px > -175 && px < 100 && pz > -50 && pz < 45) || (px > 76 && px < 125 && Math.abs(pz + 6) < 14)) && !wwDeep(); if (v !== lv){ lv = v; ug.forEach(o => { o.visible = v; }); } }); }
 /* darkness below ground */
 const LIGHT0 = { hemi: hemi.intensity, sun: sun.intensity, exp: renderer.toneMappingExposure, fogC: scene.fog.color.clone() };
 ANIM.push(dt => { const ww = wwDeep(), under = (ww || (feetY < -4.5 && px > -170 && px < 98 && pz > -45 && pz < 40)) && !BATTLE.on; const k = Math.min(1, dt * 3);

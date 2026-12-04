@@ -98,6 +98,7 @@ vec3 landAt(vec3 w){ if (w.y < -1.2 && w.x > ${F1(deep[0])} && w.x < ${F1(deep[1
   /* the open ground: the old sheet outside the estate, and a finer one within it */
   const mk = (a, b, c, d, n, m) => { const g = new THREE.PlaneGeometry(b - a, d - c, n, m); g.rotateX(-PI / 2); g.translate((a + b) / 2, 0, (c + d) / 2); worldUV(g, 0, 0, 0, 8); return g; };
   GROUND.geometry = mergeGeos([mk(-1200, x0, -1200, 1200, 1, 1), mk(x1, 1200, -1200, 1200, 1, 1), mk(x0, x1, -1200, z0, 1, 1), mk(x0, x1, z1, 1200, 1, 1), mk(x0, x1, z0, z1, 94, 106)]);
+  for (const m of [GROUND, WORLD.mesh]) m.geometry = cutHoles(m.geometry, HOLES_G); // cellars, mine and tunnels open through the ground
   const road = new Set([M.trampled, M.path]), list = []; scene.updateMatrixWorld(true); scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== sky && o !== WORLD.mesh && !BFLD.hills.includes(o)) list.push(o); });
   RELIEF.added = 0; for (const o of list){ let held = false; for (let p = o; p; p = p.parent) if (p === camera) held = true; if (!held) RELIEF.added += drape(o, road.has(o.material) ? .06 : .03); }
   /* the rolling sheet beyond must not show through the estate's own ground */

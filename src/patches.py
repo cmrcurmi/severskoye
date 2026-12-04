@@ -62,7 +62,7 @@ rep("function dismount(stay){\n", """function callHorse(){
   if (feetY < -1 || INDOOR.has(zoneAt(px, pz, feetY))){ toast('Orlik cannot come to you in here. Step outside and call again.'); return; }
   let spot = null; mounted = true; for (let r = 0; r <= 4 && !spot; r++) for (let k = 0; k < (r ? 12 : 1); k++){ const x = px + Math.cos(k * PI / 6) * r, z = pz + Math.sin(k * PI / 6) * r; if (!blocked(x, z) && Math.abs(floorH(x, z) - feetY) < .7){ spot = [x, z]; break; } } mounted = false;
   if (!spot){ toast('There is no room for Orlik here. Step into the open and call again.'); return; }
-  horse.g.position.set(spot[0], 0, spot[1]); horse.g.rotation.y = yaw + PI; mount();
+  horse.g.position.set(spot[0], floorAt(spot[0], spot[1], feetY), spot[1]); horse.g.rotation.y = yaw + PI; mount();
 }
 function dismount(stay){
 """)

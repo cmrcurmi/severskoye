@@ -28,15 +28,21 @@ function statue(o, x, y, z, ry, s = 1){ const fg = makeFigure(o); fg.g.traverse(
   const lion = (x, z, ry) => { const g = grp(x, z, ry, 0); B(1.4, 1.0, 2.2, M.stone, 0, 0, 0, g, true); B(1.5, .12, 2.3, M.trim, 0, 1.0, 0, g); const lm = M.marble;
     B(.7, .6, 1.4, lm, 0, 1.12, -.15, g, true); sph(.42, lm, 0, 1.95, .55, g, 10).scale.set(1.15, 1.15, .9); sph(.3, lm, 0, 1.95, .82, g, 10); for (const s of [-1, 1]) B(.2, .55, .22, lm, s * .22, 1.12, .62, g); addColObj(g); };
   lion(-7.3, 16.4, 0); lion(7.3, 16.4, 0);
+  const HEDGEM2 = mat('#2e5a28', { roughness: 1 });
   /* the forecourt: a fountain, frozen for the winter, and lanterns round the carriage sweep */
-  { const fx = 0, fz = 26, ring = new THREE.Mesh(new THREE.TorusGeometry(3.0, .3, 8, 40), M.marble); ring.rotation.x = PI / 2; ring.position.set(fx, .5, fz); scene.add(ring); cyl(3.0, 3.1, .5, M.marble, fx, 0, fz, null, 40);
+  { const fx = 0, fz = 30.5, ring = new THREE.Mesh(new THREE.TorusGeometry(3.0, .3, 8, 40), M.marble); ring.rotation.x = PI / 2; ring.position.set(fx, .5, fz); scene.add(ring); cyl(3.0, 3.1, .5, M.marble, fx, 0, fz, null, 40);
     const ice = new THREE.Mesh(new THREE.CircleGeometry(2.8, 32), M.ice || M.glass); ice.rotation.x = -PI / 2; ice.position.set(fx, .62, fz); scene.add(ice);
     cyl(.45, .6, 1.8, M.marble, fx, .5, fz, null, 16); cyl(1.4, .5, .35, M.marble, fx, 2.2, fz, null, 24); cyl(.25, .35, 1.0, M.marble, fx, 2.5, fz, null, 12); cyl(.8, .3, .25, M.marble, fx, 3.4, fz, null, 20); sph(.32, M.gilt, fx, 3.95, fz, null, 12);
     const ic = []; for (let k = 0; k < 24; k++){ const a = k / 24 * PI * 2, c = new THREE.ConeGeometry(.05, R(.3, .8), 5); c.rotateX(PI); c.translate(fx + Math.cos(a) * 1.35, 2.0, fz + Math.sin(a) * 1.35); ic.push(c); } scene.add(new THREE.Mesh(mergeGeos(ic), M.ice || M.glass));
     addCol(fx - 3.1, fx + 3.1, fz - 3.1, fz + 3.1, 0, 2);
     hot(fx, fz + 4, 'The Fountain of Neptune', 'Carrara marble, carved in Rome and dragged from Petersburg on sledges in the winter of 1791, at a cost the Count’s father never admitted to anyone. In summer it throws water higher than the portico; in winter it wears a beard of icicles, and the village children slide on its basin when the steward is not looking.', { r: 4 }); }
-  for (const [x, z] of [[-4.6, 18.6], [4.6, 18.6], [-4.6, 33.4], [4.6, 33.4], [-7.6, 26], [7.6, 26]]){ B(.12, 3.0, .12, M.black, x, 0, z); B(.32, .42, .32, M.windowGlow, x, 3.0, z); B(.42, .06, .42, M.black, x, 3.42, z); pointLight(x, 3.2, z, .9, 10, '#ffc878'); addCol(x - .1, x + .1, z - .1, z + .1); }
-  for (const s of [-1, 1]){ const ox = s * 8.6, oz = 40; B(1.4, .6, 1.4, M.stone, ox, 0, oz); const ob = new THREE.Mesh(new THREE.ConeGeometry(.75, 7, 4), M.marble); ob.position.set(ox, 4.1, oz); ob.rotation.y = PI / 4; ob.castShadow = true; scene.add(ob); sph(.22, M.gilt, ox, 7.7, oz, null, 8); addCol(ox - .7, ox + .7, oz - .7, oz + .7); }
+  { /* a ring of lawn and clipped box about the fountain, with a stone kerb, and an outer kerb round the gravel */
+    const ringG = (a, b, m, y) => { const g = new THREE.RingGeometry(a, b, 72); g.rotateX(-PI / 2); g.translate(0, y, 30.5); worldUV(g, 0, 0, 0, 4); const o = new THREE.Mesh(g, m); o.receiveShadow = true; scene.add(o); };
+    ringG(3.1, 6.2, M.snow, .03); ringG(6.2, 6.55, M.trim, .05); ringG(4.1, 4.5, M.trim, .045);
+    for (let k = 0; k < 16; k++){ const a = (k + .5) / 16 * PI * 2; sph(.42, HEDGEM2, Math.cos(a) * 5.45, .34, 30.5 + Math.sin(a) * 5.45, null, 10); }
+    addCol(-6.2, 6.2, 28.2, 32.8, 0, .8); addCol(-4.4, 4.4, 26.1, 34.9, 0, .8); addCol(-2.3, 2.3, 24.3, 36.7, 0, .8); }
+  for (const [x, z] of Array.from({ length: 12 }, (_, k) => { const a = (k + .5) / 12 * PI * 2; return [Math.cos(a) * 16.2, 30.5 + Math.sin(a) * 16.2]; }).filter(([x, z]) => Math.abs(x) > 5 && !(x < -10 && z < 30))){ B(.12, 3.0, .12, M.black, x, 0, z); B(.32, .42, .32, M.windowGlow, x, 3.0, z); B(.42, .06, .42, M.black, x, 3.42, z); pointLight(x, 3.2, z, .9, 10, '#ffc878'); addCol(x - .1, x + .1, z - .1, z + .1); }
+  for (const s of [-1, 1]){ const ox = s * 7.2, oz = 46.2; B(1.4, .6, 1.4, M.stone, ox, 0, oz); const ob = new THREE.Mesh(new THREE.ConeGeometry(.75, 7, 4), M.marble); ob.position.set(ox, 4.1, oz); ob.rotation.y = PI / 4; ob.castShadow = true; scene.add(ob); sph(.22, M.gilt, ox, 7.7, oz, null, 8); addCol(ox - .7, ox + .7, oz - .7, oz + .7); }
   /* the garden front: a colonnade two storeys high, with a pediment */
   const CX = [-4.7, -3.2, -1.6, 1.6, 3.2, 4.7];
   for (const x of CX){ column(x, -11.85, F, EXT_H - 1.1, .3, M.white, M.trim); addCol(x - .3, x + .3, -12.15, -11.55, 0, 12); }
