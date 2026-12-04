@@ -124,7 +124,8 @@
       <b>E</b><span>Examine an object, or speak with a peasant, when prompted</span>
       <b>1 – 7</b><span>Choose among answers and orders</span>
       <b>H</b><span>Mount or dismount Orlik, the Count’s horse, who waits in the stable yard</span>
-      <b>F · V · R</b><span>Draw or sheathe the Count’s sabre; cut (or click); salute</span>
+      <b>F · V · R</b><span>Draw or put up your weapon; strike (or click); salute</span>
+      <b>Q · X · C · B</b><span>Guard (or hold the right button); fire and reload; change weapons; call the mounted escort</span>
       <b>G</b><span>Orders for the household guard: summon it in column, line, square, wedge or files, halt it, have it present arms, or dismiss it</span>
       <b>J</b><span>Summon your household servants to attend you (or click Household)</span>
       <b>Y</b><span>Summon the whole village to where you stand, or to the scaffold before the church; again to dismiss</span>
@@ -3130,7 +3131,7 @@ ANIM.push(dt => {
   const moved = Math.hypot(px - (TRAIL.length ? TRAIL[TRAIL.length - 1].x : 1e9), pz - (TRAIL.length ? TRAIL[TRAIL.length - 1].z : 1e9));
   if (moved > .45){ TRAIL.push({ x: px, z: pz, f: feetY }); if (TRAIL.length > 140) TRAIL.shift(); }
   let jAct = 0; const nAct = GUARDS.filter(gd => guardActive(gd)).length; if (!(typeof CINE !== 'undefined' && CINE.on)) GUARDS.forEach((gd, k) => {
-    const act = guardActive(gd); if (gd.g.visible !== act) gd.g.visible = act; if (!act) return; const j = jAct++;
+    const act = guardActive(gd); if (gd.fight) return; if (gd.g.visible !== act) gd.g.visible = act; if (!act) return; const j = jAct++;
     let tx = gd.x, tz = gd.z, tf = gd.f, moving = false;
     gd.faceR = undefined; const ft = G.guard.follow ? guardFormTarget(j, nAct) : null;
     if (ft){ tx = ft.x; tz = ft.z; tf = ft.f; gd.faceR = ft.r; }
@@ -3486,9 +3487,9 @@ const SABRE = { drawn: false, swing: -1, salute: -1, g: new THREE.Group(), first
 const SAB_REST = { p: [.3, -.34, -.5], r: [-1.02, 0, .3] }, SAB_UP = { p: [.42, -.12, -.42], r: [.57, 0, -.3] }, SAB_HIT = { p: [-.12, -.42, -.58], r: [-2.09, 0, .64] }, SAB_SAL = { p: [.03, -.3, -.38], r: [-.2, 0, 0] };
 function sabPose(a, b, u){ const e = u * u * (3 - 2 * u); SABRE.g.position.set(a.p[0] + (b.p[0] - a.p[0]) * e, a.p[1] + (b.p[1] - a.p[1]) * e, a.p[2] + (b.p[2] - a.p[2]) * e); SABRE.g.rotation.set(a.r[0] + (b.r[0] - a.r[0]) * e, a.r[1] + (b.r[1] - a.r[1]) * e, a.r[2] + (b.r[2] - a.r[2]) * e); }
 function toggleSabre(){ if (!started || noteOpen || mapOpen || ledgerOpen || CINE.on) return; SABRE.drawn = !SABRE.drawn; SABRE.g.visible = SABRE.drawn; SABRE.swing = -1; SABRE.salute = SABRE.drawn ? 0 : -1; whoosh(.5);
-  if (SABRE.drawn && SABRE.first){ SABRE.first = false; toast('You draw the Count’s sabre: a light-cavalry blade of the 1798 pattern, carried in the campaigns of his youth. Click or press V to cut, R to salute, F to return it to the scabbard. The blade is sharp, and it will cut whatever, and whoever, it is swung at.'); }
+  if (SABRE.drawn && SABRE.first){ SABRE.first = false; toast('You draw the Count’s sabre: a light-cavalry blade of the 1798 pattern, carried in the campaigns of his youth. Click or press V to cut, hold the right button or Q to guard, X to fire your pistol, C to change weapons, R to salute, F to return it to the scabbard. The blade is sharp, and it will cut whatever, and whoever, it is swung at.'); }
   $('cutBtn').classList.toggle('hidden', !(SABRE.drawn && isTouch)); }
-function cutSabre(){ if (!SABRE.drawn || SABRE.swing >= 0 || CINE.on) return; SABRE.swing = 0; SABRE.hit = false; whoosh(1); }
+function cutSabre(){ if (!SABRE.drawn || SABRE.swing >= 0 || CINE.on || !cbMayCut()) return; SABRE.swing = 0; SABRE.hit = false; whoosh(1); }
 function whoosh(v){ if (!soundOn || !ensureAudio()) return; const len = actx.sampleRate * .3, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++){ const e = Math.sin(PI * i / len); d[i] = (Math.random() * 2 - 1) * e * e; }
   const s = actx.createBufferSource(); s.buffer = buf; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(800, actx.currentTime); bp.frequency.linearRampToValueAtTime(2600, actx.currentTime + .25); bp.Q.value = 1.4; const gn = actx.createGain(); gn.gain.value = .35 * v; s.connect(bp); bp.connect(gn); gn.connect(master); s.start(); }
 function sabreHit(){
@@ -3502,7 +3503,7 @@ function sabreHit(){
 ANIM.push(dt => {
   if (SABRE.drawn){
     if (SABRE.salute >= 0){ SABRE.salute += dt / 1.2; const u = SABRE.salute; if (u < .35) sabPose(SAB_REST, SAB_SAL, u / .35); else if (u < .7) sabPose(SAB_SAL, SAB_SAL, 0); else sabPose(SAB_SAL, SAB_REST, Math.min(1, (u - .7) / .3)); if (u >= 1) SABRE.salute = -1; }
-    else if (SABRE.swing >= 0){ SABRE.swing += dt / .42; const u = SABRE.swing; if (u < .35) sabPose(SAB_REST, SAB_UP, u / .35); else if (u < .6) sabPose(SAB_UP, SAB_HIT, (u - .35) / .25); else sabPose(SAB_HIT, SAB_REST, Math.min(1, (u - .6) / .4));
+    else if (SABRE.swing >= 0){ SABRE.swing += dt / (SABRE.dur || .42); const u = SABRE.swing; if (u < .35) sabPose(SAB_REST, SAB_UP, u / .35); else if (u < .6) sabPose(SAB_UP, SAB_HIT, (u - .35) / .25); else sabPose(SAB_HIT, SAB_REST, Math.min(1, (u - .6) / .4));
       if (u > .48 && !SABRE.hit){ SABRE.hit = true; sabreHit(); } if (u >= 1) SABRE.swing = -1; }
     else { sabPose(SAB_REST, SAB_REST, 0); SABRE.g.position.y += Math.sin(t * 2) * .004; }
   }
@@ -4131,8 +4132,8 @@ function update(dt){
   const gal = mounted ? clamp((galT - .9) / 1.3, 0, 1) : 0; if (gal >= 1 && !galToast){ galToast = true; toast('Orlik stretches out into a full gallop.'); } if (galT === 0) galToast = false;
   { const fv = 70 + gal * 9; if (!SCOPE.on && Math.abs(camera.fov - fv) > .05){ camera.fov += (fv - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); } }
   const sp = mounted ? (run ? (11 + 9 * gal) * (G.court && G.court.members.includes('riding') ? 1.15 : 1) : 4.8) : (run ? 6.2 : 3.2);
-  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-  const dx = (fx * fwd + rx * str) * sp * dt, dz = (fz * fwd + rz * str) * sp * dt;
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), slow = cbPace();
+  const dx = (fx * fwd + rx * str) * sp * slow * dt, dz = (fz * fwd + rz * str) * sp * slow * dt;
   const opx = px, opz = pz;
   if (!(mapOpen || noteOpen || ledgerOpen)){ const nx = px + dx; if (!blocked(nx, pz)) px = nx; const nz = pz + dz; if (!blocked(px, nz)) pz = nz; }
   if (mounted) updateRiddenHorse(dt, Math.hypot(px - opx, pz - opz));
