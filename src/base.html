@@ -1312,7 +1312,7 @@ BUILD_Y = F;
 
 /* ============================== THE CELLAR, THE COLD ROOM, AND THE SECRET PASSAGES */
 BUILD_Y = BF;
-const SECRET = { lib: false, tunnel: false, hatch: false }, HATCH = [.3, 1.5, -65.4, -62.7]; HOLES_G.push(HATCH);
+const SECRET = { lib: false, tunnel: false, hatch: false }, HATCH = [.3, 1.5, -65.4, -62.5]; HOLES_G.push(HATCH);
 const ironM = mat('#3a3a3e', { roughness: .45, metalness: .7 });
 {
   for (const [x, z] of [[-8, 8.7], [8, 8.7], [-8, 2.8], [1.8, -2], [10, 3.5]]) pointLight(x, BF + 2.1, z, .75, 9, '#ffb060');
@@ -1373,10 +1373,10 @@ const ironM = mat('#3a3a3e', { roughness: .45, metalness: .7 });
   SURF.push({ r: [.3, 1.5, -60.6, -10.25], h: () => BF });
   SURF.push({ r: [.3, 1.5, -65.5, -60.6], h: (x, z) => clampN(BF + (-61.4 - z) / 4.0 * (.5 - BF), BF, .5) });
   slab([[.3, 1.5, -61.4, -60.6]], BF, cellarFloor, 2.4, true); flight(.3, 1.5, -61.4, -65.4, BF, .5, brick, false);
-  for (const x of [.24, 1.56]){ B(.12, 3.38, 4.9, brick, x, BF, -63.05); B(.12, .06, 2.82, M.trim, x, .46, -64.05); } B(1.44, 3.3, .12, brick, .9, BF, -65.46); B(1.44, .12, 1.5, brick, .9, BF + 2.4, -61.35); B(1.44, .5, .12, brick, .9, BF + 2.4, -62.1); B(1.44, .12, .65, brick, .9, -.12, -62.4);
+  for (const x of [.24, 1.56]){ B(.12, 2.86, 1.95, brick, x, BF, -61.57); B(.12, 3.36, 2.9, brick, x, BF, -64.0); B(.12, .06, 2.9, M.trim, x, .46, -64.0); } B(1.44, 3.3, .12, brick, .9, BF, -65.46); B(1.44, .12, 1.5, brick, .9, BF + 2.4, -61.35); B(1.44, .44, .12, brick, .9, BF + 2.4, -62.1); B(1.44, .1, .4, brick, .9, -.16, -62.35);
   for (const z of [-12, -35, -59]) pointLight(.9, BF + 1.9, z, .55, 8, '#ff9840');
   GROUND_FNS.push((x, z) => SECRET.hatch && inR(x, z, HATCH) ? -50 : undefined);
-  addCol(.3, 1.5, -65.4, -62.7, -1.6, .4, () => SECRET.hatch);
+  addCol(.3, 1.5, -65.4, -62.5, -1.6, .4, () => SECRET.hatch);
   const lid = new THREE.Group(); lid.position.set(1.5, .44, -65.4); scene.add(lid); lid.userData.dynamic = true; { const L = B(1.2, .07, 2.7, M.stone, -.6, 0, 1.35, lid), r = new THREE.Mesh(new THREE.TorusGeometry(.09, .016, 6, 14), ironM); r.rotation.x = PI / 2; r.position.set(-1.0, .085, 1.35); lid.add(r); L.castShadow = true; lid.traverse(o => { o.userData.dynamic = true; }); }
   let lidT = 0; ANIM.push(dt => { const tg = SECRET.hatch ? -1.95 : 0; if (Math.abs(tg - lidT) < .001) return; lidT += (tg - lidT) * Math.min(1, dt * 4); lid.rotation.z = lidT; });
   const toggleHatch = () => { SECRET.hatch = !SECRET.hatch; toast(SECRET.hatch ? 'The flagstone lifts on hidden hinges, and steps lead down into the dark beneath the temple.' : 'The flagstone falls back into place.'); };
@@ -1403,9 +1403,13 @@ for (const sx of [-1, 1]){ B(1.2, .3, 2.6, M.stone, sx * 15.85, 0, 6); B(.6, .15
 {
   const gg = new THREE.PlaneGeometry(1100, 1100); gg.rotateX(-PI / 2); worldUV(gg, 0, 0, 0, 8);
   const ground = new THREE.Mesh(gg, M.snow); ground.receiveShadow = true; scene.add(ground);
-  const dg = new THREE.PlaneGeometry(7, 82); dg.rotateX(-PI / 2); dg.translate(0, .012, 56.5); worldUV(dg, 0, 0, 0, 7);
+  const dg = new THREE.PlaneGeometry(11, 52); dg.rotateX(-PI / 2); dg.translate(0, .012, 71.5); worldUV(dg, 0, 0, 0, 7);
   const drive = new THREE.Mesh(dg, M.path); drive.receiveShadow = true; scene.add(drive);
-  const fc = new THREE.Mesh(new THREE.CircleGeometry(15.5, 72), M.trampled); fc.rotation.x = -PI / 2; fc.position.set(0, .01, 30.5); fc.receiveShadow = true; scene.add(fc);
+  /* the court of honour: one broad paved circle, with nothing standing on it but the fountain */
+  const courtT = canvasTex(1024, 1024, (c, w, h) => { const q = w / 2; c.fillStyle = '#d9cdb2'; c.fillRect(0, 0, w, h); speckle(c, w, h, 26000, ['#c4b698', '#e8dec6', '#b3a486', '#efe7d4'], .08, .3, 1, 3);
+    const ring = (r0, r1, col) => { c.fillStyle = col; c.beginPath(); c.arc(q, q, r1 * q, 0, PI * 2); c.arc(q, q, r0 * q, 0, PI * 2, true); c.fill(); }; ring(.955, 1, '#a89a80'); ring(.27, .30, '#a89a80'); ring(.60, .625, '#b8aa8e');
+    c.strokeStyle = 'rgba(150,134,106,.75)'; c.lineWidth = 9; for (let k = 0; k < 16; k++){ const a = (k + .5) / 16 * PI * 2; c.beginPath(); c.moveTo(q + Math.cos(a) * q * .3, q + Math.sin(a) * q * .3); c.lineTo(q + Math.cos(a) * q * .955, q + Math.sin(a) * q * .955); c.stroke(); } }, { clamp: true });
+  const fc = new THREE.Mesh(new THREE.CircleGeometry(16.3, 96), mat('#ffffff', { map: courtT, roughness: .95 })); fc.rotation.x = -PI / 2; fc.position.set(0, .03, 30.5); fc.receiveShadow = true; scene.add(fc);
   B(12, .02, 6, M.trampled, 0, 0, 18.4);
   const gp = new THREE.PlaneGeometry(3.6, 26); gp.rotateX(-PI / 2); gp.translate(0, .012, -26); worldUV(gp, 0, 0, 0, 3.6);
   const gpm = new THREE.Mesh(gp, M.trampled); gpm.receiveShadow = true; scene.add(gpm);
@@ -1430,14 +1434,14 @@ for (const sx of [-1, 1]){ B(1.2, .3, 2.6, M.stone, sx * 15.85, 0, 6); B(.6, .15
     for (let x = 5.6; x < 40; x += 2.4){ B(.12, 1.2, .12, M.darkwood, s * x, 0, 95); } B(34.5, .08, .06, M.darkwood, s * 22.6, .9, 95); B(34.5, .08, .06, M.darkwood, s * 22.6, .45, 95); addCol(s * 5.2, s * 40, 94.9, 95.1); }
   hot(0, 93.5, 'The Gates', 'Beyond lies the high road to Kaluga, some forty versts distant, and beyond that the war. In the third week of October the French came within a day’s march of these gates; the Count had the silver buried beneath the ice-house and the horses driven into the forest. Then came the news from Maloyaroslavets, and the danger passed as suddenly as it had come.', { r: 3.2 });
   // the sleigh
-  const sl = grp(4.6, 19.2, -.25, 0);
+  const sl = grp(-19.5, 33.5, 1.2, 0);
   for (const s of [-1, 1]){ B(.06, .06, 2.4, M.darkwood, s * .45, .05, 0, sl); const tip = B(.06, .06, .5, M.darkwood, 0, 0, 0, sl); tip.position.set(s * .45, .28, 1.32); tip.rotation.x = -1.0; for (const z of [-.8, 0, .8]) B(.05, .3, .05, M.darkwood, s * .45, .1, z, sl); }
   B(1.0, .45, 1.5, M.sleigh, 0, .4, -.15, sl); B(1.0, .5, .1, M.sleigh, 0, .85, -.85, sl); B(1.04, .04, 1.54, M.gilt, 0, .84, -.15, sl);
   const front = B(1.0, .5, .1, M.sleigh, 0, 0, 0, sl); front.position.set(0, .8, .65); front.rotation.x = .5;
   B(.8, .08, .7, M.bearskin, 0, .85, -.45, sl); B(.84, .03, .7, M.snowCap, 0, .93, -.45, sl);
   rod(.025, 2.4, M.darkwood, -.3, .45, 1.8, sl, 'z'); rod(.025, 2.4, M.darkwood, .3, .45, 1.8, sl, 'z');
   addColObj(sl);
-  hot(4.6, 17.8, 'The Sleigh', 'The first snow fell a week ago, far earlier than anyone can remember, and the coachman has already exchanged wheels for runners. A bearskin lies folded upon the seat. Travellers on the Kaluga road report it strewn with abandoned caissons, dead horses and the plunder of Moscow, discarded by an army that can no longer carry it.');
+  hot(-18.6, 34.6, 'The Sleigh', 'The first snow fell a week ago, far earlier than anyone can remember, and the coachman has already exchanged wheels for runners. A bearskin lies folded upon the seat. Travellers on the Kaluga road report it strewn with abandoned caissons, dead horses and the plunder of Moscow, discarded by an army that can no longer carry it.');
   hot(0, 13.0, 'The Façade', 'Severskoye is, beneath its stucco, a house of timber. Like a great many Russian country houses of the period, it was raised in logs and then plastered and painted to counterfeit stone; its six columns are turned from pine and lime-washed to resemble marble. The yellow and white is the livery of Russian classicism, worn alike by Moscow palaces and provincial manors, and the belvedere above lets the household watch the road for visitors, and now for couriers.', { r: 3 });
 }
 
@@ -1473,8 +1477,9 @@ function spruce(x, z, H){
     const s = new THREE.ConeGeometry(r * .7, h * .35, 9); s.translate(x, y + h * .65 + h * .175, z); trees.cap.push(s); }
   addCol(x - .5, x + .5, z - .5, z + .5); treeDots.push([x, z, 1]);
 }
-for (const s of [-1, 1]) for (let z = 26; z <= 92; z += 7.4) deciduous(s * 6.4, z + R(-.3, .3), R(11, 13), trees.dark, .25);
+for (const s of [-1, 1]) for (let z = 58; z <= 92; z += 8.2) deciduous(s * 13, z + R(-.3, .3), R(11, 13), trees.dark, .25);
 function forbidden(x, z){
+  if (Math.abs(x) < 21 && z > 10 && z < 60) return true; /* the court before the house is kept clear */
   if (x > -26 && x < 26 && z > -22 && z < 26) return true;
   if (Math.abs(x) < 11 && z > 14 && z < 100) return true;
   if (Math.abs(x) < 7 && z < -10 && z > -42) return true;
@@ -1750,7 +1755,7 @@ const VLEN = 106;
   const gatePost = (x, z) => { B(.28, 3.4, .28, M.darkwood, x, 0, z, null, true); addCol(x - .2, x + .2, z - .2, z + .2); };
   const gate = (x0, z0, x1, z1) => { gatePost(x0, z0); gatePost(x1, z1); const L = Math.hypot(x1 - x0, z1 - z0), bm = B(L + .6, .22, .22, M.darkwood, (x0 + x1) / 2, 3.3, (z0 + z1) / 2); bm.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
     const rf = prism(.9, .45, L + 1.0, M.snowCap); rf.position.set((x0 + x1) / 2, 3.52, (z0 + z1) / 2); rf.rotation.y = -Math.atan2(z1 - z0, x1 - x0); scene.add(rf);
-    const leaf = B(L * .48, 1.1, .06, mat('#7a6a52', { roughness: 1 }), 0, 0, 0); leaf.position.set(x0 + (x0 === x1 ? -.9 : L * .2), 0, z0 + (x0 === x1 ? L * .2 : -.9)); leaf.rotation.y = x0 === x1 ? -1.2 : .4; };
+    const leaf = B(L * .48, 1.1, .06, mat('#7a6a52', { roughness: 1 }), 0, 0, 0); leaf.position.set(x0 - (x0 === x1 ? L * .24 : 0), .08, z0 - (x0 === x1 ? 0 : L * .24)); leaf.rotation.y = x0 === x1 ? 0 : PI / 2; /* hung on its post, and standing open */ };
   for (const [a, b] of GATES_W) gate(SX - 22, a, SX - 22, b); for (const [a, b] of GATES_E) gate(SX + 22, a, SX + 22, b);
   gate(SX - 5, VLEN, SX + 5, VLEN); gate(SX - 11.5, -26, SX + 11.5, -26);
   fence(EX0, EZ0, EX1, EZ0); fence(EX0, EZ1, EX1, EZ1); { let z0 = EZ0; for (const e of ENDS){ fence(EX1, z0, EX1, e.z - 4); gate(EX1, e.z - 4, EX1, e.z + 4); z0 = e.z + 4; } fence(EX1, z0, EX1, EZ1); }
@@ -2253,7 +2258,7 @@ function zoneAt(x, z, feet = 0){
   if (x > -28 && x < -10 && z > 19 && z < 32) return 'stable';
   if (z <= -10 && z > -13.2 && Math.abs(x) < 5.2) return 'terrace';
   if ((x / 18) ** 2 + ((z + 50) / 13) ** 2 < 1 || Math.hypot(x, z + 66) < 7) return 'pond';
-  if (z > 15.6 && z < 100 && Math.abs(x) < 11) return 'avenue';
+  if (z > 15.6 && z < 100 && Math.abs(x) < 15) return 'avenue';
   if (z < -10 && Math.abs(x) < 40 && z > -80) return 'garden';
   return 'grounds';
 }
@@ -4078,7 +4083,7 @@ const DUTY = {
   coachman: { label: s => `Have ${s} bring the sleigh round, and drive you somewhere…`, fn: () => openNote({ title: 'Where to, your Excellency?', text: 'The coachman has the troika in the shafts and the bells on the harness.', choices: () => DEST.filter(d => d[1] !== null && d[4] === undefined && /Portico|Stable|Village Street|Church Square|Cantonment Gate|Kamenka|Belvedere|Scaffold|Upper End|Lower End|Winter Field|Felling|Gates$/.test(d[0])).map(d => ({ label: d[0], fn: () => { if (mounted) dismount(true); px = d[1]; pz = d[2]; yaw = d[3]; pitch = 0; feetY = floorH(px, pz); camY = feetY + 1.62; if (G.guard.follow) guardsTeleport(); toast(`The troika takes you to ${d[0].replace(/^The /, 'the ')}, bells ringing across the snow.`); } })) }) },
   gardener: { label: s => `Have ${s} light the lanterns along the avenue and the park paths`, fn: () => { G.court.lanterns = true; PARKLAMPS.forEach(a => { a.on = true; }); toast('The gardener goes down the avenue with a ladder and a taper, lighting the lanterns one by one.'); } },
 };
-const PARKLAMPS = []; for (let z = 30; z < 95; z += 13) for (const s of [-1, 1]){ B(.1, 2.6, .1, M.black, s * 5.2, 0, z); const lg = new THREE.Group(); lg.position.set(s * 5.2, 2.6, z); scene.add(lg); B(.25, .3, .25, M.glass, 0, 0, 0, lg); const a = pointLight(s * 5.2, 2.75, z, .8, 9, '#ffc070'); a.on = false; PARKLAMPS.push(a); }
+const PARKLAMPS = []; for (let z = 51; z < 95; z += 11) for (const s of [-1, 1]){ B(.1, 2.6, .1, M.black, s * 7, 0, z); const lg = new THREE.Group(); lg.position.set(s * 7, 2.6, z); scene.add(lg); B(.25, .3, .25, M.glass, 0, 0, 0, lg); const a = pointLight(s * 7, 2.75, z, .8, 9, '#ffc070'); a.on = false; PARKLAMPS.push(a); }
 function householdPanel(){
   if (!started || mapOpen || ledgerOpen || CINE.on) return; if (noteOpen){ if (curNote && curNote.mustChoose) return; closeNote(); }
   openNote({ title: 'Your Household', text: `${G.servants.length ? `Servants taken from the village: ${G.servants.map(s => `${s.name} (${ROLES.find(r => r.id === s.role).name.toLowerCase()})`).join('; ')}.` : 'No one from the village is yet in service at the house.'}${G.court.members.length ? `<br>Your court: ${G.court.members.map(id => COURTIERS.find(c => c.id === id).name).join('; ')}.` : ''}${G.court.visitor ? `<br><b>A visitor waits in the vestibule.</b>` : ''}`,

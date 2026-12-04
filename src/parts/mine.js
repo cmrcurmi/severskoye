@@ -48,13 +48,13 @@ G.mine = G.mine || { ore: 0, coal: 0, stone: 0, crews: 4, sold: 0, finds: [] };
     /* the portal: ashlar piers, a heavy oak frame, the year over it, lamps, and the rails coming out to the tip */
     for (const s of [-1, 1]){ B(1.5, 4.3, 1.3, M.stone, 9.3, 0, s * 2.75, g, true); B(1.7, .25, 1.5, M.trim, 9.3, 4.3, s * 2.75, g); B(.42, 3.0, .42, M.darkwood, 9.75, 0, s * 1.85, g, true); const br = B(.2, 1.3, .2, M.darkwood, 9.75, 2.2, s * 1.45, g); br.rotation.x = s * .75; B(.3, .4, .3, M.windowGlow, 10.2, 2.5, s * 2.75, g); B(.4, .06, .4, M.black, 10.2, 2.9, s * 2.75, g); B(.5, .05, .06, M.black, 10.0, 2.95, s * 2.75, g); }
     B(.55, .5, 4.9, M.darkwood, 9.75, 3.0, 0, g, true); B(1.5, 1.1, 4.4, M.stone, 9.3, 3.5, 0, g, true); B(.06, .7, 2.6, M.darkwood, 10.08, 3.65, 0, g);
-    { const tx = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#2a1d14'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8b860'; c.font = '600 64px Georgia'; c.textAlign = 'center'; c.fillText('СЕВЕРСКАЯ · 1792', w / 2, 86); }); plane(2.5, .62, mat('#ffffff', { map: tx, roughness: .8 }), 10.12, 4.0, 0, PI / 2, g); }
-    for (const s of [-.45, .45]) B(9, .07, .07, M.iron || M.black, 13.5, .03, s, g); for (let k = 0; k < 11; k++) B(.2, .05, 1.5, M.darkwood, 9.4 + k * .82, .005, 0, g); B(.25, .6, 1.7, M.darkwood, 18, 0, 0, g); addCol(105.8, 106.2, -6.9, -5.1, 0, .7);
+    { const tx = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#2a1d14'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8b860'; c.font = '600 46px Georgia'; c.textAlign = 'center'; c.fillText('СЕВЕРСКАЯ · 1792', w / 2, 86); }); plane(2.5, .62, mat('#ffffff', { map: tx, roughness: .8 }), 10.12, 4.0, 0, PI / 2, g); }
+    for (const s of [-.45, .45]) B(5.5, .07, .07, M.iron || M.black, 11.75, .03, s, g); for (let k = 0; k < 7; k++) B(.2, .05, 1.5, M.darkwood, 9.4 + k * .82, .005, 0, g);
     for (const s of [-1, 1]) addCol(96.5, 98.1, -6 + s * 2.75 - .65, -6 + s * 2.75 + .65, 0, 5);
     pointLight(98.5, 2.6, -6, 1.1, 10, '#ffb060');
     addCol(79, 97, -8.3, -7.8, 0, 3.4); addCol(79, 97, -4.2, -3.7, 0, 3.4); }
   GROUND_FNS.push((x, z) => (x > 79.5 && x < 97 && z > -7.8 && z < -4.2) ? -100 : undefined);
-  roadP(97, 103, -7.8, -4.2); roadP(70, 101, -34, -9, M.trampled, 5);
+  roadP(97, 106, -8.6, -3.4); roadP(70, 101, -34, -9, M.trampled, 5);
   const ginG = grp(84, -21, 0, 0); cyl(1.6, 1.6, 1.4, M.darkwood, 0, 0, 0, ginG, 12); cyl(.25, .25, 4.2, M.darkwood, 0, 0, 0, ginG, 8); const arms = new THREE.Group(); arms.position.y = 3.6; ginG.add(arms); B(9, .2, .2, M.darkwood, 0, 0, 0, arms); B(.2, .2, 9, M.darkwood, 0, 0, 0, arms);
   const ginH = makeHorseStatic(1); ginH.position.set(4.2, -3.6, 0); arms.add(ginH); arms.userData.dynamic = true; ANIM.push(dt => { arms.rotation.y += dt * .25; });
   B(3, 1.2, 3, M.logs, 78, 0, -21); B(3.4, .2, .4, M.darkwood, 78, 3.6, -21); for (const s of [-1, 1]) B(.25, 3.8, .25, M.darkwood, 78 + s * 1.6, 0, -21); addCol(76.3, 79.7, -22.7, -19.3); addCol(82.2, 85.8, -22.8, -19.2, 0, 1.5);

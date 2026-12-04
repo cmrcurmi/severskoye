@@ -39,7 +39,6 @@ const GN0 = scene.children.length;
   hedge(x0 + 1.6, z0 + 1.6, x0 + 1.6, -14, 1.8, 1.1); hedge(x1 - 1.6, z0 + 1.6, x1 - 1.6, -2, 1.8, 1.1); hedge(x0 + 1.6, z0 + 1.6, -6.5, z0 + 1.6, 1.8, 1.1); hedge(1.5, z0 + 1.6, x1 - 1.6, z0 + 1.6, 1.8, 1.1);
   const cone = (x, z, h) => { const c = new THREE.ConeGeometry(h * .32, h, 10); c.translate(x, h / 2 + .35, z); topiG.push(c); const p = new THREE.CylinderGeometry(.45, .55, .4, 10); p.translate(x, .2, z); stoneG.push(p); };
   const ball = (x, z, r) => { const s = new THREE.SphereGeometry(r, 12, 9); s.translate(x, r + .45, z); topiG.push(s); const p = new THREE.CylinderGeometry(.42, .5, .45, 10); p.translate(x, .22, z); stoneG.push(p); };
-  for (const s of [-1, 1]){ cone(s * 3.8, 41.8, 2.6); cone(s * 3.8, 37.2, 2.2); }
   /* the parterres: compartments of box, edged and crossed, with cones at the corners and a ball at each centre */
   GRD.beds = [];
   for (const s of [-1, 1]){ const xa = s < 0 ? -28 : 9, xb = s < 0 ? -9 : 28, za = -33, zb = -15;

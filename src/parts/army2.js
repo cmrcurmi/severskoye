@@ -17,6 +17,7 @@ const SMOKE = { n: 0 };
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 3.4, map: T.smoke, transparent: true, depthWrite: false, color: LIN('#e8e4e0'), opacity: .55 })); pts.frustumCulled = false; pts.userData.dynamic = true; scene.add(pts);
   const fpos = new Float32Array(160 * 3), fage = new Float32Array(160).fill(9); const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.BufferAttribute(fpos, 3));
   const fl = new THREE.Points(fgeo, new THREE.PointsMaterial({ size: 1.1, map: T.dot, transparent: true, depthWrite: false, color: LIN('#ffcf6a'), blending: THREE.AdditiveBlending })); fl.frustumCulled = false; fl.userData.dynamic = true; scene.add(fl);
+  for (let i = 0; i < N; i++) pos[i * 3 + 1] = -500; for (let i = 0; i < 160; i++) fpos[i * 3 + 1] = -500; /* unused puffs wait out of sight */
   let w = 0, fw = 0;
   SMOKE.puff = (x, y, z, k = 1, dx = 0, dz = 0) => { for (let j = 0; j < k; j++){ const i = w++ % N; pos[i * 3] = x + R(-.4, .4); pos[i * 3 + 1] = y + R(0, .4); pos[i * 3 + 2] = z + R(-.4, .4); age[i] = 0; vel[i * 3] = dx * R(.6, 1.6) + R(-.3, .3); vel[i * 3 + 1] = R(.2, .6); vel[i * 3 + 2] = dz * R(.6, 1.6) + R(-.3, .3); } };
   SMOKE.flash = (x, y, z) => { const i = fw++ % 160; fpos[i * 3] = x; fpos[i * 3 + 1] = y; fpos[i * 3 + 2] = z; fage[i] = 0; };
