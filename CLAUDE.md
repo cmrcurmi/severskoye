@@ -14,7 +14,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -110,6 +110,8 @@ Wrap them:
 | acts | what the Count does to people in the world without a menu: `ACT` (actors, poses `AP`, scripts), his own hand (`HAND`), arrest, rods, stocks, firing party |
 | street | the trading row and tavern (`KBK`), the stocks, the regulars (`CAST`), trouble (`TROUBLE`, `INC`), the People tab of the map (`sendFor`) |
 | drill | soldiers' visible mistakes at drill (`DRL`, `DKIND`) |
+| tactics | what decides a battle (`tacFire`, `tacMel`, `bLos`, `bArc`, `tacStep`), the General's live advice (`SITS`, `LESS`), opening plans (`PLANS`), hard choices (`bChoice`), named men (`nameMen`, `G.school`), the review |
+| school | the General's book and field days (`LSN`, the `school` field at `TRG`), and the General at his table |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world
@@ -143,6 +145,11 @@ prepare(), reset(), brief(), opening, setup({P,E,...}), ai(), check(...), end(..
 - Start a battle with `BATTLE.start({field})`.
 - `BATTLE.hard` is 0, except in the Great Assault, where it runs from 1 to 2 as the odds shown at the table fall.
 - While `BATTLE.on`, the main loop calls `battleUpdate` and normal input is gated.
+
+- Unit numbers in a field are multiplied by `BATTLE.S` (2.5), and the enemy's again by the field's factor in `bMkUnit`; write them small. `BIG(n, faction)` gives the number to show in text. `exact: true` switches this off.
+- Lines fire only to their front (`bArc`), nobody fires through a hill (`bLos`), and tired men (`u.tired`) fight worse. A field's `own()` replaces the player's usual units.
+- `BATTLE.auto = true` makes the General's advice be followed and every choice answered: use it in test loops, or a `bChoice` will wait for ever.
+- To check that a lesson is still decided by its lesson, run its field day with the advice and with every unit attacking the nearest enemy; the first should win and the second lose, or win badly.
 
 ## Content guidelines
 

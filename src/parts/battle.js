@@ -1,17 +1,20 @@
 /* ------------------------------------------------------------------ the battle on the Ugra: the Count commands the battalion in the field */
 const BATTLE = { on: false, units: [], sel: null, speed: 1, paused: true, t: 0, exercise: false, over: false, cam: { x: -230, z: -205, yaw: PI * .9, dist: 120, pitch: .78 }, marks: [] };
 {
-  const BC = { pf: new Crowd(220, { musket: true }), ef: new Crowd(400, { musket: true }), rid: new Crowd(110, { musket: false }), herd: new Herd(110) };
+  const BC = { pf: new Crowd(isTouch ? 420 : 1100, { musket: true }), ef: new Crowd(isTouch ? 700 : 1700, { musket: true }), rid: new Crowd(isTouch ? 200 : 460, { musket: false }), herd: new Herd(isTouch ? 200 : 460) };
   BATTLE.C = BC; for (const k of ['pf', 'ef', 'rid']) BC[k].setVisible(false); for (const m of [BC.herd.body, BC.herd.neck, BC.herd.headm, BC.herd.legs]) m.visible = false;
   /* the guns, and the Count on his grey */
   const gunM = mat('#3a4a2a', { roughness: .7 }), bronze = mat('#8a6a3a', { roughness: .35, metalness: .7 });
   BATTLE.mkGun = enemy => { const g = new THREE.Group(); B(.5, .3, 2.6, enemy ? mat('#5a4a3a', { roughness: .8 }) : gunM, 0, .4, -.6, g, true).rotation.x = -.28; for (const s of [-1, 1]){ const w = cyl(.72, .72, .1, enemy ? M.darkwood : gunM, s * .55, .72, 0, g, 16); w.rotation.z = PI / 2; } const br = rod(.17, 2.2, bronze, 0, 1.15, .5, g, 'z'); g.visible = false; g.userData.dynamic = true; scene.add(g); return g; };
   BATTLE.lordG = new THREE.Group(); { const h = makeHorseStatic(3); BATTLE.lordG.add(h); const f = makeFigure({ coat: '#1e3a28', legs: 'boots', hat: 'bicorne', epaulettes: true, sash: '#c8a040', hair: '#9a9a9a' }); f.g.position.set(0, 1.05, -.1); f.P.hipL.rotation.x = f.P.hipR.rotation.x = -1.2; f.P.hipL.rotation.z = .35; f.P.hipR.rotation.z = -.35; BATTLE.lordG.add(f.g);
-    const pole = rod(.03, 3.6, M.darkwood, .45, 2.6, -.3, BATTLE.lordG, 'y'); const flag = plane(1.3, .9, mat('#ffffff', { side: THREE.DoubleSide, roughness: .8, map: canvasTex(96, 64, (g, w, h) => { g.fillStyle = '#f2ead8'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8a040'; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); g.fillStyle = '#2a1a10'; g.font = 'bold 30px Georgia'; g.textAlign = 'center'; g.fillText('Н.И.', w / 2, 44); }) }), 1.12, 3.9, -.3, 0, BATTLE.lordG); }
+    const pole = cyl(.03, .03, 3.6, M.darkwood, .45, 2.6, -.3, BATTLE.lordG, 6); const flag = plane(1.3, .9, mat('#ffffff', { side: THREE.DoubleSide, roughness: .8, map: canvasTex(96, 64, (g, w, h) => { g.fillStyle = '#f2ead8'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8a040'; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); g.fillStyle = '#2a1a10'; g.font = 'bold 30px Georgia'; g.textAlign = 'center'; g.fillText('Н.И.', w / 2, 44); }) }), 1.12, 3.9, -.3, 0, BATTLE.lordG); }
   BATTLE.lordG.visible = false; BATTLE.lordG.userData.dynamic = true; scene.add(BATTLE.lordG);
   BATTLE.ring = new THREE.Mesh(new THREE.RingGeometry(7, 7.6, 40), new THREE.MeshBasicMaterial({ color: LIN('#f2d27a'), transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide })); BATTLE.ring.rotation.x = -PI / 2; BATTLE.ring.visible = false; BATTLE.ring.userData.dynamic = true; scene.add(BATTLE.ring);
   BATTLE.dest = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.2, 24), new THREE.MeshBasicMaterial({ color: LIN('#ffffff'), transparent: true, opacity: .9, depthWrite: false, side: THREE.DoubleSide })); BATTLE.dest.rotation.x = -PI / 2; BATTLE.dest.visible = false; BATTLE.dest.userData.dynamic = true; scene.add(BATTLE.dest);
 }
+/* how many men stand on the field for each one the fields were first drawn up with */
+BATTLE.S = isTouch ? 1.5 : 2.5; /* the enemy brings more than that. A field may override it with foe */
+const FOEK = { wolf: 2.1, french: 2.4, poles: 3, hq: 1 }, BIG = (n, f) => Math.round(n * BATTLE.S * (FOEK[f] || 1.5) / 10) * 10;
 /* the fields on which the battalion can fight */
 const BFIELDS = {};
 BFIELDS.ugra = { id: 'ugra', river: true, h: (x, z) => bfH(x, z), x0: BFLD.x0, x1: BFLD.x1, z0: BFLD.z0, z1: BFLD.z1, get mesh(){ return BFLD.mesh; }, get woods(){ return BFLD.woods; }, obj: { x: BFLD.farm.x, z: BFLD.farm.z, r: 17 }, pExit: [-238, BFLD.z1 + 20], eExit: [-300, BFLD.z0 - 20], retire: [-238, -168], centre: [-290, -280], deploy: { x: -238, z: -188, f: PI } };
@@ -32,7 +35,7 @@ function fortGap(u, x, z){ const F = FLD.fort, i0 = inFort(u.cx, u.cz); const ou
   let best = null, bd = 1e9; for (const sg of F.segs){ if (!segOpen(sg, u.side)) continue; const [ox, oz] = out(sg, F.R + 9), [ix, iz] = out(sg, F.R - 9); const d = i0 ? Math.hypot(ix - u.cx, iz - u.cz) + Math.hypot(x - ox, z - oz) : Math.hypot(ox - u.cx, oz - u.cz) + Math.hypot(x - ix, z - iz); if (d < bd){ bd = d; best = sg; } }
   if (best && (u.side === 'E' || bd < Math.hypot(x - u.cx, z - u.cz) * 1.7 + 90)) return best;
   for (const sg of F.segs){ const [ox, oz] = out(sg, F.R + 9); const d = Math.hypot(ox - (i0 ? x : u.cx), oz - (i0 ? z : u.cz)); if (d < bd || !best){ bd = d; best = sg; } } return best; }
-function bMkUnit(o){ const T2 = UT[o.kind]; const u = Object.assign({ id: BATTLE.units.length, men: [], guns: [], f: o.side === 'P' ? PI : 0, form: 'line', order: null, path: [], morale: 60, state: 'ok', reload: R(0, 3), fireAtWill: true, kills: 0, lastHit: -99, still: 0, charging: 0, rallyT: -99 }, o, { guns: [], men: [] });
+function bMkUnit(o){ const T2 = UT[o.kind]; if (o.kind !== 'lord' && !o.exact){ o.n = Math.round(o.n * BATTLE.S * (o.side === 'E' && !T2.gun ? CMP.fight ? 1.15 : { ugra: 1.2, def: 2.1, defN: 2.4, defE: 3, poles: 2.4, french: 1.9, fort: 1.7 }[FLD.id] || 1 : 1)); if (T2.gun) o.guns = (o.guns || 1) * 2; } const u = Object.assign({ id: BATTLE.units.length, men: [], guns: [], f: o.side === 'P' ? PI : 0, form: 'line', order: null, path: [], morale: 60, state: 'ok', reload: R(0, 3), fireAtWill: true, kills: 0, lastHit: -99, lastShot: -99, tired: 0, still: 0, charging: 0, rallyT: -99 }, o, { guns: [], men: [] });
   u.T = T2; const crowd = T2.horse ? BATTLE.C.rid : u.side === 'P' ? BATTLE.C.pf : BATTLE.C.ef; u.crowd = crowd;
   for (let k = 0; k < o.n; k++){ if (crowd.n >= crowd.max || (T2.horse && BATTLE.C.herd.n >= BATTLE.C.herd.max)) break; const ci = crowd.add(...o.look(k)); const hi = T2.horse ? BATTLE.C.herd.add() : -1; const [x, z] = FORM.world(u.cx, u.cz, u.f, FORM.slots(u.form, o.n)[k] || [0, 0]); Object.assign(crowd.p[ci], { x, z, y: FH(x, z), vis: true, down: 0, pose: 0, ry: u.f }); if (hi >= 0) Object.assign(BATTLE.C.herd.p[hi], { x, z, y: FH(x, z), vis: true, down: 0, ry: u.f }); u.men.push({ ci, hi, alive: true }); }
   if (T2.gun) for (let k = 0; k < (o.guns || 1); k++) u.guns.push(BATTLE.mkGun(u.side === 'E'));
@@ -48,9 +51,10 @@ function bSetup(ex){ BATTLE.units = []; for (const k of ['pf', 'ef', 'rid']){ BA
   const sc = n => Math.max(8, Math.round(n * clamp(a.men / 412, .4, 1.1)));
   const P = (name, kind, n, look, cx, cz, form, extra = {}) => bMkUnit({ side: 'P', name, kind, n: sc(n), look, cx, cz, form, morale: mor + (extra.mb || 0), ...extra });
   const D = FLD.deploy || { x: -238, z: -188, f: PI }; const DP = (lat, back) => FORM.world(D.x, D.z, D.f, [lat, back]);
-  { const q = DP(24, 0); P('First Company', 'inf', 44, MIL, q[0], q[1], 'column', { f: D.f }); } { const q = DP(0, 0); P('Second Company', 'inf', 44, MIL, q[0], q[1], 'column', { f: D.f }); } { const q = DP(-24, 0); P('Grenadiers', 'gren', 44, GRN, q[0], q[1], 'column', { mb: 10, f: D.f }); } { const q = DP(48, -8); P('Jägers', 'jag', 30, JAG, q[0], q[1], 'skirmish', { f: D.f }); }
-  { const q = DP(-48, 10); P('Cossack Sotnia', 'cav', 26, COS, q[0], q[1], 'line', { mb: 5, f: D.f }); } { const q = DP(0, 18); P('The Battery', 'art', 12, CREW, q[0], q[1], 'line', { guns: 2, f: D.f }); }
-  { const q = DP(0, 12); BATTLE.lord = bMkUnit({ side: 'P', name: 'The Count and his escort', kind: 'lord', n: 7, look: k => k === 0 ? ['#1e3a28', '#d8d4c4', '#1a1a1a'] : ['#5a6a5a', '#d8d4c4', '#1a1a1a'], cx: q[0], cz: q[1], f: D.f, form: 'column', morale: 90 }); }
+  if (FLD.own) FLD.own({ P, a, MIL, GRN, JAG, COS, CREW }); else {
+  { const q = DP(26, 0); P('First Company', 'inf', 44, MIL, q[0], q[1], 'column', { f: D.f }); } { const q = DP(0, 0); P('Second Company', 'inf', 44, MIL, q[0], q[1], 'column', { f: D.f }); } { const q = DP(-26, 0); P('Grenadiers', 'gren', 44, GRN, q[0], q[1], 'column', { mb: 10, f: D.f }); } { const q = DP(62, -14); P('Jägers', 'jag', 30, JAG, q[0], q[1], 'skirmish', { f: D.f }); }
+  { const q = DP(-62, 14); P('Cossack Sotnia', 'cav', 26, COS, q[0], q[1], 'line', { mb: 5, f: D.f }); } { const q = DP(0, 22); P('The Battery', 'art', 12, CREW, q[0], q[1], 'line', { guns: 2, f: D.f }); } }
+  { const q = DP(0, FLD.own ? 24 : 14); BATTLE.lord = bMkUnit({ side: 'P', name: 'The Count and his escort', kind: 'lord', n: 7, look: k => k === 0 ? ['#1e3a28', '#d8d4c4', '#1a1a1a'] : ['#5a6a5a', '#d8d4c4', '#1a1a1a'], cx: q[0], cz: q[1], f: D.f, form: 'column', morale: 90 }); }
   if (0){ P('First Company', 'inf', 44, MIL, -262, -188, 'column'); P('Second Company', 'inf', 44, MIL, -238, -188, 'column'); P('Grenadiers', 'gren', 44, GRN, -214, -188, 'column', { mb: 10 }); P('Jägers', 'jag', 30, JAG, -286, -196, 'skirmish');
   P('Cossack Sotnia', 'cav', 26, COS, -190, -178, 'line', { mb: 5 }); P('The Battery', 'art', 12, CREW, -238, -170, 'line', { guns: 2 });
   }
@@ -63,7 +67,7 @@ function bSetup(ex){ BATTLE.units = []; for (const k of ['pf', 'ef', 'rid']){ BA
   E('The Peasant Host', 'mob', 60, RAG, BFLD.fordX - 4, -330, 'mob', { m: 46, home: [BFLD.fordX - 4, -330] });
   E('Mounted Marauders', 'ecav', 18, FR, -392, -372, 'line', { m: 55, home: [-392, -372] }); }
   for (const u of BATTLE.units){ u.mor0 = u.morale; u.home = u.home || [u.cx, u.cz]; }
-  BATTLE.t = 0; BATTLE.over = false; BATTLE.lordWounded = false; BATTLE.sel = null; BATTLE.log = []; BATTLE.exercise = ex; BATTLE.cam = Object.assign({ x: -238, z: -215, yaw: 0, dist: 115, pitch: .82, follow: false }, FLD.cam || {});
+  BATTLE.stat = { P: {}, E: {} }; BATTLE.killF = .3; BATTLE.t = 0; BATTLE.over = false; BATTLE.lordWounded = false; BATTLE.sel = null; BATTLE.log = []; BATTLE.exercise = ex; BATTLE.cam = Object.assign({ x: -238, z: -215, yaw: 0, dist: 115, pitch: .82, follow: false }, FLD.cam || {});
 }
 /* moving: around the river, which can be crossed only at the ford or the bridge */
 function bPlan(u, x, z){ u.path = [];
@@ -79,24 +83,25 @@ function bOrderStorm(u, sg){ const F = FLD.fort, a = (sg.a0 + sg.a1) / 2; u.targ
 /* messages */
 function bSay(msg, imp){ BATTLE.log.push({ msg, t: BATTLE.t, imp }); if (BATTLE.log.length > 6) BATTLE.log.shift(); bRenderLog(); }
 /* killing, and falling back */
-function bHit(u, n, from){ if (n <= 0 || !isUp(u)) return 0; if (BATTLE.hard){ /* 1 to 2: an attack the works were not made ready for is driven home harder */ n *= u.side === 'E' ? 1.05 - .62 * (BATTLE.hard - 1) : 1 + .6 * (BATTLE.hard - 1); n = Math.floor(n + rnd()); if (n <= 0) return 0; } const live = u.men.filter(m => m.alive); let k = 0; n = Math.min(n, live.length);
-  if (u.kind === 'lord'){ for (let j = 0; j < n; j++){ if (!BATTLE.lordWounded && rnd() < .12){ BATTLE.lordWounded = true; bSay(BATTLE.exercise ? 'The umpires rule that the Count has been struck by a musket ball. The escort closes round him.' : 'A musket ball strikes the Count! He keeps his saddle, white-faced, while the escort closes round him.', true); BATTLE.units.forEach(v => { if (v.side === 'P' && v !== u) v.morale -= 15; }); } } }
+function bHit(u, n, from, tag){ if (n <= 0 || !isUp(u)) return 0; if (BATTLE.hard){ /* 1 to 2: an attack the works were not made ready for is driven home harder */ n *= u.side === 'E' ? 1.05 - .62 * (BATTLE.hard - 1) : 1 + .6 * (BATTLE.hard - 1); n = Math.floor(n + rnd()); if (n <= 0) return 0; } const live = u.men.filter(m => m.alive); let k = 0; n = Math.min(n, live.length);
+  if (u.kind === 'lord'){ for (let j = 0; j < n; j++){ if (!BATTLE.lordWounded && rnd() < .12 / BATTLE.S){ BATTLE.lordWounded = true; bSay(BATTLE.exercise ? 'The umpires rule that the Count has been struck by a musket ball. The escort closes round him.' : 'A musket ball strikes the Count! He keeps his saddle, white-faced, while the escort closes round him.', true); BATTLE.units.forEach(v => { if (v.side === 'P' && v !== u) v.morale -= 15; }); } } }
   const pool = u.kind === 'lord' ? live.filter(m => m !== u.men[0]) : live.slice(); n = Math.min(n, pool.length);
-  while (k < n){ const j = (rnd() * pool.length) | 0, m = pool[j]; pool.splice(j, 1); m.alive = false; const q = u.crowd.p[m.ci]; q.down = 1; q.mv = 0; q.pose = 0; if (BATTLE.exercise){ q.down = 0; q.ex = 1; } if (m.hi >= 0){ BATTLE.C.herd.p[m.hi].down = 1; BATTLE.C.herd.p[m.hi].mv = 0; } k++; }
-  const al = aliveN(u); u.morale = Math.max(-10, u.morale - ((k / Math.max(1, al + k)) * 70 * (u.kind === 'lord' ? .3 : 1) + k * .4)); u.lastHit = BATTLE.t;
-  if (from){ const ang = Math.atan2(from.cx - u.cx, from.cz - u.cz), d = Math.abs(Math.atan2(Math.sin(ang - u.f), Math.cos(ang - u.f))); if (d > 1.9 && u.form !== 'square') u.morale -= k * 1.5; }
+  while (k < n){ const j = (rnd() * pool.length) | 0, m = pool[j]; pool.splice(j, 1); m.alive = false; if (m.who) tacFell(u, m.who); const q = u.crowd.p[m.ci]; q.down = 1; q.mv = 0; q.pose = 0; if (BATTLE.exercise){ q.down = 0; q.ex = 1; } if (m.hi >= 0){ BATTLE.C.herd.p[m.hi].down = 1; BATTLE.C.herd.p[m.hi].mv = 0; } k++; }
+  const al = aliveN(u); u.morale = Math.max(-10, u.morale - ((k / Math.max(1, al + k)) * 70 * (u.kind === 'lord' ? .3 : 1) + k * .4 / BATTLE.S)); u.lastHit = BATTLE.t;
+  if (from){ const ang = Math.atan2(from.cx - u.cx, from.cz - u.cz), d = Math.abs(Math.atan2(Math.sin(ang - u.f), Math.cos(ang - u.f))); if (d > 1.9 && u.form !== 'square') u.morale -= k * 1.5 / BATTLE.S; }
+  if (tag) BATTLE.stat[u.side][tag] = (BATTLE.stat[u.side][tag] || 0) + k;
   if (from) from.kills += k; if (al === 0){ u.state = 'gone'; bSay(`${u.name} ${u.side === 'P' ? 'has been cut to pieces' : 'is destroyed'}.`, true); } return k; }
 const inWood = (x, z) => (FLD.woods || []).some(([wx, wz, r]) => Math.hypot(x - wx, z - wz) < r);
 const atFarm = (x, z) => !!FLD.obj && Math.hypot(x - FLD.obj.x, z - FLD.obj.z) < FLD.obj.r;
 function wallCover(e){ if (!e.arc || !FLD.fort) return 1; const n = FLD.fort.segs.length, segs = []; for (let k = e.arc[2]; k <= e.arc[3]; k++) segs.push(FLD.fort.segs[((k % n) + n) % n]); return segs.some(sg => sg.open) ? .8 : .45; }
-function bFire(u, e){ const T2 = u.T, d = Math.hypot(e.cx - u.cx, e.cz - u.cz), al = aliveN(u); let cas = 0;
+function bFire(u, e){ const T2 = u.T, TX = tacFire(u, e), d = Math.hypot(e.cx - u.cx, e.cz - u.cz), al = aliveN(u); let cas = 0;
   const cover = (FLD.cover || []).reduce((m, c) => m * (c.side === e.side && Math.hypot(e.cx - c.x, e.cz - c.z) < c.r ? c.mult : 1), 1) * (inWood(e.cx, e.cz) ? .55 : 1) * (atFarm(e.cx, e.cz) ? .5 : 1) * wallCover(e) * (e.esc && e.side === 'P' ? 1.4 : 1), fm = { line: 1, column: 1.25, square: 1.3, skirmish: .45, mob: 1.2 }[e.form] || 1;
-  if (T2.gun){ const guns = Math.max(1, Math.ceil(u.guns.length * al / u.n0)); const canister = d < 130; const base = canister ? (u.side === 'E' ? 3.4 : 5.5) : (u.side === 'E' ? 1.0 : 2.2) * (BATTLE.hard ? (u.side === 'E' ? 1.4 : .45) : 1) /* the Great Assault: the enemy has the heavier guns */; cas = guns * base * (e.form === 'column' || e.form === 'square' || e.form === 'mob' ? 1.5 : e.form === 'skirmish' ? .35 : 1) * cover * (1 - d / (T2.rng * 1.4)) * R(.5, 1.4);
+  if (T2.gun){ const guns = Math.max(1, Math.ceil(u.guns.length * al / u.n0)); const canister = d < 130; const base = canister ? (u.side === 'E' ? 3.4 : 5.5) : (u.side === 'E' ? 1.0 : 2.2) * (BATTLE.hard ? (u.side === 'E' ? 1.4 : .45) : 1) /* the Great Assault: the enemy has the heavier guns */; cas = guns * base * (e.form === 'column' || e.form === 'square' || e.form === 'mob' ? 1.5 : e.form === 'skirmish' ? .35 : 1) * cover * (1 - d / (T2.rng * 1.4)) * R(.5, 1.4) * BATTLE.S / 2 * TX.k;
     u.guns.forEach((g, j) => { if (j < guns){ const gx = g.position.x + Math.sin(u.f) * 3, gz = g.position.z + Math.cos(u.f) * 3; SMOKE.puff(gx, FH(gx, gz) + 1.2, gz, 6, Math.sin(u.f) * 3, Math.cos(u.f) * 3); SMOKE.flash(gx, FH(gx, gz) + 1.2, gz); SMOKE.puff(e.cx + R(-4, 4), FH(e.cx, e.cz) + .5, e.cz + R(-4, 4), canister ? 0 : 3, 0, 0); } }); gunSound(1, bCamDist(u.cx, u.cz), true); }
-  else { const sh = al * ({ line: 1, column: .25, square: .5, skirmish: .9, mob: .25 }[u.form] || 1) * (u.state === 'shaken' ? .5 : 1); const p = T2.acc * Math.max(.15, 1 - d / (T2.rng * 1.15)) * cover * fm * (BATTLE.lordNear(u) ? 1.15 : 1) * (u.side === 'P' ? .8 + G.army.drill / 250 : 1); cas = sh * p * R(.6, 1.4);
-    let j = 0; for (const m of u.men){ if (!m.alive || j++ % 3) continue; const q = u.crowd.p[m.ci]; q.pose = 1; q.aimT = BATTLE.t + 1.2; SMOKE.puff(q.x + Math.sin(u.f) * 1.3, q.y + 1.5, q.z + Math.cos(u.f) * 1.3, 1, Math.sin(u.f) * 1.5, Math.cos(u.f) * 1.5); if (j % 6 === 1) SMOKE.flash(q.x + Math.sin(u.f) * 1.3, q.y + 1.5, q.z + Math.cos(u.f) * 1.3); }
+  else { const sh = al * ({ line: 1, column: .25, square: .5, skirmish: .9, mob: .25 }[u.form] || 1) * (u.state === 'shaken' ? .5 : 1); const p = T2.acc * Math.max(.15, 1 - d / (T2.rng * 1.15)) * cover * fm * (BATTLE.lordNear(u) ? 1.15 : 1) * (u.side === 'P' ? .8 + G.army.drill / 250 : 1); cas = sh * p * R(.6, 1.4) * TX.k;
+    let j = 0; for (const m of u.men){ if (!m.alive || j++ % (al > 60 ? 5 : 3)) continue; const q = u.crowd.p[m.ci]; q.pose = 1; q.aimT = BATTLE.t + 1.2; SMOKE.puff(q.x + Math.sin(u.f) * 1.3, q.y + 1.5, q.z + Math.cos(u.f) * 1.3, 1, Math.sin(u.f) * 1.5, Math.cos(u.f) * 1.5); if (j % 6 === 1) SMOKE.flash(q.x + Math.sin(u.f) * 1.3, q.y + 1.5, q.z + Math.cos(u.f) * 1.3); }
     gunSound(Math.min(10, al / 4), bCamDist(u.cx, u.cz)); }
-  const k = bHit(e, Math.floor(cas + rnd()), u); return k; }
+  u.lastShot = BATTLE.t; const k = bHit(e, Math.floor(cas + rnd()), u, TX.tag); if (TX.shock && k) e.morale -= k / Math.max(1, aliveN(e) + k) * TX.shock; return k; }
 function bCamDist(x, z){ return Math.hypot(camera.position.x - x, camera.position.z - z) * .6; }
 BATTLE.lordNear = u => u.side === 'P' && !BATTLE.lordWounded && isUp(BATTLE.lord) && Math.hypot(BATTLE.lord.cx - u.cx, BATTLE.lord.cz - u.cz) < 45;
 /* enemy counsel */
@@ -124,7 +129,7 @@ function bStep(dt){ BATTLE.t += dt; if ((BATTLE.t * 2 | 0) !== ((BATTLE.t - dt) 
     if (u.kind === 'lord' && BATTLE.lordWounded && !u.retired){ u.retired = true; bOrderMove(u, ...FLD.retire); }
     if (u.target && (!isUp(u.target) || (u.target.state === 'rout' && !u.charging))){ u.target = null; if (u.order && u.order.type === 'attack') u.order = null; u.path = []; }
     let goal = null, mv = 0;
-    if (u.target){ const e = u.target, d = Math.hypot(e.cx - u.cx, e.cz - u.cz); const want = u.order && u.order.charge ? 0 : T2.rng * .8;
+    if (u.target){ const e = u.target, d = Math.hypot(e.cx - u.cx, e.cz - u.cz); const want = u.order && u.order.charge ? 0 : bLos(u, e) ? T2.rng * .8 : 14;
       if (d <= want){ u.path = []; }
       else if (bNeedCross(u.cx, u.cz, e.cx, e.cz)){ if (!u.path.length || !u.path[0][2]) bPlan(u, e.cx, e.cz); goal = u.path[0]; }
       else { goal = [e.cx, e.cz]; u.path = []; } }
@@ -140,16 +145,17 @@ function bStep(dt){ BATTLE.t += dt; if ((BATTLE.t * 2 | 0) !== ((BATTLE.t - dt) 
     /* firing */
     if (T2.fire && u.fireAtWill && u.state !== 'rout' && (!mv || T2.moveFire && !u.charging)){ u.reload -= dt * (u.side === 'P' ? .85 + G.army.drill / 300 : 1);
       if (u.reload <= 0 && T2.gun && u.wallT && u.still > 3){ const sg = u.wallT, F = FLD.fort, a = (sg.a0 + sg.a1) / 2, wx = F.x + Math.cos(a) * F.R, wz = F.z + Math.sin(a) * F.R; if (Math.hypot(wx - u.cx, wz - u.cz) < T2.rng){ u.reload = T2.rel * R(.85, 1.2); u.guns.forEach(g => { SMOKE.puff(g.position.x + Math.sin(u.f) * 3, g.position.y + 1.2, g.position.z + Math.cos(u.f) * 3, 6, Math.sin(u.f) * 3, Math.cos(u.f) * 3); SMOKE.flash(g.position.x + Math.sin(u.f) * 3, g.position.y + 1.2, g.position.z + Math.cos(u.f) * 3); }); SMOKE.puff(wx, FH(wx, wz) + 2, wz, 5, 0, 0); gunSound(1, bCamDist(u.cx, u.cz), true); sg.hp -= u.guns.length * R(.6, 1.3) * (aliveN(u) / u.n0 + .3); if (sg.hp <= 0 && !sg.open){ sg.open = true; if (sg.mesh) sg.mesh.visible = false; bSay(sg.gate ? 'The gate is smashed to splinters by roundshot!' : 'A breach! A section of the palisade comes down in a cloud of splinters and snow.', true); u.wallT = null; } } }
-      else if (u.reload <= 0 && (!T2.gun || u.still > 3)){ let e = u.target && u.target.state !== 'rout' && Math.hypot(u.target.cx - u.cx, u.target.cz - u.cz) < T2.rng ? u.target : null;
-        if (!e){ let bd = T2.rng; for (const v of U){ if (v.side === u.side || !isUp(v) || v.state === 'rout') continue; if (u.arc && FLD.fort){ if (inFort(v.cx, v.cz)) continue; const am = (u.arc[0] + u.arc[1]) / 2, va = Math.atan2(v.cz - FLD.fort.z, v.cx - FLD.fort.x); if (Math.cos(va - am) < .62) continue; } const d = Math.hypot(v.cx - u.cx, v.cz - u.cz) + (v.kind === 'lord' ? 55 : 0); if (d < bd){ bd = d; e = v; } } }
+      else if (u.reload <= 0 && (!T2.gun || u.still > 3)){ let e = u.target && u.target.state !== 'rout' && Math.hypot(u.target.cx - u.cx, u.target.cz - u.cz) < T2.rng && bArc(u, u.target) && bLos(u, u.target) ? u.target : null;
+        if (!e){ let bd = T2.rng; for (const v of U){ if (v.side === u.side || !isUp(v) || v.state === 'rout') continue; if (u.arc && FLD.fort){ if (inFort(v.cx, v.cz)) continue; const am = (u.arc[0] + u.arc[1]) / 2, va = Math.atan2(v.cz - FLD.fort.z, v.cx - FLD.fort.x); if (Math.cos(va - am) < .62) continue; } const d = Math.hypot(v.cx - u.cx, v.cz - u.cz) + (v.kind === 'lord' ? 55 : 0); if (d < bd && bArc(u, v) && bLos(u, v)){ bd = d; e = v; } } }
         if (e && ((u.formed || 0) > .6 || T2.gun || u.form === 'skirmish' || u.form === 'mob')){ bFire(u, e); u.reload = T2.rel * R(.85, 1.2); } } }
     /* melee */
-    if (u.side === 'P') for (const v of U){ if (v.side !== 'E' || !isUp(v)) continue; const d = Math.hypot(v.cx - u.cx, v.cz - u.cz); if (d > 9) continue; if (FLD.fort && inFort(u.cx, u.cz) !== inFort(v.cx, v.cz) && !u.esc && !v.esc) continue;
-      const mA = u.T.mel * (u.charging ? 1.5 : 1) * (u.T.horse && v.form === 'square' ? .12 : 1) * (u.T.horse && !v.T.horse ? 2 : 1) * (u.state === 'rout' ? .2 : 1) * (BATTLE.lordNear(u) ? 1.2 : 1);
-      const mB = v.T.mel * (v.charging ? 1.5 : 1) * (v.T.horse && u.form === 'square' ? .12 : 1) * (v.T.horse && !u.T.horse && u.form !== 'square' ? 2 : 1) * (v.state === 'rout' ? .2 : 1) * (atFarm(v.cx, v.cz) ? 1.4 : 1);
+    if (u.side === 'P') for (const v of U){ if (v.side !== 'E' || !isUp(v)) continue; const d = Math.hypot(v.cx - u.cx, v.cz - u.cz); if (d > 10) continue; if (FLD.fort && inFort(u.cx, u.cz) !== inFort(v.cx, v.cz) && !u.esc && !v.esc) continue;
+      const mA = u.T.mel * (u.charging ? 1.5 : 1) * (u.T.horse && v.form === 'square' ? .12 : 1) * (u.T.horse && !v.T.horse ? 2 : 1) * (u.state === 'rout' ? .2 : 1) * (BATTLE.lordNear(u) ? 1.2 : 1) * tacMel(u, v);
+      const mB = v.T.mel * (v.charging ? 1.5 : 1) * (v.T.horse && u.form === 'square' ? .12 : 1) * (v.T.horse && !u.T.horse && u.form !== 'square' ? 2 : 1) * (v.state === 'rout' ? .2 : 1) * (atFarm(v.cx, v.cz) ? 1.4 : 1) * tacMel(v, u);
       const a1 = aliveN(u), b1 = aliveN(v); const kB = a1 * mA * dt * .035 * R(.5, 1.5) * (u.form === 'square' && v.T.horse ? 3 : 1), kA = b1 * mB * dt * .035 * R(.5, 1.5);
-      u.melee = v.melee = BATTLE.t; v.mStart = v.mStart || BATTLE.t; v.mAcc = (v.mAcc || 0) + kB; u.mAcc = (u.mAcc || 0) + kA; const hv = Math.floor(v.mAcc), hu = Math.floor(u.mAcc); v.mAcc -= hv; u.mAcc -= hu; bHit(v, hv, u); bHit(u, hu, v); if (u.charging) u.charging = Math.max(0, u.charging - dt * .2); if (v.charging) v.charging = Math.max(0, v.charging - dt * .2); }
+      u.melee = v.melee = BATTLE.t; v.mStart = v.mStart || BATTLE.t; v.mAcc = (v.mAcc || 0) + kB; u.mAcc = (u.mAcc || 0) + kA; const hv = Math.floor(v.mAcc), hu = Math.floor(u.mAcc); v.mAcc -= hv; u.mAcc -= hu; bHit(v, hv, u, tacTag(u, v)); bHit(u, hu, v, tacTag(v, u)); if (u.charging) u.charging = Math.max(0, u.charging - dt * .2); if (v.charging) v.charging = Math.max(0, v.charging - dt * .2); }
   }
+  tacStep(dt);
   /* victory and defeat */
   const P = U.filter(u => u.side === 'P' && u.kind !== 'lord'), E = U.filter(u => u.side === 'E');
   const pUp = P.filter(u => isUp(u) && u.state !== 'rout').length, eAl = E.reduce((a, u) => a + (isUp(u) && u.state !== 'rout' ? aliveN(u) : 0), 0), eN = E.reduce((a, u) => a + u.n0, 0);
@@ -256,7 +262,7 @@ function battleKey(e){ if (e.code === 'Space'){ if (!BATTLE.over && bEl('bbrief'
   bEl('bretreat').onclick = () => { if (BATTLE.over) return; if (bEl('bretreat').dataset.c !== '1'){ bEl('bretreat').dataset.c = '1'; bEl('bretreat').textContent = 'Click again to retreat'; setTimeout(() => { bEl('bretreat').dataset.c = ''; bEl('bretreat').textContent = 'Sound the retreat'; }, 3000); return; } bEnd(false, true); }; }
 /* beginning and ending */
 BATTLE.start = function(opts = {}){ if (BATTLE.on || CINE.on) return; if (noteOpen) closeNote(true); if (ARMY.lead) endLeadDrill(); if (document.exitPointerLock) document.exitPointerLock();
-  FLD = BFIELDS[opts.field || 'ugra']; const ex = !!opts.exercise && FLD.id === 'ugra'; if (FLD.prepare) FLD.prepare(); bSetup(ex); BATTLE.units.forEach(bBanner);
+  FLD = BFIELDS[opts.field || 'ugra']; const ex = !!opts.exercise && (FLD.id === 'ugra' || !!FLD.school); if (FLD.prepare) FLD.prepare(); bSetup(ex); BATTLE.units.forEach(bBanner);
   BATTLE.saved = { px, pz, yaw, pitch, feetY, fogN: scene.fog.near, fogF: scene.fog.far, fov: camera.fov };
   px = FLD.centre[0]; pz = FLD.centre[1]; feetY = FH(px, pz); BATTLE.on = true; BATTLE.paused = true; BATTLE.speed = 1; ['bsp1', 'bsp2', 'bsp3'].forEach((id, i) => bEl(id).classList.toggle('on', i === 0));
   BATTLE.sunSh = sun.castShadow; sun.castShadow = false; scene.fog.near = 160; scene.fog.far = 640; camera.fov = 55; camera.updateProjectionMatrix();
@@ -270,8 +276,8 @@ BATTLE.start = function(opts = {}){ if (BATTLE.on || CINE.on) return; if (noteOp
 function bEnd(won, retreat){ if (BATTLE.over) return; BATTLE.over = true; BATTLE.paused = true; const a = G.army, ex = BATTLE.exercise;
   const P = BATTLE.units.filter(u => u.side === 'P' && u.kind !== 'lord'), E = BATTLE.units.filter(u => u.side === 'E');
   const pDead = P.reduce((s, u) => s + u.men.filter(m => !m.alive).length, 0), pN = P.reduce((s, u) => s + u.n0, 0), eDead = E.reduce((s, u) => s + u.men.filter(m => !m.alive).length, 0);
-  const scale = a.men / Math.max(1, pN), lost = Math.round(pDead * scale * .3), wounded = Math.round(pDead * scale * .7); let txt, ttl;
-  if (FLD.end){ a.men -= lost; a.battles++; a.lastBattle = G.day; if (won) a.won++; else a.lost++; const o = FLD.end({ won, retreat, lost, wounded, eDead, pDead }); txt = o.txt; ttl = o.title; }
+  const scale = a.men / Math.max(1, pN), lost = Math.round(pDead * scale * BATTLE.killF), wounded = Math.round(pDead * scale) - lost; let txt, ttl;
+  if (FLD.school){ const o = FLD.done(won); ttl = o.title; txt = o.txt; } else if (FLD.end){ a.men -= lost; a.battles++; a.lastBattle = G.day; if (won) a.won++; else a.lost++; const o = FLD.end({ won, retreat, lost, wounded, eDead, pDead }); txt = o.txt; ttl = o.title; }
   else
   if (ex){ a.drill = clamp(a.drill + (won ? 10 : 6), 0, 100); a.morale = clamp(a.morale + (won ? 4 : 0), 0, 100); txt = `The umpires blow their whistles. ${won ? 'The judges award the day to the battalion, and the Colonel, who commanded the “rebels”, shakes your hand and says he has not been beaten so neatly since Ochakov.' : 'The judges rule that the “rebels” have held the field. The Colonel is insufferable at dinner.'} The “dead” get up out of the snow and go to their dinners. The battalion has learned a great deal.`; }
   else if (won){ const loot = Math.round(R(60, 110)); G.treasury += loot; a.threat = 0; a.won++; a.battles++; a.lastBattle = G.day; a.men -= lost; a.morale = clamp(a.morale + 12, 0, 100); a.drill = clamp(a.drill + 5, 0, 100); allMood(5); if (G.qtr) G.qtr.mood = clamp(G.qtr.mood + 6, 0, 100); if (G.royal) G.royal.favour = (G.royal.favour || 0) + 1;

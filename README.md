@@ -21,6 +21,7 @@ It is a single web page built on three.js r128, loaded from a CDN. There is no b
 | X, C | fire or reload, change weapon |
 | H, B | mount or dismount, call the escort |
 | M | the map, and the list of your people |
+| in battle: G, X | follow the General’s advice, or refuse it |
 | U, K, G, J, L, N | battalion, war council, guard, household, ledger, seasons |
 | T, Y | pocket telescope, summon the village |
 

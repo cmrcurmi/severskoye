@@ -93,7 +93,7 @@ hotspots.push({ pos: () => ({ x: -544, y: wnH(-544, 296), z: 296 }), r: 3, label
 /* raids on the estate */
 function outlawRaid(){ const o = G.outlaw, n = Math.round(o.str * R(.24, .36)); OUT.pending = n; }
 function raidNote(n){ const a = G.army; OUT.pending = null;
-  openNote({ title: 'Outlaws on the Kamenka Road', mustChoose: true, text: `At first light a Cossack from Ponomarev’s picket comes in at the gallop, his horse in a lather: a column of some ${n} men has come out of the Wolf’s Nest and is marching on Kamenka by the sledge track, with mounted men ahead and carts behind for the plunder. They will be at the hamlet before noon.`,
+  openNote({ title: 'Outlaws on the Kamenka Road', mustChoose: true, text: `At first light a Cossack from Ponomarev’s picket comes in at the gallop, his horse in a lather: a column of some ${BIG(n, 'wolf')} men has come out of the Wolf’s Nest and is marching on Kamenka by the sledge track, with mounted men ahead and carts behind for the plunder. They will be at the hamlet before noon.`,
     choices: () => [
       { label: 'Ride out at once and command the defence yourself', disabled: () => !a.cmd, fn: () => { OUT.raid = n; setTimeout(() => BATTLE.start({ field: 'def' }), 80); } },
       { label: a.cmd ? 'Leave it to the Colonel, the battalion and the pickets' : 'Leave it to the Colonel and his battalion', fn: () => raidAuto(n) },

@@ -2,18 +2,18 @@
 /* formations, shared with the battle: offsets [lateral, back, facing offset] for n men about a centre */
 const FORM = {
   slots(form, n){ const r = [];
-    if (form === 'column'){ const w = 6; for (let k = 0; k < n; k++) r.push([((k % w) - (w - 1) / 2) * .8, Math.floor(k / w) * 1.0, 0]); }
+    if (form === 'column'){ const w = n > 60 ? 10 : 6; for (let k = 0; k < n; k++) r.push([((k % w) - (w - 1) / 2) * .8, Math.floor(k / w) * 1.0, 0]); }
     else if (form === 'square'){ const per = Math.ceil(n / 4), side = Math.ceil(per / 2) * .8 + 1.2; for (let k = 0; k < n; k++){ const f = Math.floor(k / per), j = k % per, rank = j % 2, pos = (Math.floor(j / 2) - (Math.ceil(per / 2) - 1) / 2) * .8, d = side / 2 - rank * .9;
         const [lx, lz] = [[pos, -d], [d, pos], [-pos, d], [-d, -pos]][f] || [0, 0]; r.push([lx, lz, [0, -PI / 2, PI, PI / 2][f] || 0]); } }
-    else if (form === 'skirmish'){ const w = Math.ceil(n / 2); for (let k = 0; k < n; k++) r.push([((k % w) - (w - 1) / 2) * 3.2 + (Math.floor(k / w) % 2) * 1.6, Math.floor(k / w) * 3.0, 0]); }
+    else if (form === 'skirmish'){ const w = Math.ceil(n / (n > 60 ? 3 : 2)); for (let k = 0; k < n; k++) r.push([((k % w) - (w - 1) / 2) * 3.2 + (Math.floor(k / w) % 2) * 1.6, Math.floor(k / w) * 3.0, 0]); }
     else if (form === 'mob'){ for (let k = 0; k < n; k++){ const a = k * 2.4, d = Math.sqrt(k) * .75; r.push([Math.cos(a) * d * 1.4, Math.sin(a) * d * .8, 0]); } }
-    else { const w = Math.ceil(n / 2); for (let k = 0; k < n; k++) r.push([((k % w) - (w - 1) / 2) * .72, Math.floor(k / w) * 1.0, 0]); }
+    else { const w = Math.ceil(n / (n > 60 ? 3 : 2)); /* a full company stands in three ranks, as it did then */ for (let k = 0; k < n; k++) r.push([((k % w) - (w - 1) / 2) * .72, Math.floor(k / w) * 1.0, 0]); }
     return r; },
   world(cx, cz, f, s){ const fx = Math.sin(f), fz = Math.cos(f); return [cx - fz * s[0] - fx * s[1], cz + fx * s[0] - fz * s[1]]; }
 };
 /* smoke, flashes and the sound of muskets: shared with the battle */
 const SMOKE = { n: 0 };
-{ const N = 900, pos = new Float32Array(N * 3), age = new Float32Array(N).fill(99), vel = new Float32Array(N * 3); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+{ const N = 1500, pos = new Float32Array(N * 3), age = new Float32Array(N).fill(99), vel = new Float32Array(N * 3); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 3.4, map: T.smoke, transparent: true, depthWrite: false, color: LIN('#e8e4e0'), opacity: .55 })); pts.frustumCulled = false; pts.userData.dynamic = true; scene.add(pts);
   const fpos = new Float32Array(160 * 3), fage = new Float32Array(160).fill(9); const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE.BufferAttribute(fpos, 3));
   const fl = new THREE.Points(fgeo, new THREE.PointsMaterial({ size: 1.1, map: T.dot, transparent: true, depthWrite: false, color: LIN('#ffcf6a'), blending: THREE.AdditiveBlending })); fl.frustumCulled = false; fl.userData.dynamic = true; scene.add(fl);
