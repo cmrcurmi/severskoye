@@ -1805,7 +1805,7 @@ function setHutState(i, burned){ const h = VIL.huts[i]; h.burned = burned; h.g.v
 {
   const fieldTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#edf0f5'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 64){ g.fillStyle = 'rgba(150,140,120,.35)'; g.fillRect(x, 0, 3, h); g.fillStyle = 'rgba(190,200,215,.4)'; for (let k = 0; k < 6; k++) g.fillRect(x + 8 + k * 9, 0, 1, h); } speckle(g, w, h, 6000, ['#fff', '#cfd7e4', '#b8b0a0'], .2, .5, 1, 2); });
   const fieldM = mat('#ffffff', { map: fieldTex, roughness: .95 });
-  for (const [x0, x1, z0, z1] of [[50, 100, 64, 110], [-200, -150, 40, 105]]) roadP(x0, x1, z0, z1, fieldM, 14);
+  M.field0 = fieldM; for (const [x0, x1, z0, z1] of [[50, 100, 64, 110], [-200, -150, 40, 105]]) roadP(x0, x1, z0, z1, fieldM, 14);
   const hayM = mat('#a88a52', { roughness: 1 });
   for (const [x, z] of [[165, -60], [178, -42], [196, -70], [205, -35], [70, 74], [88, 96], [60, 100], [-170, 60], [-160, 92]]){
     const hs = new THREE.Mesh(new THREE.ConeGeometry(2.0, 4.2, 12), hayM); hs.position.set(x, 2.1, z); hs.castShadow = true; scene.add(hs);

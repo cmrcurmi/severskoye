@@ -14,7 +14,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -107,6 +107,9 @@ Wrap them:
 | escort | the mounted escort (`ESC`, `G.escort`, B): fighters with `keep` and the brain `escRide` |
 | captive | the glassworks at Ugodka (`PR`), captivity and escape (`G.captive`, `CAP`); sentries are fighters with `calm` set until they see the Count |
 | armoury | the Great Armoury (`ARY`): stands where arms are taken up or put back, and the trophy wall |
+| acts | what the Count does to people in the world without a menu: `ACT` (actors, poses `AP`, scripts), his own hand (`HAND`), arrest, rods, stocks, firing party |
+| street | the trading row and tavern (`KBK`), the stocks, the regulars (`CAST`), trouble (`TROUBLE`, `INC`), the People tab of the map (`sendFor`) |
+| drill | soldiers' visible mistakes at drill (`DRL`, `DKIND`) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world
@@ -115,6 +118,14 @@ Wrap them:
 - `brain(f, dt, go1)` returns true while it is steering the man itself. `f.look` is the name of his figure, so do not reuse it.
 - A raid is `campTick` in `outposts.js`: challenge, first party, second party, then `campBeaten`. Two men at most strike at the Count at once (three in a large fight).
 - Balance was tuned with a bot: alone against a camp he loses; with twelve riders he usually wins; with riders and the foot guard he wins.
+
+## Dealing with people in the street
+
+- Do not open a note for something the Count could do with his hands. Give the person `ops`: a function returning `[[label, fn], ...]` for the number keys, shown in `#acts`.
+- An actor is made with `mkActor({kind, name, look, x, z, pose, brain, ops, crime, grave, far})`. `promote(T)` turns anyone in a crowd into one, and `dropActor` puts him back.
+- Anything that takes time is a generator run with `actRun`; it yields seconds, or a test to wait for (given up after 45 s).
+- `punishHere(i, kind)` is `punish` for a household head without its cutscene. `G.street.order` (0 to 100) sets how often trouble comes.
+- Crimes are judged by `grave` (1 to 5) against the severity of the sentence. Execution is always murder in law and brings the inquiry.
 
 ## Battle fields
 

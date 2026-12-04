@@ -9,6 +9,21 @@ It is a single web page built on three.js r128, loaded from a CDN. There is no b
 - **Locally:** open `index.html` in Chrome. If the browser blocks anything when opened from a file, serve the folder instead: `python3 -m http.server 8000` and visit http://localhost:8000.
 - **Online:** turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, folder `/`). The game is then at `https://<your-user>.github.io/<repo>/`.
 
+### Keys
+
+| key | what it does |
+|---|---|
+| W A S D, Shift | walk, run |
+| E | look at, speak to, enter |
+| 1 to 7 | deal with the person in front of you: give a coin, arrest, sentence |
+| F, left click or V | draw, strike |
+| Q or right click | guard |
+| X, C | fire or reload, change weapon |
+| H, B | mount or dismount, call the escort |
+| M | the map, and the list of your people |
+| U, K, G, J, L, N | battalion, war council, guard, household, ledger, seasons |
+| T, Y | pocket telescope, summon the village |
+
 ## How the code is organised
 
 `index.html` is a **build product**. Do not edit it by hand.

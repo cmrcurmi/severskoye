@@ -15,7 +15,7 @@ const PRN0 = scene.children.length;
   /* the window at the back of the second stall */
   b(1.3, 1.0, .1, mat('#1a2238', { emissive: '#2a3a60', emissiveIntensity: .6 }), -6.7, 1.15, -D + .42); CAP.bars = []; for (let i = 0; i < 4; i++){ const r = cyl(.03, .03, 1.0, iron, X - 7.15 + i * .3, 1.15, Z - D + .5, null, 6); r.userData.dynamic = true; CAP.bars.push(r); } b(.5, .42, .5, M.darkwood, -8.3, 0, -D + 3.4); b(.9, .7, .6, M.darkwood, -5.2, 0, -D + 4.6);
   /* the furnace hall in the middle of the yard: cover, and a chimney to steer by */
-  wall(8, 4.2, 6, 3, -3); { const r = prism(7, 2, 9, M.darkwood); r.position.set(X + 3, 4.2, Z - 3); r.rotation.y = PI / 2; scene.add(r); } cyl(.8, 1.2, 9, brick, X + 6, 0, Z - 3, null, 10, true);
+  wall(8, 4.2, 6, 3, -3); { const r = prism(7, 2, 9, M.darkwood); r.position.set(X + 3, 4.2, Z - 3); scene.add(r); } cyl(.8, 1.2, 9, brick, X + 6, 0, Z - 3, null, 10, true);
   /* the guardhouse */
   wall(9, 3, .35, 17, 6); wall(.35, 3, 8, 12.6, 10.2); wall(.35, 3, 8, 21.4, 10.2); wall(3.4, 3, .35, 14.2, 14.2); wall(3.4, 3, .35, 19.8, 14.2); b(9.6, .25, 9, M.darkwood, 17, 3, 10.1); b(2, .8, 1, M.darkwood, 17, 0, 9); col(16, 18, 8.5, 9.5, .9); for (const s of [-1, 1]) b(.4, .45, .4, M.darkwood, 17 + s * .7, 0, 10); CAP.chest = b(1.2, .55, .7, M.darkwood, 20.4, 0, 7); col(19.7, 21.1, 6.6, 7.4, .6); b(.18, .26, .18, glow, 17.5, .8, 9); pointLight(X + 17.5, 1.5, Z + 9, 1.1, 10, '#ffa850'); CAP.key = b(.05, .03, .2, AM.brass, 16.6, .81, 8.8, false); CAP.key.userData.dynamic = true;
   /* the stable */

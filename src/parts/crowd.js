@@ -33,7 +33,7 @@ class Crowd {
       put(this.body, i, 0, .72, 0, 0); put(this.head, i, 0, 1.84, 0, 0); put(this.hat, i, 0, 2.0, 0, 0);
       const aim = q.pose === 1, armA = aim ? -1.45 : -s * .4;
       put(this.arms, i * 2, -.25, 1.6, 0, aim ? -1.2 : armA, aim ? -.4 : 0); put(this.arms, i * 2 + 1, .25, 1.6, 0, aim ? -1.5 : s * .4, aim ? .2 : 0);
-      if (this.gun){ if (aim) put(this.gun, i, .06, 1.45, .35, -PI / 2 + .05); else put(this.gun, i, .3, 1.05, -.05, .18, -.12); }
+      if (this.gun){ if (q.nogun) put(this.gun, i, 0, -90, 0, 0); else if (aim) put(this.gun, i, .06, 1.45, .35, -PI / 2 + .05); else put(this.gun, i, .3, 1.05, -.05, .18, -.12); }
     }
     for (const m of [this.legs, this.body, this.head, this.hat, this.arms, this.gun]) if (m) m.instanceMatrix.needsUpdate = true;
   }
