@@ -91,3 +91,14 @@ for (const [k, m] of [['birch', M.birch]""")
 rep("  ['The Frontier', null],","  ['The War Works', null], ['The War Vaults', -3.9, -30, yawTo(0, -1), -11], ['The Headquarters', 14, -172, yawTo(0, -1)], ['The War Room', 14, -293, yawTo(0, -1), -14],\n  ['The Frontier', null],")
 # the floor of the old passage begins inside the cellar: there was a gap at the wall, and the Count could fall through it into the mine
 rep("SURF.push({ r: [.3, 1.5, -60.6, -10.25], h: () => BF });","SURF.push({ r: [.3, 1.5, -60.6, -9.8], h: () => BF });")
+
+# ---- the church of the Intercession is rebuilt as a cathedral of five domes on the same spot
+def part(n): return open(os.path.join(SRC, 'parts', n + '.js'), encoding='utf-8').read()
+def cut(a, b, new):
+    global s
+    assert s.count(a) == 1 and s.count(b) == 1, (a, b); i = s.index(a); j = s.index(b); assert i < j; s = s[:i] + new + s[j:]
+cut("  B(26, flY, 12, M.stone, 74, 0, 46);", "  const iconoTex = canvasTex(1024, 1024,", part('church0'))
+cut("  B(.45, 7.4, 9.4, M.gilt, 85.45", "ZONE_FNS.push((x, z) => x > CAMP.x0", part('church1'))
+rep("(x > 62 && x < 68 && z > 43 && z < 49) ? 'belltower' : (x > 68 && x < 86 && z > 41 && z < 51) ? 'church'", "(x > 61 && x < 68 && z > 46.5 && z < 53.5) ? 'belltower' : (x > 68 && x < 96 && z > 40 && z < 60 && (x > 76 || z > 43 && z < 57)) ? 'church'")
+for a, b in [("83.2, .3, 47.4, -PI / 2)", "87.9, .3, 46, -PI / 2)"), ("83.8, .3, 43.4, -PI / 2.6)", "87.6, .3, 43, -PI / 2.6)"), ("84.3, .3, 49.7, -PI / 2)", "87.6, .3, 56.4, -PI / 2)"),
+             ("({ x: 83.2, y: .3, z: 47.4 })", "({ x: 87.9, y: .3, z: 46 })"), ("({ x: 83.8, y: .3, z: 43.4 })", "({ x: 87.6, y: .3, z: 43 })"), ("({ x: 84.3, y: .3, z: 49.7 })", "({ x: 87.6, y: .3, z: 56.4 })")]: rep(a, b)

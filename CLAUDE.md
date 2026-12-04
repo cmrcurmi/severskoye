@@ -10,6 +10,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   3. `src/parts/*.js`, in the order of the `PARTS` list in `build.py`. They are inserted just before the marker `/* ------------------------------------------------------------------ simulation */`.
   4. `src/story.py`, run last on the finished page: it rewrites the original 1812 text into the spring of 1813. It only changes *old* text (its `say` and `word` helpers also assert a match), so put new text in the parts.
 - **Exception:** `world0.js` is inserted by `patches.py` *before tree generation*, because trees sit on its terrain function `BASEH`.
+- `church0.js` and `church1.js` are not in `PARTS` either: `patches.py` (`cut`) puts them in place of the old church in base.html. The cathedral's axis is z 50, its nave x 76 to 96.
 - **Order matters.** Later parts use globals from earlier ones:
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
