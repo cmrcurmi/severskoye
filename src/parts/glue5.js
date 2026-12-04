@@ -22,9 +22,9 @@ ZONE_FNS.unshift((x, z, feet) => {
 { const _bl = blocked; blocked = function(x, z){ if (feetY < -5.5){ const r = .3, b0 = feetY + .35, b1 = feetY + 1.75; for (const c of colliders){ if (c.y0 === -100) continue; if (x + r > c.x0 && x - r < c.x1 && z + r > c.z0 && z - r < c.z1 && c.y1 > b0 && c.y0 < b1 && !(c.off && c.off())) return true; } return false; } return _bl(x, z); }; }
 ANIM.push(() => { snow.visible = feetY > -4.5 && (!SEASON.cur || SEASON.cur === 'winter'); });
 { const lan = new THREE.PointLight(0xffb060, 0, 14, 1.4); lan.userData.dynamic = true; scene.add(lan);
-  ANIM.push(() => { const under = feetY < -1.5 && px > -170 && px < 98 && pz > -45 && pz < 40; lan.intensity = under ? 1.3 + Math.sin(t * 7) * .06 : 0; if (under) lan.position.set(px + Math.sin(yaw) * -.4, feetY + 1.3, pz + Math.cos(yaw) * -.4); }); }
+  ANIM.push(() => { const under = feetY < -1.5 && px > -170 && px < 98 && pz > -45 && pz < 40 && !wwDeep(); lan.intensity = under ? 1.3 + Math.sin(t * 7) * .06 : 0; if (under) lan.position.set(px + Math.sin(yaw) * -.4, feetY + 1.3, pz + Math.cos(yaw) * -.4); }); }
 /* wind-driven drifts on the open ground, and banks of snow against the fences */
 { const g = [], base = new THREE.SphereGeometry(1, 10, 6, 0, PI * 2, 0, PI / 2); let n = 0, tries = 0;
   while (n < 140 && tries < 4000){ tries++; const a = rnd() * PI * 2, d = 40 + Math.sqrt(rnd()) * 330, x = Math.cos(a) * d, z = Math.sin(a) * d - 10; if (Math.abs(x) > 420 || Math.abs(z) > 420 || forbidden(x, z) || (x > 228 && x < 424 && z > -264 && z < 239) || (x > -470 && x < -130 && z > -470 && z < -118)) continue;
-    const s = R(3, 9), c = base.clone(); c.scale(s * R(1.2, 2.4), R(.25, .6), s); c.rotateY(rnd() * PI); c.translate(x, -.05, z); g.push(c); n++; }
-  const m = new THREE.Mesh(mergeGeos(g), M.snow); m.receiveShadow = true; scene.add(m); }
+    const s = R(3, 9), c = base.clone(); c.scale(s * R(1.2, 2.4), R(.25, .6), s); c.rotateY(rnd() * PI); c.translate(x, -.05, z); if (hqNear(x, z) > 8) g.push(c); n++; }
+  const m = new THREE.Mesh(mergeGeos(g), M.snow); m.receiveShadow = true; m.userData.keep = m.userData.dynamic = true; scene.add(m); ANIM.push(() => { m.visible = SEASON.cur === 'winter'; }); }

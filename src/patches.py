@@ -69,3 +69,24 @@ function dismount(stay){
 rep("Mount or dismount Orlik, the Count’s horse, who waits in the stable yard", "Call Orlik, the Count’s horse, to you and mount, wherever you are out of doors; again to dismount")
 rep('<button id="sabreBtn">Sabre</button>', '<button id="horseBtn">Horse</button><button id="sabreBtn">Sabre</button>')
 rep("$('sabreBtn').addEventListener('click',", "$('horseBtn').addEventListener('click', () => { if (!started || mapOpen || ledgerOpen) return; if (mounted) dismount(); else callHorse(); });\n$('sabreBtn').addEventListener('click',")
+
+# ---- the warm months: coloured leaves survive merging, and the sky belongs to the season
+rep("m.computeBoundingSphere(); return m;\n}\nconst UP =", "if (ni.length && ni.every(g => g.attributes.color)){ const c = new Float32Array(total * 3); let q = 0; for (const g of ni){ c.set(g.attributes.color.array, q * 3); q += g.attributes.position.count; } m.setAttribute('color', new THREE.BufferAttribute(c, 3)); } m.computeBoundingSphere(); return m;\n}\nconst UP =")
+rep("const skyUniforms = { sunDir: { value: new THREE.Vector3(-0.62, 0.2, 0.76).normalize() } };", "const skyUniforms = { sunDir: { value: new THREE.Vector3(-0.62, 0.2, 0.76).normalize() }, zen: { value: new THREE.Vector3(.16, .20, .40) }, mid: { value: new THREE.Vector3(.50, .50, .70) }, hor: { value: new THREE.Vector3(.84, .70, .70) }, glow: { value: 1 } };")
+rep("fragmentShader: `uniform vec3 sunDir; varying vec3 vDir;", "fragmentShader: `uniform vec3 sunDir, zen, mid, hor; uniform float glow; varying vec3 vDir;")
+rep("      vec3 zen = vec3(0.16,0.20,0.40), mid = vec3(0.50,0.50,0.70), hor = vec3(0.84,0.70,0.70);\n", "")
+rep("col = mix(hor, vec3(0.78,0.72,0.76), smoothstep", "col = mix(hor, hor * .95, smoothstep")
+rep("pow(s, 6.0) * 0.45", "pow(s, 6.0) * 0.45 * glow")
+
+# ---- the war works: an opening in the storeroom's north wall, no trees on the headquarters, and quick travel
+rep("openings: [hole(.9, 1.2)] })","openings: [hole(-3.9, 2.6, 2.45), hole(.9, 1.2)] })")
+rep("  for (let i = 0; i < 5; i++){ const sk = sph(.35, mat('#b9a27a', { roughness: 1 }), -9 + i * .8,","  for (let i = 0; i < 5; i++){ const sk = sph(.35, mat('#b9a27a', { roughness: 1 }), -12.5 + i * .8,")
+rep("for (const [k, m] of [['birch', M.birch]","""{ /* cleared for the headquarters and the road to it: done afterwards, so that every other tree stays where it was */
+  const gone = (x, z) => hqNear(x, z) < 5 || (z > -176 && z < -86 && Math.abs(x - (14 - 17.2 * ((z) => z * z * (3 - 2 * z))((z + 180.5) / 94))) < 5), v = new THREE.Vector3();
+  for (const k in trees) trees[k] = trees[k].filter(g => { g.computeBoundingBox(); g.boundingBox.getCenter(v); return !gone(v.x, v.z); });
+  for (let i = treeDots.length - 1; i >= 0; i--) if (gone(treeDots[i][0], treeDots[i][1])) treeDots.splice(i, 1);
+  for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i]; if (c.x1 - c.x0 < 2 && c.z1 - c.z0 < 2 && gone((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) && c.z1 < -87) colliders.splice(i, 1); } }
+for (const [k, m] of [['birch', M.birch]""")
+rep("  ['The Frontier', null],","  ['The War Works', null], ['The War Vaults', -3.9, -30, yawTo(0, -1), -11], ['The Headquarters', 14, -172, yawTo(0, -1)], ['The War Room', 14, -293, yawTo(0, -1), -14],\n  ['The Frontier', null],")
+# the floor of the old passage begins inside the cellar: there was a gap at the wall, and the Count could fall through it into the mine
+rep("SURF.push({ r: [.3, 1.5, -60.6, -10.25], h: () => BF });","SURF.push({ r: [.3, 1.5, -60.6, -9.8], h: () => BF });")

@@ -14,24 +14,24 @@ function woodsAt(list, hFn, avoid){ const crowns = [], trunks = [], cone = new T
     const c1 = cone.clone(); c1.scale(2.4 * s, 7 * s, 2.4 * s); c1.translate(x, y + 5.2 * s, z); crowns.push(c1); const c2 = cone.clone(); c2.scale(1.7 * s, 5 * s, 1.7 * s); c2.translate(x, y + 8.2 * s, z); crowns.push(c2); const t1 = tk.clone(); t1.scale(s, 2.4 * s, s); t1.translate(x, y + 1.2 * s, z); trunks.push(t1); }
   scene.add(new THREE.Mesh(mergeGeos(crowns), M.spruce)); scene.add(new THREE.Mesh(mergeGeos(trunks), M.bark)); }
 /* ---- the French at Dobroye: a redoubt of earth on a hill, round the ruins of a burned manor ---- */
-const FRC = { x: 60, z: -760, R: 40, step: 1.6, n: 24, segs: [] };
+const FRC = { x: 60, z: -760, R: 40, step: 2.78, n: 24, segs: [] };
 FRC.gateA = Math.atan2(0 - FRC.z, 0 - FRC.x) * 0 + Math.atan2(-300 - FRC.z, -20 - FRC.x);
 const FRN0 = scene.children.length;
 const FRREG = makeRegion({ x0: -160, x1: 280, z0: -960, z1: -560, local: (x, z) => { const d = Math.hypot(x - FRC.x, z - FRC.z); return 7 * Math.exp(-(Math.max(d, FRC.R + 8) ** 2) / (2 * 75 * 75)) + 1.5 * Math.sin(x * .027) * Math.cos(z * .031) * Math.min(1, Math.max(0, (d - FRC.R - 10) / 30)) + 1.5; } });
 const frH = FRREG.h;
 { const earth = EARTHM, gabM = mat('#6a5a3e', { roughness: 1, side: THREE.DoubleSide }), gi = ((Math.round((FRC.gateA + PI * 2) / (PI * 2 / FRC.n) - .5)) % FRC.n + FRC.n) % FRC.n; FRC.gi = gi;
   const sh = new THREE.Shape(); sh.moveTo(-3.4, 0); sh.lineTo(3.4, 0); sh.lineTo(1.0, 3.1); sh.lineTo(-1.4, 3.1); sh.lineTo(-3.4, 0);
-  for (let i = 0; i < FRC.n; i++){ const a0 = i / FRC.n * PI * 2, a1 = (i + 1) / FRC.n * PI * 2, am = (a0 + a1) / 2, gate = i === gi, L = (a1 - a0) * FRC.R + .3, geo = [];
+  for (let i = 0; i < FRC.n; i++){ const a0 = i / FRC.n * PI * 2, a1 = (i + 1) / FRC.n * PI * 2, am = (a0 + a1) / 2, gate = i === gi, L = (a1 - a0) * (FRC.R + 3.5), geo = [];
     const x = FRC.x + Math.cos(am) * FRC.R, z = FRC.z + Math.sin(am) * FRC.R, y = frH(x, z);
     if (!gate){ const e = new THREE.ExtrudeGeometry(sh, { depth: L, bevelEnabled: false }); e.translate(0, 0, -L / 2); e.rotateY(-am); e.translate(x, y - .3, z); geo.push(e);
-      for (let k = 0; k < 6; k++){ const aa = a0 + (a1 - a0) * (k + .5) / 6; if (k === 2 || k === 3) continue; const gx = FRC.x + Math.cos(aa) * (FRC.R + 1.6), gz = FRC.z + Math.sin(aa) * (FRC.R + 1.6), c = new THREE.CylinderGeometry(.45, .45, .95, 9, 1, true); c.translate(gx, frH(gx, gz) + 3.2, gz); geo.push(c); } }
+      for (let k = 0; k < 6; k++){ const aa = a0 + (a1 - a0) * (k + .5) / 6; if (k === 2 || k === 3) continue; const gx = FRC.x + Math.cos(aa) * (FRC.R + .5), gz = FRC.z + Math.sin(aa) * (FRC.R + .5), c = new THREE.CylinderGeometry(.45, .45, .95, 9, 1, true); c.translate(gx, frH(gx, gz) + 3.2, gz); geo.push(c); } }
     else { for (let k = -2; k <= 2; k++){ const aa = am + k * .02, gx = FRC.x + Math.cos(aa) * FRC.R, gz = FRC.z + Math.sin(aa) * FRC.R; const c = new THREE.BoxGeometry(2.2, 1.6, 1.4); c.rotateY(-aa + k); c.translate(gx, frH(gx, gz) + .8, gz); geo.push(c); } }
     const mesh = new THREE.Mesh(mergeGeos(geo), gate ? M.darkwood : earth); mesh.castShadow = true; mesh.userData.dynamic = true; scene.add(mesh);
     const seg = { i, a0, a1, gate, mesh, hp: gate ? 14 : 28, open: false }; FRC.segs.push(seg);
     for (let k = 0; k <= 5; k++){ const a = a0 + (a1 - a0) * k / 5, cx = FRC.x + Math.cos(a) * FRC.R, cz = FRC.z + Math.sin(a) * FRC.R; addCol(cx - 1.6, cx + 1.6, cz - 1.6, cz + 1.6, -100, 60, () => seg.open); } }
   const C = new THREE.Group(); scene.add(C); const at = (dx, dz) => [FRC.x + dx, FRC.z + dz];
   /* the burned manor: chimney stacks and the shell of the hall */
-  { const [x, z] = at(-6, -8), y = frH(x, z); B(16, 3.6, .7, M.stone, x, y, z - 5, C); B(.7, 3.6, 10, M.stone, x - 8, y, z, C); B(.7, 2.2, 10, M.stone, x + 8, y, z, C); for (const [cx, cz] of [[-4, -2], [3, 2], [6, -4]]) B(1.2, 7.5, 1.2, brickM, x + cx, y, z + cz, C); for (let k = 0; k < 6; k++){ const b = B(.3, .3, 6, charM, x + R(-6, 6), y + .2, z + R(-3, 3), C); b.rotation.y = rnd() * 3; } }
+  { const [x, z] = at(-6, -8), y = frH(x, z); B(16, 3.6, .7, M.stone, x, y, z - 5, C); B(.7, 3.6, 10, M.stone, x - 8, y, z, C); B(.7, 2.2, 10, M.stone, x + 8, y, z, C); for (const [cx, cz] of [[-4, -2], [3, 2], [6, -4]]) B(1.2, 7.5, 1.2, brickM, x + cx, y, z + cz, C); for (let k = 0; k < 6; k++){ const b = B(.3, .3, 6, charM, x + R(-6, 6), y - .04, z + R(-3, 3), C); b.rotation.y = rnd() * 3; } }
   const tentM = mat('#e8e2d0', { roughness: 1, side: THREE.DoubleSide });
   for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++){ const [x, z] = at(-18 + k * 6.5, 8 + r * 7), y = frH(x, z), t = prism(3.4, 2.2, 4.2, tentM); t.position.set(x, y, z); C.add(t); }
   { const [x, z] = at(4, 2), y = frH(x, z); B(.14, 14, .14, M.darkwood, x, y, z, C); plane(2.6, 1.7, mat('#ffffff', { side: THREE.DoubleSide, map: canvasTex(96, 64, (c, w, h) => { c.fillStyle = '#21409a'; c.fillRect(0, 0, w / 3, h); c.fillStyle = '#f4f0e6'; c.fillRect(w / 3, 0, w / 3, h); c.fillStyle = '#c8202a'; c.fillRect(w * 2 / 3, 0, w / 3, h); }) }), x + 1.35, y + 13, z, 0, C); }
@@ -47,12 +47,12 @@ const PLN0 = scene.children.length;
 const PLREG = makeRegion({ x0: 560, x1: 1000, z0: -100, z1: 340, local: (x, z) => 2.2 + 2.0 * Math.sin(x * .021 + .5) * Math.cos(z * .018) + 1.2 * Math.sin((x - z) * .013) });
 const plH = PLREG.h;
 { const C = new THREE.Group(); scene.add(C);
-  for (const [dx, dz] of [[-24, -18], [-10, -20], [6, -18], [22, -20], [-20, 16], [-4, 18], [14, 16], [28, 14]]){ const x = PLC.x + dx, z = PLC.z + dz, y = plH(x, z); B(1.3, 6.5, 1.3, brickM, x, y, z, C); B(6, .5, 5, charM, x + 1.5, y, z + 1, C); for (let k = 0; k < 4; k++){ const b = B(.28, .28, 5, charM, x + R(-3, 3), y + .3, z + R(-2, 2), C); b.rotation.y = rnd() * 3; } }
+  for (const [dx, dz] of [[-24, -18], [-10, -20], [6, -18], [22, -20], [-20, 16], [-4, 18], [14, 16], [28, 14]]){ const x = PLC.x + dx, z = PLC.z + dz, y = plH(x, z); B(1.3, 6.5, 1.3, brickM, x, y, z, C); B(6, .5, 5, charM, x + 1.5, y, z + 1, C); for (let k = 0; k < 4; k++){ const b = B(.28, .28, 5, charM, x + R(-3, 3), y - .04, z + R(-2, 2), C); b.rotation.y = rnd() * 3; } }
   const shelter = mat('#7a6a50', { roughness: 1, side: THREE.DoubleSide });
   for (let k = 0; k < 10; k++){ const x = PLC.x - 30 + (k % 5) * 14, z = PLC.z - 4 + (k / 5 | 0) * 9, y = plH(x, z), t = prism(4.2, 2.4, 6, shelter); t.position.set(x, y, z); C.add(t); }
   for (let k = 0; k < 14; k++){ const x = PLC.x - 34 + k * 5, z = PLC.z + 34, y = plH(x, z); for (let j = 0; j < 5; j++){ const l = B(.05, 3.2, .05, M.darkwood, x + j * .25, y, z, C); l.rotation.z = (j - 2) * .1; const pn = plane(.5, .32, mat(j % 2 ? '#c8202a' : '#f2eee6', { side: THREE.DoubleSide, roughness: .8 }), x + j * .25 + .25, y + 3.0, z, 0, C); } }
   { const x = PLC.x, z = PLC.z, y = plH(x, z); B(.14, 12, .14, M.darkwood, x, y, z, C); plane(2.4, 1.5, mat('#ffffff', { side: THREE.DoubleSide, map: canvasTex(96, 64, (c, w, h) => { c.fillStyle = '#f2eee6'; c.fillRect(0, 0, w, h / 2); c.fillStyle = '#c8202a'; c.fillRect(0, h / 2, w, h / 2); }) }), x + 1.25, y + 11.2, z, 0, C); }
-  for (let k = 0; k < 2; k++){ const x = PLC.x - 50, z = PLC.z - 30 + k * 60, y = plH(x, z); B(30, .2, .2, M.darkwood, x, y + 1.1, z, C); }
+  for (let k = 0; k < 2; k++){ const x = PLC.x - 50, z = PLC.z - 30 + k * 60, n = 10; for (let i = 0; i <= n; i++){ const qx = x - 15 + i * 3, qy = plH(qx, z); B(.16, 1.7, .16, M.darkwood, qx, qy - .4, z, C); if (i < n){ const y1 = plH(qx + 3, z); const b = B(3.06, .12, .12, M.darkwood, qx + 1.5, (qy + y1) / 2 + 1.1, z, C); b.rotation.z = Math.atan2(y1 - qy, 3); } } }
   mergeDeep(C);
   PLC.fires = []; for (const [dx, dz] of [[-16, 2], [10, 4], [-2, 28], [24, -6]]){ const x = PLC.x + dx, z = PLC.z + dz, y = plH(x, z); B(1.4, .3, 1.4, mat('#ff7a2a', { emissive: '#ff4a10' }), x, y, z); pointLight(x, y + 1.2, z, .9, 14, '#ff9040'); PLC.fires.push([x, z]); }
   woodsAt([[PLC.x + 140, PLC.z - 120, 80, 280], [PLC.x + 150, PLC.z + 130, 70, 240], [PLC.x - 90, PLC.z - 150, 50, 110], [PLC.x - 60, PLC.z + 160, 40, 90], [PLC.x - 120, PLC.z + 30, 22, 40]], plH, (x, z) => Math.hypot(x - PLC.x, z - PLC.z) < 60);
@@ -69,7 +69,7 @@ GROUND_FNS.push((x, z) => { const h = BASEH(x, z); return h > .03 ? h : undefine
 /* the enemy garrisons, seen from a distance */
 function garrison(max, look, tall, ring, cx, cz, R0, hFn, fires){ const C = new Crowd(max, { musket: true, tallHat: tall }), men = [];
   for (let k = 0; k < max; k++){ const i = C.add(...look(k)), q = C.p[i]; let m;
-    if (ring && k < max * .35){ const a = k / (max * .35) * PI * 2, x = cx + Math.cos(a) * (R0 - 1.2), z = cz + Math.sin(a) * (R0 - 1.2); m = { kind: 'wall', x, z, y: hFn(x, z) + 1.6, ry: Math.atan2(Math.cos(a), Math.sin(a)) }; }
+    if (ring && k < max * .35){ const a = k / (max * .35) * PI * 2, x = cx + Math.cos(a) * (R0 - .8), z = cz + Math.sin(a) * (R0 - .8); m = { kind: 'wall', x, z, y: hFn(x, z) + (Math.cos(a - (FRC.gi + .5) / FRC.n * PI * 2) > .988 ? 0 : FRC.step), ry: Math.atan2(Math.cos(a), Math.sin(a)) }; }
     else if (k < max * .7){ const f = fires[k % fires.length], a = rnd() * PI * 2, d = R(1.6, 3.2); m = { kind: 'fire', x: f[0] + Math.cos(a) * d, z: f[1] + Math.sin(a) * d, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }; }
     else { const a = rnd() * PI * 2, d = R(6, R0 - 5); m = { kind: 'walk', x: cx + Math.cos(a) * d, z: cz + Math.sin(a) * d, ry: rnd() * 7, sp: R(.8, 1.3) }; m.tx = m.x; m.tz = m.z; }
     m.i = i; if (m.y === undefined) m.y = hFn(m.x, m.z); Object.assign(q, { x: m.x, z: m.z, y: m.y, ry: m.ry }); men.push(m); } C.update(); return { C, men, cx, cz, R0, hFn }; }
@@ -115,7 +115,7 @@ function raidNote(p){ if (typeof p === 'number') p = { f: 'wolf', n: p }; const 
     poles: `A boy from the Upper End runs all the way to the house: Polish lancers, ${p.n} of them or more, are coming over the hill beyond the strip fields on the Medyn road, with a light gun and riflemen on foot, making for the village.` }[p.f];
   openNote({ title: `${F.who[0].toUpperCase() + F.who.slice(1)} on the March`, mustChoose: true, text: txt + ` The ${['', 'redoubt', 'redoubt and its abatis', 'armoured redoubt'][G.def.level]} on the ${F.dir} road stands in their way.`,
     choices: () => [
-      { label: 'Ride out and command the defence yourself', disabled: () => !a.cmd, fn: () => { setTimeout(() => BATTLE.start({ field: F.raid }), 80); } },
+      { label: a.cmd ? 'Ride out and command the defence yourself' : 'Take command of the battalion, and ride out to lead the defence yourself', fn: () => { if (!a.cmd){ a.cmd = true; logE('With the enemy on the road, the Count takes command of the battalion under the Governor’s commission. The Colonel, who has gout, is visibly relieved.'); save(); } setTimeout(() => BATTLE.start({ field: F.raid }), 80); } },
       { label: a.cmd ? 'Leave it to the Colonel, the redoubt and the pickets' : 'Leave it to the Colonel and his battalion', fn: () => raidAuto2(p) },
       { label: 'Keep the battalion in its cantonment and let them take what they want', fn: () => raidPlunder2(p, true) }] }); }
 function raidAuto2(p){ const a = G.army, s = FACT[p.f].st; const pow = a.men * (a.drill + a.morale) / 200 * (a.pickets ? 1.2 : 1) * (1 + (G.def.level - 1) * .3) * R(.7, 1.3), foe = p.n * (p.f === 'french' ? 1.35 : p.f === 'poles' ? 1.25 : 1.1) * (s.mor / 58);
@@ -169,7 +169,7 @@ function warEnd(k, won, lost, wounded, eDead, title, line){ const a = G.army, s 
   s.mor = clamp(s.mor + 12, 0, 100); a.morale = clamp(a.morale - 15, 0, 100); allMood(-3); logE(`The battalion is beaten back from ${FACT[k].name.replace('The ', 'the ')}.`);
   return { title: 'Repulse', txt: `The battalion falls back. ${lost} men killed and ${wounded} wounded. ${FACT[k].who[0].toUpperCase() + FACT[k].who.slice(1)} will be bolder now. More drill, more guns, a better plan.` }; }
 /* the redoubts in battle: the defence of each approach */
-function defField(id, rIdx, fk, comp){ const Rd = DEF.redoubts[rIdx], f = Rd.face, fx = Math.sin(f), fz = Math.cos(f), rx = Math.cos(f), rz = -Math.sin(f), W = (l, fw) => [Rd.x + rx * l + fx * fw, Rd.z + rz * l + fz * fw];
+function defField(id, rIdx, fk, comp){ const Rd = typeof rIdx === 'object' ? rIdx : DEF.redoubts[rIdx], f = Rd.face, fx = Math.sin(f), fz = Math.cos(f), rx = Math.cos(f), rz = -Math.sin(f), W = (l, fw) => [Rd.x + rx * l + fx * fw, Rd.z + rz * l + fz * fw];
   const pts = [W(-170, -80), W(170, -80), W(-170, 320), W(170, 320)], xs = pts.map(p => p[0]), zs = pts.map(p => p[1]); const obj = W(0, -45), back = W(0, -75);
   return { id, title: `The Defence of the ${Rd.name.replace('The ', '')}`, h: (x, z) => floorH(x, z), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), get mesh(){ return WORLD.mesh; }, woods: [], obj: null,
     get cover(){ return [{ x: Rd.x, z: Rd.z, r: 16, side: 'P', mult: .55 - (G.def.level - 1) * .1 }]; }, pExit: back, eExit: W(0, 330), retire: back, centre: W(0, 80), leave: [Rd.hx, Rd.hz, yawTo(fx, fz)],
@@ -177,8 +177,9 @@ function defField(id, rIdx, fk, comp){ const Rd = DEF.redoubts[rIdx], f = Rd.fac
     prepare(){ BATTLE.plunder = 0; },
     brief(){ const p = OUT.raid || { n: 120 }; return `<h2>The Defence of the ${Rd.name.replace('The ', '')}</h2><p>${FACT[fk].who[0].toUpperCase() + FACT[fk].who.slice(1)}, some ${p.n} strong, are coming on against the ${Rd.name.replace('The ', '')}. The redoubt’s own ${2 + G.def.level} guns are manned; companies inside the redoubt fight under cover${G.def.level >= 3 ? ', behind iron' : ''}. Behind you lies ${FACT[fk].target}: if the enemy gets past the redoubt and holds the ground behind it for long, they will plunder it and be gone.</p><p>Hold the redoubt, keep the guns firing, keep a company in reserve for whatever comes round the flank, and keep the Count where the men can see him.</p>`; },
     opening: `${FACT[fk].who[0].toUpperCase() + FACT[fk].who.slice(1)} are in sight of the redoubt. The gunners blow on their matches.`,
-    setup({ E, P }){ const p = OUT.raid || { n: 120 }, k = clamp(p.n / 120, .5, 1.6); const [gx, gz] = W(0, 6); P('The Redoubt Battery', 'fart', 6 + G.def.level * 3, k2 => ['#2a3a2a', '#d8d4c4', '#1a1a1a'], gx, gz, 'line', { guns: 2 + G.def.level, f, mb: 10 + G.def.level * 5 });
-      for (const [nm, kind, n, look, l, fw, form, ex] of comp(k)){ const [x, z] = W(l, fw); E(nm, kind, Math.round(n), look, x, z, form, Object.assign({ f: f + PI, m: FACT[fk].st.mor }, ex || {})); } },
+    setup({ E, P }){ const p = OUT.raid || { n: 120 }, k = clamp(p.n / 120, .5, p.max || 1.6); const [gx, gz] = W(0, 6); const gn = p.max ? G.def.level : 2 + G.def.level; /* in the Great Assault their guns have been at work on the battery since four in the morning */ P('The Redoubt Battery', 'fart', p.max ? 3 + G.def.level * 2 : 6 + G.def.level * 3, k2 => ['#2a3a2a', '#d8d4c4', '#1a1a1a'], gx, gz, 'line', { guns: gn, f, mb: 10 + G.def.level * 5 });
+      const list = comp(k); if (p.max){ const L0 = list[0][3]; list.push(['The Second Line, Left', 'fli', 32 * k, L0, -75, 318, 'column', { m: 72 }], ['The Second Line, Right', 'fli', 32 * k, L0, 75, 318, 'column', { m: 72 }], ['A Battery of Twelve-Pounders', 'eart', 8, L0, 55, 300, 'line', { guns: 2, m: 75 }]); }
+      for (const [nm, kind, n, look, l, fw, form, ex] of list){ const [x, z] = W(l, fw); E(nm, kind, Math.round(n), look, x, z, form, Object.assign({ f: f + PI, m: FACT[fk].st.mor + (p.max ? 18 : 0) }, ex || {})); } },
     ai(){ const U = BATTLE.units, Es = U.filter(u => u.side === 'E' && isUp(u) && u.state !== 'rout'), P = U.filter(u => u.side === 'P' && isUp(u) && u.state !== 'rout' && u.kind !== 'lord');
       const nearP = u => { let b = null, bd = 1e9; for (const v of P){ const d = Math.hypot(v.cx - u.cx, v.cz - u.cz); if (d < bd){ bd = d; b = v; } } return [b, bd]; };
       for (const u of Es){ const [t2, d] = nearP(u); const cav = u.T.horse;
@@ -186,7 +187,8 @@ function defField(id, rIdx, fk, comp){ const Rd = DEF.redoubts[rIdx], f = Rd.fac
           if (!u.regroup && BATTLE.t > 20 && (!u.target || !isUp(u.target))){ const soft = P.filter(v => v.form !== 'square' && v.kind !== 'fart' && Math.hypot(v.cx - Rd.x, v.cz - Rd.z) > 20); const tg = soft[0]; if (tg){ bOrderAttack(u, tg, true); bSay(`${u.name} swing wide round the redoubt for ${tg.name}!`, true); } else if (!u.order) bOrderMove(u, ...W(u.cx > Rd.x ? 110 : -110, -60)); } continue; }
         if (u.kind === 'mob'){ if (t2 && d < 85){ if (!u.target || !isUp(u.target)) bOrderAttack(u, t2, true); } else if (!u.order) bOrderMove(u, ...obj); continue; }
         if (u.kind === 'eart'){ if (t2 && d < 260){ u.order = null; u.path = []; u.f = Math.atan2(t2.cx - u.cx, t2.cz - u.cz); } else if (!u.order) bOrderMove(u, ...W(R(-30, 30), 200)); continue; }
-        if (t2 && d < 95){ u.form = u.kind === 'reb' ? 'skirmish' : 'line'; if (u.order){ u.order = null; u.path = []; } u.f = Math.atan2(t2.cx - u.cx, t2.cz - u.cz); if (u.morale > 60 && d < 45 && !u.target) bOrderAttack(u, t2, true); }
+        if (u.target && u.charging && isUp(u.target) && u.target.state !== 'rout') continue; /* a charge once ordered is carried through */
+        if (t2 && d < u.T.rng * .84){ u.near = (u.near || 0) + 1; u.form = u.kind === 'reb' ? 'skirmish' : 'line'; if (u.order){ u.order = null; u.path = []; } u.f = Math.atan2(t2.cx - u.cx, t2.cz - u.cz); if (u.kind !== 'reb' && !u.target && ((u.morale > 60 && d < 45) || (u.morale > (BATTLE.hard ? 38 : 50) && u.near > (BATTLE.hard ? 10 : 36)))) bOrderAttack(u, t2, true); }
         else if (!u.order && !u.target){ if (u.kind !== 'reb') u.form = 'column'; const side = u.id % 2 ? 1 : -1; bOrderMove(u, ...W(side * R(30, 70), -45)); } } },
     check({ E, eAl, eN, dt }){ const at = E.some(u => isUp(u) && u.state !== 'rout' && Math.hypot(u.cx - obj[0], u.cz - obj[1]) < 32); if (at){ BATTLE.plunder += dt; if ((BATTLE.plunder | 0) !== ((BATTLE.plunder - dt) | 0) && (BATTLE.plunder | 0) % 8 === 1) bSay(`${FACT[fk].who[0].toUpperCase() + FACT[fk].who.slice(1)} are behind the redoubt!`, true); }
       if (BATTLE.plunder > 30) return false; if (eAl < eN * .2 || E.every(u => !isUp(u) || u.state === 'rout')) return true; return null; },

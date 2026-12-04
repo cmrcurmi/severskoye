@@ -57,9 +57,13 @@ const FOLIAGE = (() => { const geos = [], base = new THREE.IcosahedronGeometry(1
     const n = g.attributes.position.count, c = new Float32Array(n * 3), v = R(.75, 1.15), hue = R(-.06, .06); for (let i = 0; i < n; i++){ col.setRGB(v * (1 + hue), v, v * (1 - hue)); c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); geos.push(g); } }
   if (!geos.length) return null; const m = new THREE.Mesh(mergeGeos(geos), new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .95 })); m.castShadow = true; m.receiveShadow = true; m.visible = false; scene.add(m); return m; })();
 const TREECAPS = scene.children.filter(o => o.userData.treecap);
+/* the light of each season: the sky from the top down, the sun's height and colour */
+const SKY = { winter: { zen: [.16, .20, .40], mid: [.50, .50, .70], hor: [.84, .70, .70], glow: 1, sun: [-.62, .2, .76], col: '#ffb27c', I: 1.35, h: .55 }, spring: { zen: [.13, .30, .62], mid: [.38, .58, .82], hor: [.80, .86, .88], glow: .35, sun: [-.60, .52, .62], col: '#ffe6c0', I: 1.55, h: .62 },
+  summer: { zen: [.09, .26, .62], mid: [.32, .56, .86], hor: [.84, .88, .86], glow: .3, sun: [-.52, .66, .55], col: '#fff0d0', I: 1.7, h: .62 }, autumn: { zen: [.18, .26, .46], mid: [.52, .56, .68], hor: [.88, .78, .64], glow: .8, sun: [-.62, .32, .70], col: '#ffc890', I: 1.45, h: .56 } };
 const HILLCOL = { winter: ['#b4b0bc', '#8a8c90'], spring: ['#98a690', '#66765e'], summer: ['#8a9a86', '#566850'], autumn: ['#a8a088', '#786e56'] };
 function applySeason(force){ const s = (G.seasonSel && G.seasonSel !== 'auto') ? G.seasonSel : SEASON.ofDate(); if (s === SEASON.cur && !force) return; SEASON.cur = s; const P = SEA[s];
   M.snow.color.copy(LIN(P.snow)); M.snowCap.color.copy(LIN(P.cap)); M.trampled.color.copy(LIN(P.tramp)); M.path.color.copy(LIN(P.path)); if (AGRI && AGRI.fieldM) AGRI.fieldM.color.copy(LIN(P.field)); if (GRD.hedgeM) GRD.hedgeM.color.copy(LIN(P.hedge));
+  { const k = SKY[s], U = skyUniforms; U.zen.value.fromArray(k.zen); U.mid.value.fromArray(k.mid); U.hor.value.fromArray(k.hor); U.glow.value = k.glow; U.sunDir.value.fromArray(k.sun).normalize(); sun.color.copy(LIN(k.col)); sun.intensity = LIGHT0.sun = k.I; hemi.intensity = LIGHT0.hemi = k.h; LIGHT0.fogC.copy(LIN(P.fog)); }
   EARTHM.color.copy(LIN(s === 'winter' ? '#a09484' : '#6e5e48')); M.ice.color.copy(LIN(P.ice[0])); M.ice.roughness = P.ice[1]; TREECAPS.forEach(m => { m.visible = s === 'winter'; });
   scene.fog.color.copy(LIN(P.fog)); hemi.color.copy(LIN(P.hemiS)); hemi.groundColor.copy(LIN(P.hemiG));
   if (BFLD.hills) BFLD.hills.forEach((h, i) => h.material.color.copy(LIN(HILLCOL[s][i])));

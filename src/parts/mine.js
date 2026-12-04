@@ -111,12 +111,12 @@ ANIM.push(dt => { const under = feetY < -4 && px > -170 && px < 100 && pz > -45 
   MINE.carts.forEach(q => { const u = (Math.sin(t * .12 + q.ph) + 1) / 2, x = 26 + u * 68, y = x < 80 ? MINE.L1 + (MINE.L1 * -1 - 4.8) * (x - 24) / 56 : -4.8 + 4.8 * (x - 80) / 17; q.c.position.set(x, y, -6); q.c.rotation.z = -Math.atan2(9.2, 56) * (x < 80 ? 1 : 0); });
 });
 /* what lies below ground is drawn only when the master is below ground */
-{ mergeStatic(MN0); const ug = underGround(MN0).filter(o => !MINE.miners.some(m => m.g === o)); MINE.ug = ug; let lv = null; ANIM.push(() => { const v = feetY < -1 && px > -175 && px < 100 && pz > -50 && pz < 45; if (v !== lv){ lv = v; ug.forEach(o => { o.visible = v; }); } }); }
+{ mergeStatic(MN0); const ug = underGround(MN0).filter(o => !MINE.miners.some(m => m.g === o)); MINE.ug = ug; let lv = null; ANIM.push(() => { const v = feetY < -1 && px > -175 && px < 100 && pz > -50 && pz < 45 && !wwDeep(); if (v !== lv){ lv = v; ug.forEach(o => { o.visible = v; }); } }); }
 /* darkness below ground */
 const LIGHT0 = { hemi: hemi.intensity, sun: sun.intensity, exp: renderer.toneMappingExposure, fogC: scene.fog.color.clone() };
-ANIM.push(dt => { const under = feetY < -4.5 && px > -170 && px < 98 && pz > -45 && pz < 40 && !BATTLE.on; const k = Math.min(1, dt * 3);
-  hemi.intensity += ((under ? .05 : LIGHT0.hemi) - hemi.intensity) * k; sun.intensity += ((under ? 0 : LIGHT0.sun) - sun.intensity) * k;
-  if (under){ scene.fog.near = 4; scene.fog.far = MINE.veins.some(v => v.seamFire && Math.hypot(v.x - px, v.z - pz) < 40) ? 22 : 70; scene.fog.color.setRGB(.02, .018, .015); } else if (scene.fog.near === 4){ scene.fog.near = 40; scene.fog.far = 260; scene.fog.color.copy(LIGHT0.fogC); } });
+ANIM.push(dt => { const ww = wwDeep(), under = (ww || (feetY < -4.5 && px > -170 && px < 98 && pz > -45 && pz < 40)) && !BATTLE.on; const k = Math.min(1, dt * 3);
+  hemi.intensity += ((under ? (ww ? .3 : .05) : LIGHT0.hemi) - hemi.intensity) * k; sun.intensity += ((under ? 0 : LIGHT0.sun) - sun.intensity) * k;
+  if (under){ scene.fog.near = 4; scene.fog.far = ww ? 120 : MINE.veins.some(v => v.seamFire && Math.hypot(v.x - px, v.z - pz) < 40) ? 22 : 70; scene.fog.color.setRGB(.02, .018, .015); } else if (scene.fog.near === 4){ scene.fog.near = 40; scene.fog.far = 260; scene.fog.color.copy(LIGHT0.fogC); } });
 /* the master miner at the pithead */
 hotspots.push({ x: 99, z: -2.6, r: 2.6, label: 'Speak with', title: 'Yefim Lukich, the Master Miner',
   text: () => `An Old Believer from the Urals, with a beard to his belt and a lantern that never leaves his hand, who has run the Count’s mine for twenty years. The adit runs west from here under the park and the house, and down by drifts to the coal and the deep cavern. ${G.mine.crews ? `${G.mine.crews} households of the village work below on the master’s days.` : 'No village men are working below at present.'}`,

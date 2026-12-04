@@ -1,6 +1,6 @@
-# Severskoye, 1812
+# Severskoye, 1813
 
-A first-person 3D game of a wealthy Russian noble estate in Kaluga province in the autumn and winter of 1812. You run the house, the village, the mine and the household, command a battalion, and fight three enemy powers round the estate in real-time tactical battles.
+A first-person 3D game of a wealthy Russian noble estate in Kaluga province in the spring and summer of 1813. In this version of history Napoleon wintered in Smolensk, and his army is marching on Kaluga through your gate. You run the house, the village, the mine and the household, command a battalion, and direct the defence from a war room under the hills: scouting, raiding supplies, posting companies and fighting real-time tactical battles. The campaign can be won in three ways, and it can be lost.
 
 It is a single web page built on three.js r128, loaded from a CDN. There is no bundler and no npm.
 
@@ -17,7 +17,8 @@ It is a single web page built on three.js r128, loaded from a CDN. There is no b
 src/base.html        the original game (about 5,000 lines)
 src/patches.py       exact-text replacements applied to base.html
 src/parts/*.js       the systems added since: mine, battles, factions, grounds, seasons...
-build.py             base + patches + parts  ->  index.html
+src/story.py         the last pass: turns the original 1812 text into the 1813 campaign
+build.py             base + patches + parts + story  ->  index.html
 tools/               headless test scripts (Playwright) and a local copy of three.js
 ```
 
@@ -34,6 +35,7 @@ pip install playwright && python3 -m playwright install chromium
 python3 tools/make_test_page.py                   # test/index.html with a window.__T test hook
 python3 tools/check_errors.py                     # loads the game headless, prints any errors
 python3 tools/run_steps.py tools/example_steps.txt  # scripted session with screenshots in test/
+python3 tools/check_floating.py                   # looks for unsupported pieces at the forts and the headquarters
 ```
 
 For real play-testing, open `index.html` in Chrome with DevTools open.

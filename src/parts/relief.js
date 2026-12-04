@@ -44,13 +44,16 @@ RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
 /* the height of the ground above the level plane of the game's logic */
 function landH(x, z){ const R0 = RELIEF, u = x - R0.x0, v = z - R0.z0; if (!(u > 0 && v > 0 && u < R0.nx - 1 && v < R0.nz - 1)) return 0; const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * R0.nx + i, h = R0.h;
   return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + R0.nx] * (1 - a) + h[k + R0.nx + 1] * a) * b; }
-function liftAt(x, y, z){ const d = RELIEF.deep; return y < -1.2 && x > d[0] && x < d[1] && z > d[2] && z < d[3] ? RELIEF.H : landH(x, z); }
+/* under the park, the tunnel to the headquarters comes down evenly from the ridge to level ground */
+const DP2 = RELIEF.deep2 = [4, 24, -176, -68];
+function liftAt(x, y, z){ const d = RELIEF.deep; return y < -1.2 && x > d[0] && x < d[1] && z > d[2] && z < d[3] ? RELIEF.H : y < -1.2 && x > DP2[0] && x < DP2[1] && z > DP2[2] && z <= DP2[3] ? RELIEF.H * (z - DP2[2]) / (DP2[3] - DP2[2]) : landH(x, z); }
 /* the same, for every material: vertices are raised as they are drawn, in the picture and in the shadow map */
 {
   const F1 = v => v.toFixed(1), { x0, z0, nx, nz, H, deep } = RELIEF;
   const decl = `uniform highp sampler2D landMap; uniform float landCam; uniform vec3 landUp; // the world's up as the camera sees it: three.js gives viewMatrix only to lit materials
 vec3 landTx(vec2 c){ return texture2D(landMap, (c + .5) / vec2(${F1(nx)}, ${F1(nz)})).xyz; }
 vec3 landAt(vec3 w){ if (w.y < -1.2 && w.x > ${F1(deep[0])} && w.x < ${F1(deep[1])} && w.z > ${F1(deep[2])} && w.z < ${F1(deep[3])}) return vec3(${F1(H)}, 0., 0.);
+  if (w.y < -1.2 && w.x > ${F1(DP2[0])} && w.x < ${F1(DP2[1])} && w.z > ${F1(DP2[2])} && w.z <= ${F1(DP2[3])}) return vec3(${F1(H)} * (w.z - ${F1(DP2[2])}) / ${F1(DP2[3]-DP2[2])}, 0., 0.);
   vec2 p = w.xz - vec2(${F1(x0)}, ${F1(z0)}); if (p.x <= 0. || p.y <= 0. || p.x >= ${F1(nx - 1)} || p.y >= ${F1(nz - 1)}) return vec3(0.);
   vec2 i = floor(p), f = p - i; return mix(mix(landTx(i), landTx(i + vec2(1., 0.)), f.x), mix(landTx(i + vec2(0., 1.)), landTx(i + vec2(1., 1.)), f.x), f.y); }
 `;

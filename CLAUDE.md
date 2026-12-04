@@ -1,19 +1,20 @@
 # CLAUDE.md: how this codebase works
 
-Read this before changing anything. The game is large (about 840 KB of JavaScript in one page), and most of its systems hook into one another.
+Read this before changing anything. The game is large (about 1 MB of JavaScript in one page), and most of its systems hook into one another.
 
 ## Build
 
-- `python3 build.py` produces `index.html` from three inputs:
+- `python3 build.py` produces `index.html` from four inputs:
   1. `src/base.html`
   2. `src/patches.py`, run with `exec`. It calls `rep(old, new)`, which **asserts that the old text exists exactly once**. Base text contains curly apostrophes (’) and `’` escapes. Copy them exactly or the assert fails.
   3. `src/parts/*.js`, in the order of the `PARTS` list in `build.py`. They are inserted just before the marker `/* ------------------------------------------------------------------ simulation */`.
+  4. `src/story.py`, run last on the finished page: it rewrites the original 1812 text into the spring of 1813. It only changes *old* text (its `say` and `word` helpers also assert a match), so put new text in the parts.
 - **Exception:** `world0.js` is inserted by `patches.py` *before tree generation*, because trees sit on its terrain function `BASEH`.
 - **Order matters.** Later parts use globals from earlier ones:
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -37,8 +38,19 @@ Read this before changing anything. The game is large (about 840 KB of JavaScrip
 - `relief.js` hooks `THREE.Material.prototype.onBeforeCompile`. A material that sets its own `onBeforeCompile` is **not** raised. `renderer.render` is wrapped to raise the camera, sun and top-level point lights for the frame.
 - Buildings stand on level plots taken from `VIL.huts`, `KAM.huts`, `QTR.houses`, `ROOFED` and any collider at least 2.9 m each way. A large new building needs one of these, or it will be bent by the slope.
 - Long flat meshes present at load are subdivided to follow the ground. Ones added later are not.
-- The relief is 0 at the redoubts and on the battlefields, except for Kamenka itself, behind the lines in the `def` field. The camera is not raised in battle.
+- The tunnel to the headquarters (`RELIEF.deep2`, x 4 to 24, z -176 to -68) comes down evenly from 9 to 0 when `y < -1.2`. The rule is written twice, in `liftAt` and in the shader's `landAt`; change both.
+- The relief is 0 at the headquarters, at the redoubts and on the battlefields, except for Kamenka itself, behind the lines in the `def` field. The camera is not raised in battle.
 - `LAND` is something else: the landing of the main staircase, in base.html.
+
+### Below ground
+- `wwDeep()` says whether the Count is in the war works (`wwIn` holds the boxes). There, colliders with the default `y0` are ignored, the light is dim, and `camera.far` is short. The mine has its own conditions in `mine.js` and `glue5.js`, which exclude `wwDeep()`.
+- `floorAt` takes the highest surface up to 0.7 m above the feet. A gap between two `SURF` rectangles over a deeper floor drops the player into it, so make them overlap.
+
+### Choices with odds (`fate.js`)
+- A choice may carry `risk` (a number, or `odds(base, [[why, points]])`), `win`, `lose`, `fn(r)` with `r` = `'triumph' | 'win' | 'lose'`, and `after(r)`. `safe` marks a sure thing and `war` a battle.
+- A note may carry `timer` (seconds) and `late: {label, fn}`.
+- Whatever `fn` passes to `logE` is read out on the result card.
+- The chance of success is the width of the green band, so the plain-dice setting has the same odds. Never use this for punishing serfs.
 
 ### World registries
 - Zones: `ZONE_FNS`, `ZONES[name] = [title, blurb]`, and `INDOOR`, which turns off snowfall.
@@ -58,8 +70,9 @@ Wrap them:
 
 ## State
 
-- The game state `G` is saved to localStorage under `severskoye-estate-v3`. One day of game time is 75 seconds, and `rollover()` runs once per game day.
+- The game state `G` is saved to localStorage under `severskoye-1813-v1` (the 1812 version's `severskoye-estate-v3` is left alone). Day 0 is Saturday, 5 April 1813, Old Style. One day of game time is 75 seconds, and `rollover()` runs once per game day.
 - State added after launch is created lazily so old saves still load: `ensureArmy`, `ensureOutlaw`, `ensureWar`, `ensureDef`, `G.qtr`, `G.mine`, `G.fam`. These are re-run through the `applyWorld` wrapper.
+- The campaign is `G.inv` (`ensureInv`): `ph` goes muster, approach, siege, assault, then won, or occupied and then won or lost. `FINALE()` is the old last event, called by `campWon`.
 - Seasons: `G.seasonSel` is `'auto'` or a season name, applied by `applySeason()`.
 
 ## The parts
@@ -80,6 +93,12 @@ Wrap them:
 | defenses | three redoubts (`DEF`), upgrade levels 1–3 (`G.def.level`, `applyDef`) |
 | factions | French (`FRC`) and Poles (`PLC`): their terrain (`makeRegion`), camps, garrisons; `FACT`, inter-faction fights, raids, the `french`, `poles`, `def`, `defN` and `defE` fields, War Council (K) |
 | ui8 | tower lift, free-look telescope (`SCOPE`, `scopeOn`, T for the pocket glass), seasons (`SEASON`, `applySeason`, N) |
+| outposts | redoubt garrisons and their officers (`POST`), and the enemy camps' reaction to the Count (`CAMPS`, `campTick`): challenge, alarm and pursuit, capture |
+| map9 | the interactive estate map (`MV` view, `PLACES`, `travelTo`) and the player's mark (`G.mark`), also on the minimap |
+| time | the accelerator (`TIME`, `timeSet`, `timeBusy`: anything that must not be hurried past belongs in it), the digest of hurried days, the August harvest |
+| fate | risk choices, the timing strike, countdowns; `raidForce`, `raidNote`, `captureNote` |
+| warworks | iron doors in the storeroom, War Vaults, tunnels, the fortified headquarters, the war room and its table (`WW`); `THEATRE`, `drawTheatre`, `roadAt` |
+| campaign | the three columns (`COLS`, `KS`), the planning table (`campOpen`, `OPS`, `SPEND`), dated events (`CEV`), the Great Assault, the occupation, the endings, the `hq` field |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Battle fields
@@ -96,11 +115,12 @@ prepare(), reset(), brief(), opening, setup({P,E,...}), ai(), check(...), end(..
 - The player's units are deployed automatically at `deploy`.
 - `ai()` runs twice a second. `check()` returns true (win), false (loss) or null (continue).
 - Start a battle with `BATTLE.start({field})`.
+- `BATTLE.hard` is 0, except in the Great Assault, where it runs from 1 to 2 as the odds shown at the table fall.
 - While `BATTLE.on`, the main loop calls `battleUpdate` and normal input is gated.
 
 ## Content guidelines
 
-The game is historically grounded: Kaluga province in 1812, after Maloyaroslavets. Kaluga has no mountains, only rolling hills.
+The game is an alternate 1813: Napoleon wintered in Smolensk and marches on Kaluga. Everything up to the winter of 1812 happened as in history, and places, dress and manners stay accurate. Kaluga has no mountains, only rolling hills.
 
 - Punishments and violence are shown cinematically and cut away before anything happens. There is no gore.
 - No romantic or sexual content between the lord and serfs, because serfs could not consent.
@@ -111,5 +131,7 @@ See README. The test hook is `window.__T`:
 - `ev(code)` runs code inside the game's scope.
 - `setPos(x, z, yaw, pitch, feetY)` moves the player.
 - `anim(seconds)` steps the simulation.
+
+`python3 tools/check_floating.py` looks for unsupported pieces at the forts and the headquarters. Whatever stands on a redoubt's wall is placed by `crestY(x, z)`.
 
 To test a battle, call `bStep(.05)` and `bDraw(.05)` in a loop.

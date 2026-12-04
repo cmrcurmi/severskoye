@@ -1,4 +1,5 @@
 /* ------------------------------------------------------------------ the house made splendid: dome, balustrade, statues, lions, fountain, garden colonnade; and the family of the house */
+const FAM_FLAG = { m: null }; // the flag on the dome
 const H2N0 = scene.children.length;
 function statue(o, x, y, z, ry, s = 1){ const fg = makeFigure(o); fg.g.traverse(c => { if (c.isMesh) c.material = M.marble; }); fg.g.position.set(x, y, z); fg.g.rotation.y = ry; fg.g.scale.setScalar(s); scene.add(fg.g); mergeDeep(fg.g); fg.g.traverse(c => { c.userData.dynamic = false; }); fg.g.userData.dynamic = false; return fg.g; }
 {
@@ -12,7 +13,7 @@ function statue(o, x, y, z, ry, s = 1){ const fg = makeFigure(o); fg.g.traverse(
   for (let i = 0; i < 16; i++){ const rib = new THREE.Mesh(new THREE.TorusGeometry(R0 + .22, .06, 4, 24, PI / 2), M.gilt); rib.position.set(0, by + 4.7, 0); rib.rotation.y = i / 16 * PI * 2; rib.scale.y = 1.15; scene.add(rib); }
   const ly = by + 4.7 + (R0 + .2) * 1.15; cyl(.9, 1.0, 1.6, M.white, 0, ly - .2, 0, null, 16); for (let i = 0; i < 8; i++){ const a = i / 8 * PI * 2; cyl(.07, .07, 1.3, M.gilt, Math.cos(a) * .95, ly, Math.sin(a) * .95, null, 6); }
   const cap = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 8, 0, PI * 2, 0, PI / 2), M.gilt); cap.position.set(0, ly + 1.4, 0); scene.add(cap); sph(.35, M.gilt, 0, ly + 2.7, 0); cyl(.05, .05, 2.4, M.gilt, 0, ly + 2.7, 0, null, 6);
-  const fl = plane(2.2, 1.4, mat('#ffffff', { map: canvasTex(128, 80, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h / 3); g.fillStyle = '#2a4aa0'; g.fillRect(0, h / 3, w, h / 3); g.fillStyle = '#c8282a'; g.fillRect(0, h * 2 / 3, w, h / 3); }), side: THREE.DoubleSide, roughness: .8 }), 1.15, ly + 4.4, 0, 0); fl.userData.dynamic = true; ANIM.push(() => { fl.rotation.y = Math.sin(t * 1.1) * .25; });
+  const fl = plane(2.2, 1.4, mat('#ffffff', { map: canvasTex(128, 80, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h / 3); g.fillStyle = '#2a4aa0'; g.fillRect(0, h / 3, w, h / 3); g.fillStyle = '#c8282a'; g.fillRect(0, h * 2 / 3, w, h / 3); }), side: THREE.DoubleSide, roughness: .8 }), 1.15, ly + 4.4, 0, 0); fl.userData.dynamic = true; FAM_FLAG.m = fl; ANIM.push(() => { fl.rotation.y = Math.sin(t * 1.1) * .25; });
   /* the roof balustrade, with urns at every pier and statues of the Muses along the front */
   const bal = [], rail = [], urnG = [];
   const bg = new THREE.CylinderGeometry(.07, .1, .7, 6), ug = new THREE.SphereGeometry(.28, 10, 8), ub = new THREE.CylinderGeometry(.14, .2, .35, 8);

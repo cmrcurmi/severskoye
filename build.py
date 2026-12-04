@@ -16,9 +16,10 @@ rep("  { name: 'The Fallow', r: [-30, 222, 135, 330], crop: 'resting this year, 
 "  { name: 'The Fallow', r: [-30, 35, 135, 330], crop: 'resting this year, and being manured by the sledge-load all winter' },\n  { name: 'The Fallow', r: [35, 222, 238, 330], crop: 'resting this year, and being manured by the sledge-load all winter' },")
 i=s.index("['The Fallow', 60, 140"); j=s.index("]",s.index("yawTo",i))+1; s=s[:j]+", ['The New Quarter', 112, 185, yawTo(1, 0)]"+s[j:]
 exec(open(os.path.join(SRC, 'patches.py'), encoding='utf-8').read())
-PARTS=['crowd','terrain','mine','glue5','house2','village5','army2','battle','outlaw','grounds','defenses','factions','ui8','relief']
+PARTS=['crowd','terrain','mine','glue5','house2','village5','army2','battle','outlaw','grounds','defenses','factions','ui8','outposts','map9','time','fate','warworks','campaign','relief']
 ins=''.join(open(os.path.join(SRC, 'parts', p + '.js'), encoding='utf-8').read()+'\n' for p in PARTS)
 mk='/* ------------------------------------------------------------------ simulation */'
 rep(mk, ins+mk)
+exec(open(os.path.join(SRC, 'story.py'), encoding='utf-8').read())
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(s)
 print('built index.html,', len(s), 'bytes')

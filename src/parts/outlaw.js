@@ -36,7 +36,8 @@ GROUND_FNS.push((x, z) => (x > WN.rx0 && x < WN.rx1 && z > WN.rz0 && z < WN.rz1)
     for (let k = 0; k < n; k++){ const a = a0 + (a1 - a0) * (k + .5) / n, x = WN.x + Math.cos(a) * WN.R, z = WN.z + Math.sin(a) * WN.R, y = wnH(x, z), hh = 4.4 + Math.sin(k * 7.3) * .25;
       if (gate && Math.abs(k - n / 2) < n * .28){ continue; }
       const c = new THREE.CylinderGeometry(.17, .19, hh, 6); c.translate(x, y + hh / 2, z); geo.push(c); const tp = new THREE.ConeGeometry(.19, .55, 6); tp.translate(x, y + hh + .27, z); geo.push(tp); }
-    const am = (a0 + a1) / 2, wx = WN.x + Math.cos(am) * (WN.R - 1.1), wz = WN.z + Math.sin(am) * (WN.R - 1.1), wb = new THREE.BoxGeometry(1.4, .14, L + .2); wb.rotateY(-am); wb.translate(wx, wnH(wx, wz) + step, wz); wgeo.push(wb);
+    const am = (a0 + a1) / 2, wx = WN.x + Math.cos(am) * (WN.R - 1.1), wz = WN.z + Math.sin(am) * (WN.R - 1.1), wb = new THREE.BoxGeometry(1.4, .14, L + .2); wb.rotateY(-am); wb.translate(wx, wnH(wx, wz) + step - .07, wz); wgeo.push(wb);
+    for (const s of [-.42, 0, .42]) for (const o of [-.55, .55]){ const qa = am + s * (a1 - a0), qx = WN.x + Math.cos(qa) * (WN.R - 1.1 + o), qz = WN.z + Math.sin(qa) * (WN.R - 1.1 + o), p = new THREE.BoxGeometry(.16, step + .3, .16); p.rotateY(-qa); p.translate(qx, wnH(qx, qz) + step / 2 - .22, qz); wgeo.push(p); }
     if (gate){ const gx = WN.x + Math.cos(am) * WN.R, gz = WN.z + Math.sin(am) * WN.R, gy = wnH(gx, gz); const lv = new THREE.BoxGeometry(.3, 3.8, 5.6); lv.rotateY(-am); lv.translate(gx, gy + 1.9, gz); geo.push(lv);
       for (const s of [-1, 1]){ const tx = gx - Math.sin(am) * s * 4.4, tz = gz + Math.cos(am) * s * 4.4; const tw = new THREE.BoxGeometry(3.2, 7.5, 3.2); tw.rotateY(-am); tw.translate(tx, gy + 3.75, tz); geo.push(tw); const rf = new THREE.ConeGeometry(2.8, 2.2, 4); rf.rotateY(PI / 4 - am); rf.translate(tx, gy + 8.6, tz); geo.push(rf); } }
     const mesh = new THREE.Mesh(mergeGeos(geo), gate ? M.darkwood || logM : logM); mesh.castShadow = true; mesh.userData.dynamic = true; scene.add(mesh); const wm = new THREE.Mesh(mergeGeos(wgeo), walkM); wm.userData.dynamic = true; scene.add(wm);
@@ -75,10 +76,7 @@ ANIM.push(dt => { const C = WN.crowd; const near = !BATTLE.on && (Math.hypot(px 
   WN.men.forEach((m, k) => { const q = P[m.i]; q.vis = k % C.max < shown || m.kind === 'wall' && k % 3 === 0;
     if (m.kind === 'walk'){ const dx = m.tx - q.x, dz = m.tz - q.z, d = Math.hypot(dx, dz); if (d < .3){ const a = rnd() * PI * 2, r = R(10, WN.R - 6); m.tx = WN.x + Math.cos(a) * r; m.tz = WN.z + Math.sin(a) * r; } else { q.x += dx / d * m.sp * dt; q.z += dz / d * m.sp * dt; q.ry = Math.atan2(dx, dz); q.mv = .8; q.ph += dt * 6; q.y = wnH(q.x, q.z); } }
     else { q.mv = 0; if (m.kind === 'wall'){ const dpx = px - q.x, dpz = pz - q.z; q.pose = Math.hypot(dpx, dpz) < 140 && Math.cos(Math.atan2(dpx, dpz) - m.ry) > .5 ? 1 : 0; } } });
-  C.update();
-  /* the outlaws on the palisade do not care for visitors */
-  const d = Math.hypot(px - WN.x, pz - WN.z); if (d < 125 && d > WN.R + 2 && rnd() < dt * (d < 80 ? 1.2 : .35)){ const a = Math.atan2(pz - WN.z, px - WN.x) + R(-.25, .25), x = WN.x + Math.cos(a) * WN.R, z = WN.z + Math.sin(a) * WN.R, y = wnH(x, z) + 3.4; SMOKE.puff(x, y, z, 2, (px - x) / d, (pz - z) / d); SMOKE.flash(x, y, z); gunSound(1, Math.hypot(px - x, pz - z));
-    if (d < 85 && !WN.warned){ WN.warned = true; toast('Musket balls whine past and kick up the snow at your feet: the outlaws on the palisade have seen you. This is no place for the Count without his battalion.'); setTimeout(() => { WN.warned = false; }, 60000); } } });
+  C.update(); });
 /* the state of the outlaw army */
 function ensureOutlaw(){ G.outlaw = G.outlaw || { str: 320, mor: 55, lastRaid: 0, taken: -99, parley: -99, raids: 0, beaten: 0 }; }
 ensureOutlaw();
