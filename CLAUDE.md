@@ -14,7 +14,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -38,7 +38,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 ### Relief: the logic is flat, the drawing is raised
 - The house stands on a 9 m ridge and the village rolls below it, but **only in the picture**. Positions, `floorH`, colliders, hotspots and saves all stay on the flat plane, so place new things at the height they would have on level ground.
 - `landH(x,z)` is the height added when drawing. `liftAt(x,y,z)` is the same, but underground (`y < -1.2` inside `RELIEF.deep`) it is the ridge height, so the cellars and mine rise in one piece.
-- `relief.js` hooks `THREE.Material.prototype.onBeforeCompile`. A material that sets its own `onBeforeCompile` is **not** raised. `renderer.render` is wrapped to raise the camera, sun and top-level point lights for the frame.
+- `relief.js` hooks `THREE.Material.prototype.onBeforeCompile`. A material that sets its own `onBeforeCompile` is **not** raised, unless it calls `THREE.Material.prototype.onBeforeCompile.call(mat, sh)` first (see `nature.js`). `renderer.render` is wrapped to raise the camera, sun and top-level point lights for the frame.
 - Buildings stand on level plots taken from `VIL.huts`, `KAM.huts`, `QTR.houses`, `ROOFED` and any collider at least 2.9 m each way. A large new building needs one of these, or it will be bent by the slope.
 - Long flat meshes present at load are subdivided to follow the ground. Ones added later are not.
 - The tunnel to the headquarters (`RELIEF.deep2`, x 4 to 24, z -176 to -68) comes down evenly from 9 to 0 when `y < -1.2`. The rule is written twice, in `liftAt` and in the shader's `landAt`; change both.
@@ -120,6 +120,7 @@ Wrap them:
 | fortress | the great fortress west of the drill ground (`FKR` in world0, its ground in factions): walls offset from `FKR.poly`, `fkWall` blocks the parapet and ditch, buildings inside (`FKR.blds`), the dais |
 | host | the brigade of 2,400 (`HOST`, `G.brig`): `mkHost` makes a company of 100 as one draw call, posed by swapping its geometry; `hostOps` are the Count's words to all of them |
 | country | the country between the armies: roads (`CTY.roads`, `ctyRoad`), farms (`FARMS`, `farmOps`), the Half-Way Inn (`INN`), travellers (`TRV`, `KINDT`), copses and the forest at the edge (`ctyPlot`, `trunkAt`); `ctySee(objs, x, z, r)` draws things only when near; its people are entries in `CAST` |
+| nature | grass, flowers, bushes and boulders laid round the Count (`Scatter`; `bare(x, z)` says where nothing grows), the water (`WATERS`, `waterAt`, `WATERM`), wading and wetness (`G.wet`, `fireNear`) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world
