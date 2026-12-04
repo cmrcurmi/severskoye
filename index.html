@@ -1465,20 +1465,22 @@ function BASEH(x, z){ return estH(x, z) + outerH(x, z); }
 const WORLD = { x0: -900, x1: 1000, z0: -960, z1: 650, regions: [] };
 
 const trees = { birch: [], dark: [], spruce: [], cap: [] }; const treeDots = [];
+/* every piece remembers its tree, so that a tree is felled whole */
+function treeTag(x, z){ for (const k in trees) for (let i = trees[k].length - 1; i >= 0 && !trees[k][i].tree; i--) trees[k][i].tree = [x, z]; }
 function deciduous(x, z, H, list, droop){
   const lean = new THREE.Vector3((rnd() - .5) * .12, 1, (rnd() - .5) * .12).normalize(); const r0 = H * .018 + .05, gy = BASEH(x, z) - .15;
   pushCyl(list, new THREE.Vector3(x, gy, z), lean, H, r0, r0 * .35, 8);
   const n = 6 + (rnd() * 3 | 0);
   for (let i = 0; i < n; i++){ const t = .4 + .55 * (i / n); const bp = new THREE.Vector3(x, gy, z).add(lean.clone().multiplyScalar(H * t)); const a = rnd() * PI * 2;
     const d = new THREE.Vector3(Math.cos(a), .9 + rnd() * .7, Math.sin(a)); branch(list, bp, d, H * (.28 - .12 * (i / n)), r0 * .5, 2, droop); }
-  addCol(x - r0, x + r0, z - r0, z + r0); treeDots.push([x, z, 0]);
+  addCol(x - r0, x + r0, z - r0, z + r0); treeDots.push([x, z, 0]); treeTag(x, z);
 }
 function spruce(x, z, H){
   const gy = BASEH(x, z) - .15; pushCyl(trees.dark, new THREE.Vector3(x, gy, z), UP, H * .3, .22, .16, 7); const tiers = 5;
   for (let i = 0; i < tiers; i++){ const t = i / tiers; const r = (1 - t) * H * .24 + .4, h = H * .32, y = H * .15 + t * H * .7;
     const c = new THREE.ConeGeometry(r, h, 9); c.rotateY(rnd() * PI); c.translate(x, gy + y + h / 2, z); trees.spruce.push(c);
     const s = new THREE.ConeGeometry(r * .7, h * .35, 9); s.translate(x, gy + y + h * .65 + h * .175, z); trees.cap.push(s); }
-  addCol(x - .5, x + .5, z - .5, z + .5); treeDots.push([x, z, 1]);
+  addCol(x - .5, x + .5, z - .5, z + .5); treeDots.push([x, z, 1]); treeTag(x, z);
 }
 for (const s of [-1, 1]) for (let z = 58; z <= 92; z += 8.2) deciduous(s * 13, z + R(-.3, .3), R(11, 13), trees.dark, .25);
 function forbidden(x, z){
@@ -1510,7 +1512,7 @@ place(60, (x, z) => deciduous(x, z, R(9, 13), trees.birch, .5), 30, 215);
 place(120, (x, z) => spruce(x, z, R(9, 17)), 34, 225);
 { /* cleared for the headquarters and the road to it: done afterwards, so that every other tree stays where it was */
   const gone = (x, z) => hqNear(x, z) < 5 || (z > -176 && z < -86 && Math.abs(x - (14 - 17.2 * ((z) => z * z * (3 - 2 * z))((z + 180.5) / 94))) < 5), v = new THREE.Vector3();
-  for (const k in trees) trees[k] = trees[k].filter(g => { g.computeBoundingBox(); g.boundingBox.getCenter(v); return !gone(v.x, v.z); });
+  for (const k in trees) trees[k] = trees[k].filter(g => { if (g.tree) return !gone(g.tree[0], g.tree[1]); g.computeBoundingBox(); g.boundingBox.getCenter(v); return !gone(v.x, v.z); });
   for (let i = treeDots.length - 1; i >= 0; i--) if (gone(treeDots[i][0], treeDots[i][1])) treeDots.splice(i, 1);
   for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i]; if (c.x1 - c.x0 < 2 && c.z1 - c.z0 < 2 && gone((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) && c.z1 < -87) colliders.splice(i, 1); } }
 for (const [k, m] of [['birch', M.birch], ['dark', M.bark], ['spruce', M.spruce], ['cap', M.snowCap]]){ if (!trees[k].length) continue; const mesh = new THREE.Mesh(mergeGeos(trees[k]), m); mesh.castShadow = true; mesh.receiveShadow = k !== 'cap'; if (k === 'cap') mesh.userData.treecap = true; scene.add(mesh); }
@@ -2030,7 +2032,7 @@ const GH = { x: 26, z: 32 };
   hipRoof(10.8, 7.8, 1.8, 4, GH.x, GH.z); for (const [w2, d2, x2, z2] of [[10.8, .4, GH.x, 28.4], [10.8, .4, GH.x, 35.6], [.4, 7.4, 20.9, GH.z], [.4, 7.4, 31.1, GH.z]]) B(w2, .3, d2, M.trim, x2, 3.7, z2);
   ROOFED.push([20.5, 31.5, 28, 36]);
   for (let k = 0; k < 3; k++){ const bx = 22.3 + k * 2.6; const bk = grp(bx, 34.6, 0, fl); for (const y of [.45, 1.5]){ B(2.0, .1, .9, M.darkwood, 0, y, 0, bk); B(1.9, .1, .8, mat('#6a6a5a', { roughness: 1 }), 0, y + .1, 0, bk); } for (const [a, b] of [[-.95, -.4], [.95, -.4], [-.95, .4], [.95, .4]]) B(.08, 2.0, .08, M.darkwood, a, 0, b, bk); addColObj(bk); }
-  const rk = grp(21.45, 31.5, PI / 2, fl); B(2.4, .1, .3, M.darkwood, 0, .1, 0, rk); B(2.4, .1, .2, M.darkwood, 0, 1.6, 0, rk); for (let k = 0; k < 7; k++){ const mu = B(.05, 1.75, .06, M.walnut, -1.05 + k * .35, .1, .02, rk); mu.rotation.z = .06; B(.025, .5, .025, M.black, -1.05 + k * .35, 1.85, .02, rk); }
+  const rk = grp(21.45, 31.5, PI / 2, fl); B(2.4, .2, .3, M.darkwood, 0, 0, 0, rk); B(2.4, .1, .2, M.darkwood, 0, 1.6, 0, rk); for (let k = 0; k < 7; k++){ const mu = B(.05, 1.75, .06, M.walnut, -1.05 + k * .35, .1, .02, rk); mu.rotation.z = .06; B(.025, .5, .025, M.black, -1.05 + k * .35, 1.85, .02, rk); }
   BUILD_Y = fl; const tb = table(GH.x, 31.6, 0, 1.4, .9, .76, M.darkwood); BUILD_Y = F; addColObj(tb);
   for (const z of [30.8, 32.4]) B(1.4, .45, .3, M.darkwood, GH.x, fl, z);
   const sv = B(1.2, 2.2, 1.2, whitewash, 30.0, fl, 29.4); addCol(29.3, 30.7, 28.7, 30.1);
@@ -2085,7 +2087,7 @@ const BUNK = (x, z, ry, fl, two = true) => { const bk = grp(x, z, ry, fl); for (
   const rf = prism(8.6, 2.2, x1 - x0 + 1.2, M.snowCap); rf.position.set(cx, 4, cz); scene.add(rf); const gb = prism(7.6, 1.9, x1 - x0 + .2, M.logs); gb.position.set(cx, 4, cz); scene.add(gb);
   ROOFED.push([x0 - .5, x1 + .5, z0 - .5, z1 + .5]);
   for (let k = 0; k < 6; k++) BUNK(34.4 + k * 2.15, 34.55, 0, fl);
-  const rk = grp(46.55, 31.0, -PI / 2, fl); B(3.4, .1, .3, M.darkwood, 0, .1, 0, rk); B(3.4, .1, .2, M.darkwood, 0, 1.6, 0, rk); for (let k = 0; k < 10; k++){ const mu = B(.05, 1.75, .06, M.walnut, -1.5 + k * .33, .1, .02, rk); mu.rotation.z = .06; B(.025, .5, .025, M.black, -1.5 + k * .33, 1.85, .02, rk); } addColObj(rk);
+  const rk = grp(46.55, 31.0, -PI / 2, fl); B(3.4, .2, .3, M.darkwood, 0, 0, 0, rk); B(3.4, .1, .2, M.darkwood, 0, 1.6, 0, rk); for (let k = 0; k < 10; k++){ const mu = B(.05, 1.75, .06, M.walnut, -1.5 + k * .33, .1, .02, rk); mu.rotation.z = .06; B(.025, .5, .025, M.black, -1.5 + k * .33, 1.85, .02, rk); } addColObj(rk);
   BUILD_Y = fl; const tb = table(37.5, 31.2, 0, 2.4, .9, .76, M.darkwood); BUILD_Y = F; addColObj(tb); for (const z of [30.5, 31.9]) B(2.4, .45, .3, M.darkwood, 37.5, fl, z);
   B(1.2, 2.2, 1.2, whitewash, 33.9, fl, 29.6); addCol(33.2, 34.6, 28.9, 30.3);
   pointLight(37.5, 2.6, 31.5, .8, 11, '#ffb060'); pointLight(43.5, 2.6, 32, .6, 9, '#ffb060');
@@ -2123,7 +2125,7 @@ const CAMP = { x0: -205, x1: -98, z0: -85, z1: 14, gate: [-131, -125], cx: -129,
     ROOFED.push([bx0 - .5, bx1 + .5, bz0 - .5, bz1 + .5]);
     B(bx1 - bx0 - 1.2, .55, 2.0, M.darkwood, cx, fl, bz0 + 1.25); B(bx1 - bx0 - 1.2, .06, 1.8, mat('#7a6a4a', { roughness: 1 }), cx, fl + .55, bz0 + 1.25); addCol(bx0 + .6, bx1 - .6, bz0 + .2, bz0 + 2.3, 0, .7);
     for (let k = 0; k < 9; k++){ const r = rod(.14, .55, mat(['#5a4a3a', '#6a6a5a', '#4a3a2a'][k % 3], { roughness: 1 }), bx0 + 1.5 + k * 2.2, fl + .7, bz0 + .55, null, 'x'); }
-    const rk = grp(cx + 6, bz1 - .45, PI, fl); B(4.4, .1, .3, M.darkwood, 0, .1, 0, rk); B(4.4, .1, .2, M.darkwood, 0, 1.6, 0, rk); for (let k = 0; k < 13; k++){ const mu = B(.05, 1.75, .06, M.walnut, -2 + k * .33, .1, .02, rk); mu.rotation.z = .06; B(.025, .5, .025, M.black, -2 + k * .33, 1.85, .02, rk); } addColObj(rk);
+    const rk = grp(cx + 6, bz1 - .45, PI, fl); B(4.4, .2, .3, M.darkwood, 0, 0, 0, rk); B(4.4, .1, .2, M.darkwood, 0, 1.6, 0, rk); for (let k = 0; k < 13; k++){ const mu = B(.05, 1.75, .06, M.walnut, -2 + k * .33, .1, .02, rk); mu.rotation.z = .06; B(.025, .5, .025, M.black, -2 + k * .33, 1.85, .02, rk); } addColObj(rk);
     B(1.3, 2.2, 1.3, whitewash, bx0 + 1.2, fl, bz1 - 1.2); addCol(bx0 + .5, bx0 + 1.9, bz1 - 1.9, bz1 - .5);
     BUILD_Y = fl; const tb = table(cx - 5, cz + 1.2, 0, 2.4, .8, .76, M.darkwood); BUILD_Y = F; addColObj(tb);
     pointLight(cx - 5, 2.5, cz, .7, 11, '#ffb060'); pointLight(cx + 6, 2.5, cz, .6, 10, '#ffb060');
@@ -2156,7 +2158,7 @@ const CAMP = { x0: -205, x1: -98, z0: -85, z1: 14, gate: [-131, -125], cx: -129,
   }
   /* the artillery park: two six-pounders and two unicorns, with their caissons */
   const gunGreen = mat('#3a4a2a', { roughness: .7 }), bronze = mat('#8a6a3a', { roughness: .35, metalness: .7 });
-  const gun = (x, z, uni) => { const g = grp(x, z, PI, 0); B(.5, .35, 2.6, gunGreen, 0, .55, -.6, g, true); for (const s of [-1, 1]){ const wh = cyl(.72, .72, .1, gunGreen, s * .55, .72, 0, g, 18); wh.rotation.z = PI / 2; wh.position.y = .72; const hb = cyl(.12, .12, .2, M.black, s * .55, .72, 0, g, 10); hb.rotation.z = PI / 2; hb.position.y = .72; }
+  const gun = (x, z, uni) => { const g = grp(x, z, PI, 0); { const tr = B(.5, .3, 2.6, gunGreen, 0, .4, -.6, g, true); tr.rotation.x = -.28; } /* the trail rests on the ground behind the axle */ for (const s of [-1, 1]){ const wh = cyl(.72, .72, .1, gunGreen, s * .55, .72, 0, g, 18); wh.rotation.z = PI / 2; wh.position.y = .72; const hb = cyl(.12, .12, .2, M.black, s * .55, .72, 0, g, 10); hb.rotation.z = PI / 2; hb.position.y = .72; }
     const br = cyl(uni ? .2 : .14, uni ? .17 : .17, uni ? 1.6 : 2.1, bronze, 0, 0, 0, g, 14); br.rotation.x = PI / 2 - .05; br.position.set(0, 1.05, uni ? .5 : .7); addColObj(g); return g; };
   gun(-112, -14, false); gun(-108, -14, false); gun(-104, -14, true); gun(-100.5, -14, true);
   for (const x of [-110, -103]){ const c = grp(x, -6, 0, 0); B(1.2, .9, 2.0, gunGreen, 0, .7, 0, c, true); for (const s of [-1, 1]) for (const zz of [-.6, .6]){ const wh = cyl(.6, .6, .08, gunGreen, s * .65, .6, zz, c, 16); wh.rotation.z = PI / 2; wh.position.y = .6; } const lid = prism(1.3, .4, 2.1, gunGreen); lid.position.y = 1.6; c.add(lid); addColObj(c); }
@@ -4311,7 +4313,7 @@ G.mine = G.mine || { ore: 0, coal: 0, stone: 0, crews: 4, sold: 0, finds: [] };
   B(3, 1.2, 3, M.logs, 78, 0, -21); B(3.4, .2, .4, M.darkwood, 78, 3.6, -21); for (const s of [-1, 1]) B(.25, 3.8, .25, M.darkwood, 78 + s * 1.6, 0, -21); addCol(76.3, 79.7, -22.7, -19.3); addCol(82.2, 85.8, -22.8, -19.2, 0, 1.5);
   hot(84, -17, 'The Horse Gin', 'A horse walks round and round under the great timber arms, winding the rope that lifts kibbles of ore and coal up the shaft and lowers timber down it. In the spring, when the water rises in the workings, the same horse works the pumps day and night.', { r: 3 });
   MINE.heaps = {}; [['ore', 74, -30, '#7a3a24'], ['coal', 80, -31, '#1a1818'], ['stone', 86, -30, '#d8d2c4']].forEach(([k, x, z, c]) => { const h = new THREE.Mesh(new THREE.ConeGeometry(2.8, 2.4, 9), mat(c, { roughness: 1 })); h.position.set(x, 1.2, z); h.castShadow = true; h.userData.dynamic = true; scene.add(h); MINE.heaps[k] = h; });
-  const blo = grp(96, -30, 0, 0); cyl(1.4, 1.8, 3.2, brickM, 0, 0, 0, blo, 10); cyl(.5, .6, 3, brickM, 0, 3.2, 0, blo, 8); B(.7, .6, .1, mat('#ff7a2a', { emissive: '#ff5a1a' }), 0, .3, 1.75, blo); addColObj(blo); smokeSources.push([96, 6.4, -30]); MINE.lamps.push([96, 1.2, -28]);
+  const blo = grp(96, -30, 0, 0); cyl(1.4, 1.8, 3.2, brickM, 0, 0, 0, blo, 10); cyl(.5, .6, 3, brickM, 0, 3.2, 0, blo, 8); B(.7, .6, .1, mat('#ff7a2a', { emissive: '#ff5a1a' }), 0, .3, 1.75, blo); addColObj(blo); smokeSources.push([96, 6.4, -30]); MINE.lamps.push([96, 2.2, -27.4]); B(.12, 2.2, .12, M.darkwood, 96, 0, -27.4);
   hot(96, -27.5, 'The Bloomery', 'A small blast furnace of brick, charged with charcoal and the estate’s own ore, from which the village smith draws a spongy bloom of iron every few days. The rest of the ore goes by cart to the Maltsov ironworks at Lyudinovo, which will buy as much as Severskoye can dig.', { r: 3 });
   const mb = grp(74, 6, 0, 0); B(12, 3, 6, M.logs, 0, 0, 0, mb, true); const mr = prism(7, 2, 12.6, M.snowCap); mr.position.y = 3; mr.rotation.y = 0; mb.add(mr); addColObj(mb); smokeSources.push([78, 5.5, 6]);
   /* merged geometry, and its lanterns */
@@ -4790,7 +4792,7 @@ const BATTLE = { on: false, units: [], sel: null, speed: 1, paused: true, t: 0, 
   BATTLE.C = BC; for (const k of ['pf', 'ef', 'rid']) BC[k].setVisible(false); for (const m of [BC.herd.body, BC.herd.neck, BC.herd.headm, BC.herd.legs]) m.visible = false;
   /* the guns, and the Count on his grey */
   const gunM = mat('#3a4a2a', { roughness: .7 }), bronze = mat('#8a6a3a', { roughness: .35, metalness: .7 });
-  BATTLE.mkGun = enemy => { const g = new THREE.Group(); B(.5, .35, 2.6, enemy ? mat('#5a4a3a', { roughness: .8 }) : gunM, 0, .55, -.6, g, true); for (const s of [-1, 1]){ const w = cyl(.72, .72, .1, enemy ? M.darkwood : gunM, s * .55, .72, 0, g, 16); w.rotation.z = PI / 2; } const br = rod(.17, 2.2, bronze, 0, 1.15, .5, g, 'z'); g.visible = false; g.userData.dynamic = true; scene.add(g); return g; };
+  BATTLE.mkGun = enemy => { const g = new THREE.Group(); B(.5, .3, 2.6, enemy ? mat('#5a4a3a', { roughness: .8 }) : gunM, 0, .4, -.6, g, true).rotation.x = -.28; for (const s of [-1, 1]){ const w = cyl(.72, .72, .1, enemy ? M.darkwood : gunM, s * .55, .72, 0, g, 16); w.rotation.z = PI / 2; } const br = rod(.17, 2.2, bronze, 0, 1.15, .5, g, 'z'); g.visible = false; g.userData.dynamic = true; scene.add(g); return g; };
   BATTLE.lordG = new THREE.Group(); { const h = makeHorseStatic(3); BATTLE.lordG.add(h); const f = makeFigure({ coat: '#1e3a28', legs: 'boots', hat: 'bicorne', epaulettes: true, sash: '#c8a040', hair: '#9a9a9a' }); f.g.position.set(0, 1.05, -.1); f.P.hipL.rotation.x = f.P.hipR.rotation.x = -1.2; f.P.hipL.rotation.z = .35; f.P.hipR.rotation.z = -.35; BATTLE.lordG.add(f.g);
     const pole = rod(.03, 3.6, M.darkwood, .45, 2.6, -.3, BATTLE.lordG, 'y'); const flag = plane(1.3, .9, mat('#ffffff', { side: THREE.DoubleSide, roughness: .8, map: canvasTex(96, 64, (g, w, h) => { g.fillStyle = '#f2ead8'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8a040'; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); g.fillStyle = '#2a1a10'; g.font = 'bold 30px Georgia'; g.textAlign = 'center'; g.fillText('Н.И.', w / 2, 44); }) }), 1.12, 3.9, -.3, 0, BATTLE.lordG); }
   BATTLE.lordG.visible = false; BATTLE.lordG.userData.dynamic = true; scene.add(BATTLE.lordG);
@@ -5334,7 +5336,7 @@ function redoubt(name, x, z, face, dir){
   for (let f = -S + 1; f <= S - 1; f += 1.05){ gabion(S + .9, f); gabion(-S - .9, f); }
   /* the guns behind the embrasures */
   const gunM = mat('#3a4a2a', { roughness: .7 }), bronze = M.gilt;
-  for (const l of [-7, 0, 7]){ const [gx, gz] = W(l, S - 3.2), gy = BASEH(gx, gz) + 1.5; const g = grp(gx, gz, face, gy); B(4.4, 2.2, 5, earthM, 0, -2.5, -.2, g, true); addCol(gx - 2, gx + 2, gz - 2, gz + 2, -3, gy + 1.4); B(3.6, .3, 4.2, M.darkwood, 0, -.3, 0, g); B(.55, .4, 2.6, gunM, 0, .45, -.4, g, true);
+  for (const l of [-7, 0, 7]){ const [gx, gz] = W(l, S - 3.2), gy = BASEH(gx, gz) + 1.5; const g = grp(gx, gz, face, gy); B(4.4, 2.2, 5, earthM, 0, -2.5, -.2, g, true); addCol(gx - 2, gx + 2, gz - 2, gz + 2, -3, gy + 1.4); B(3.6, .3, 4.2, M.darkwood, 0, -.3, 0, g); B(.55, .3, 2.6, gunM, 0, .42, -.6, g, true).rotation.x = -.26;
     for (const s of [-1, 1]){ const w = cyl(.7, .7, .12, gunM, s * .55, .7, -.2, g, 14); w.rotation.z = PI / 2; } rod(.18, 2.3, bronze, 0, 1.2, .7, g, 'z'); R.guns.push(g); }
   /* a powder bunker and the colour on its staff */
   { const [bx, bz] = W(0, -S + 6); const g = grp(bx, bz, face, BASEH(bx, bz)); B(5.1, 1.6, 3.5, M.stone, 0, -1.55, 0, g); B(5, 1.8, 3.4, M.logs, 0, 0, 0, g, true); const r = prism(4.2, 1.2, 5.6, earthM); r.position.y = 1.8; g.add(r); B(.12, 10.5, .12, M.darkwood, 3.2, -1.5, 1.0, g);

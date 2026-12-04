@@ -36,6 +36,7 @@ python3 tools/make_test_page.py                   # test/index.html with a windo
 python3 tools/check_errors.py                     # loads the game headless, prints any errors
 python3 tools/run_steps.py tools/example_steps.txt  # scripted session with screenshots in test/
 python3 tools/check_floating.py                   # looks for unsupported pieces at the forts and the headquarters
+python3 tools/check_floating_map.py               # the same over the whole map (slow)
 ```
 
 For real play-testing, open `index.html` in Chrome with DevTools open.

@@ -32,6 +32,9 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 - `SURF` holds extra walkable surfaces such as stairs, mine galleries and the bridge.
 - `addCol(x0,x1,z0,z1,y0,y1,off)` adds a height-aware collider. The default `y0` is `-100`, so in the mine (feet below -5.5) only colliders with an explicit `y0` count.
 
+- Any way down into the earth needs a hole in the ground that is drawn. Add `[x0, x1, z0, z1]` to `HOLES_G`; `relief.js` cuts it out of the ground sheets with `cutHoles`.
+- People who chase or fight must move with `stepAgent(q, dx, dz, r)` (`outposts.js`), which tests colliders and slides along walls. Never move them straight at a target.
+
 ### Relief: the logic is flat, the drawing is raised
 - The house stands on a 9 m ridge and the village rolls below it, but **only in the picture**. Positions, `floorH`, colliders, hotspots and saves all stay on the flat plane, so place new things at the height they would have on level ground.
 - `landH(x,z)` is the height added when drawing. `liftAt(x,y,z)` is the same, but underground (`y < -1.2` inside `RELIEF.deep`) it is the ridge height, so the cellars and mine rise in one piece.
@@ -132,6 +135,8 @@ See README. The test hook is `window.__T`:
 - `ev(code)` runs code inside the game's scope.
 - `setPos(x, z, yaw, pitch, feetY)` moves the player.
 - `anim(seconds)` steps the simulation.
+
+`python3 tools/check_floating_map.py` looks for unsupported pieces over the whole map (crows in flight and flat roads are expected in its list).
 
 `python3 tools/check_floating.py` looks for unsupported pieces at the forts and the headquarters. Whatever stands on a redoubt's wall is placed by `crestY(x, z)`.
 
