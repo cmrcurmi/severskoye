@@ -34,7 +34,7 @@ const BFN0 = scene.children.length;
   /* the burned farm on the hill, where the rebels have dug in */
   const fy = bfH(BFLD.farm.x, BFLD.farm.z), fg = grp(BFLD.farm.x, BFLD.farm.z, .3, fy);
   B(10, 2.4, 7, charM, 0, 0, 0, fg, true); B(10.4, .3, 7.4, M.darkwood, 0, 2.3, 0, fg); B(.6, 5, .6, brickM, 3, 0, -2, fg);
-  for (let k = 0; k < 9; k++){ const a = k / 9 * PI * 2; const bx = B(3.2, 1.2, .8, M.darkwood, Math.cos(a) * 11, 0, Math.sin(a) * 11, fg); bx.rotation.y = -a + PI / 2; }
+  for (let k = 0; k < 9; k++){ const a = k / 9 * PI * 2; const wx = BFLD.farm.x + Math.cos(a - .3) * 11, wz = BFLD.farm.z + Math.sin(a - .3) * 11, bx = B(3.2, 1.5, .8, M.darkwood, Math.cos(a) * 11, Math.min(bfH(wx, wz), bfH(wx + 1.2, wz), bfH(wx - 1.2, wz), bfH(wx, wz + 1.2), bfH(wx, wz - 1.2)) - fg.position.y - .25, Math.sin(a) * 11, fg); bx.rotation.y = -a + PI / 2; }
   addColObj(fg);
   hot(BFLD.farm.x, BFLD.farm.z + 14, 'The Burned Farm on the Hill', 'The home farm of a neighbouring estate, burned by French foragers in October and now dug in with barricades of carts and timber by a band of rebels and deserters. It commands the ford, the bridge road and half the valley.', { r: 5 });
 }
