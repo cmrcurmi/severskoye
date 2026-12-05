@@ -14,7 +14,7 @@ const inFK = (x, z) => x > FKR.x0 && x < FKR.x1 && z > FKR.z0 && z < FKR.z1;
 
 /* the armies behind the enemy camps (camps.js): x0, x1, z0, z1. No trees are planted here */
 const ANX = { french: [-62, 186, -1212, -1112], poles: [1136, 1262, 46, 202], wolf: [-1142, -1058, 520, 622] };
-const inAnx = (x, z) => { for (const k in ANX){ const r = ANX[k]; if (x > r[0] - 3 && x < r[1] + 3 && z > r[2] - 3 && z < r[3] + 3) return true; } return false; };
+const inAnx = (x, z) => { if (x > 48 && x < 72 && z > -1290 && z < -1205) return true; /* the road into the French camp from behind */ for (const k in ANX){ const r = ANX[k]; if (x > r[0] - 3 && x < r[1] + 3 && z > r[2] - 3 && z < r[3] + 3) return true; } return false; };
 /* the three towns (towns.js), each on a level of its own; the ground is made in factions.js */
 const TOWNS = [{ id: 'zav', x: -640, z: -440, y: 5, loy: 50, name: 'Ugodsky Zavod', hall: 'The Works Office', what: 'An ironworks of two furnaces, and the town round it.', blurb: 'An ironworks and the town that feeds it. The snow is black here, and so is the bread.' }, { id: 'spa', x: 420, z: 650, y: 5, loy: 58, name: 'Spas-Zagorye', hall: 'The Town Hall', what: 'A market town under a monastery wall.', blurb: 'Two hundred stalls, forty monks, and one set of scales.' }, { id: 'pol', x: 1080, z: -330, y: 5, loy: 34, name: 'Polotnyany', hall: 'The Mill Office', what: 'A linen mill of two hundred looms.', blurb: 'Linen laid out to bleach as far as the fence, and two hundred looms that never quite stop.' }];
 const inTwn = (x, z, m = 0) => TOWNS.some(t => Math.abs(x - t.x) < 112 + m && Math.abs(z - t.z) < 107 + m);
