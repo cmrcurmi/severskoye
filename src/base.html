@@ -1897,7 +1897,7 @@ const TWR = { x: 52, z: -18, R: 4.2, r: 3.7, core: .9, turnH: 3.6, turns: 7, bas
 TWR.H = TWR.base + TWR.turns * TWR.turnH; TWR.door = PI; TWR.t0 = TWR.door + .75;
 {
   const { x, z, R, r, core, turnH, turns, base, H } = TWR;
-  const brick = mat('#ffffff', { map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#9a4a34'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16){ g.fillStyle = 'rgba(230,220,200,.55)'; g.fillRect(0, y, w, 2); for (let x2 = ((y / 16) % 2) * 16; x2 < w; x2 += 32) g.fillRect(x2, y, 2, 16); } speckle(g, w, h, 3000, ['#8a3a2a', '#aa5a42', '#7a3424']); }), roughness: .9, side: THREE.DoubleSide });
+  const brick = mat('#ffffff', { map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#e4cc8e'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16){ g.fillStyle = 'rgba(250,246,236,.7)'; g.fillRect(0, y, w, 2); for (let x2 = ((y / 16) % 2) * 16; x2 < w; x2 += 32) g.fillRect(x2, y, 2, 16); } speckle(g, w, h, 3000, ['#d8bc7e', '#ecd8a4', '#d0b070']); }), roughness: .9, side: THREE.DoubleSide });
   const trim = M.white, inner = mat('#e8e0d0', { roughness: .95, side: THREE.DoubleSide });
   roadP(17, x + 1.5, 4.5, 7.5, M.path, 6); roadP(x - 1.5, x + 1.5, z + R, 7.5, M.path, 6);
   B(R * 2 + 1.2, base, R * 2 + 1.2, M.stone, x, 0, z);

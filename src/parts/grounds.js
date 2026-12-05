@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ the grounds: a railed enclosure with its gates, parterres and hedges, and a temple on Krasnaya Gorka */
-const GRD = { x0: -44, x1: 32, z0: -86, z1: 44.5, gates: [], plates: [], leaves: [] };
+const GRD = { x0: -44, x1: 46, z0: -86, z1: 44.5, gates: [], plates: [], leaves: [] };
 const GN0 = scene.children.length;
 {
   const stoneG = [], trimG = [], ironG = [], giltG = [], hedgeG = [], boxG = [], topiG = [];
@@ -29,7 +29,7 @@ const GN0 = scene.children.length;
   const { x0, x1, z0, z1 } = GRD;
   rail(x0, z1, -6.9, z1, []); rail(6.9, z1, x1, z1, []); gateway(0, z1, 0, 11.4, true, 'The Great Gates');
   const gap = (c, base, w) => [c - base - (w / 2 + 1.35), c - base + (w / 2 + 1.35)];
-  rail(x1, z0, x1, z1, [gap(6, z0, 4.6), gap(23, z0, 6.4)]); gateway(x1, 6, PI / 2, 4.6, false, 'The Tower Gate'); gateway(x1, 23, PI / 2, 6.4, false, 'The Village Gate');
+  rail(x1, z0, x1, z1, [gap(6, z0, 4.6), gap(23, z0, 6.4), [27.8 - z0, 36.2 - z0]]); gateway(x1, 6, PI / 2, 4.6, false, 'The Tower Gate'); gateway(x1, 23, PI / 2, 6.4, false, 'The Village Gate');
   rail(x0, z0, x0, z1, [gap(18.5, z0, 5.6)]); gateway(x0, 18.5, PI / 2, 5.6, false, 'The Cantonment Gate');
   rail(x0, z0, x1, z0, [gap(-3.2, x0, 3.4)]);
   /* the north wall's garden gate, centred on the walk */
