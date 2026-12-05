@@ -124,6 +124,7 @@
       <b>E</b><span>Examine an object, or speak with a peasant, when prompted</span>
       <b>1 – 7</b><span>Choose among answers and orders</span>
       <b>H</b><span>Mount or dismount Orlik, the Count’s horse, who waits in the stable yard</span>
+      <b>Space</b><span>On horseback, jump a fence, hedge or railing (the gilded railing needs a full gallop)</span>
       <b>F · V · R</b><span>Draw or put up your weapon; strike (or click); salute</span>
       <b>Q · X · C · B</b><span>Guard (or hold the right button); fire and reload; change weapons; call the mounted escort</span>
       <b>G</b><span>Orders for the household guard: summon it in column, line, square, wedge or files, halt it, have it present arms, or dismiss it</span>
@@ -2361,6 +2362,7 @@ addEventListener('keydown', e => {
   const dg = e.code.match(/^(?:Digit|Numpad)([1-7])$/);
   if (dg && noteOpen){ choose(+dg[1] - 1); }
   else if (e.code === 'KeyE'){ interact(); }
+  else if (e.code === 'Space' && started && mounted){ horseJump(); }
   else if (e.code === 'KeyH' && started && !mapOpen && !ledgerOpen){ if (mounted) dismount(); else if (activeHot && activeHot.direct) activeHot.direct(); else toast('Orlik waits at the hitching rail in the stable yard, west of the forecourt.'); }
   else if (e.code === 'KeyM' && started && !ledgerOpen && !noteOpen){ toggleMap(); if (!mapOpen) lockPointer(); }
   else if (e.code === 'KeyF' && started){ toggleSabre(); }
@@ -2992,17 +2994,22 @@ function makeSaddleHorse(){
 const horse = makeSaddleHorse(); horse.g.position.set(-13.1, 0, 25.5); horse.g.rotation.y = -PI / 2; scene.add(horse.g);
 const MOUNT_BLOCK = () => ROOFED.concat([[-7.8, 7.8, 10, 15.6], [-5.2, 5.2, -13.2, -10]]);
 let mounted = false, gait = 0, firstMount = true;
+/* the jump: Orlik clears a fence, a hedge or a railing; the higher the faster he goes. JMP.y is the height above the ground, which blocked() reads */
+const JMP = { y: 0, v: 0, g: 36, n: 0 };
+function horseJump(){ if (!mounted || JMP.y > 0 || JMP.v > 0 || noteOpen || mapOpen || ledgerOpen) return; const run = keys.ShiftLeft || keys.ShiftRight, gal = clamp((galT - .9) / 1.3, 0, 1), peak = run ? 1.9 + gal * 1.1 : 1.15; JMP.v = Math.sqrt(2 * JMP.g * peak); JMP.n++; JMP.trail = [[px, pz]]; if (typeof cbTone === 'function') cbTone([[180, 120, .25]], .25, .08, 'sine'); }
+function jumpStep(dt){ if (!(JMP.y > 0 || JMP.v > 0)) return; JMP.v -= JMP.g * dt; JMP.y += JMP.v * dt; JMP.trail.push([px, pz]); if (JMP.y <= 0){ JMP.y = 0; JMP.v = 0; if (blocked(px, pz)) for (let i = JMP.trail.length - 1; i >= 0; i--){ const [qx, qz] = JMP.trail[i]; if (!blocked(qx, qz)){ px = qx; pz = qz; break; } } if (typeof cbTone === 'function') cbTone([[90, 50, .5]], .2, .12, 'sine'); } }
 hotspots.push({ pos: () => mounted ? null : horse.g.position, r: 2.6, label: 'Mount', title: 'Orlik, the Count’s Horse', direct: () => mount() });
 function mount(){
   if (mounted) return; const hp = horse.g.position; px = hp.x; pz = hp.z; yaw = horse.g.rotation.y - PI; pitch = -.05; mounted = true;
-  toast(firstMount ? 'You mount Orlik, a dapple-grey of Count Orlov’s famous trotting breed. Hold Shift to canter, and keep holding it to let him out into a full gallop; press H, or E, to dismount.' : 'You mount Orlik.'); firstMount = false;
+  toast(firstMount ? 'You mount Orlik, a dapple-grey of Count Orlov’s famous trotting breed. Hold Shift to canter, and keep holding it to let him out into a full gallop; press Space to jump a fence or a hedge (he jumps higher the faster he goes); press H, or E, to dismount.' : 'You mount Orlik.'); firstMount = false;
 }
 function dismount(stay){
-  if (!mounted) return; mounted = false; horse.g.position.set(px, floorAt(px, pz, feetY), pz); horse.g.rotation.y = yaw + PI; horse.legs.forEach(l => { l.rotation.x = 0; });
+  if (!mounted) return; mounted = false; JMP.y = JMP.v = 0; horse.g.position.set(px, floorAt(px, pz, feetY), pz); horse.g.rotation.y = yaw + PI; horse.legs.forEach(l => { l.rotation.x = 0; });
   if (!stay){ const rx = Math.cos(yaw), rz = -Math.sin(yaw); for (const s of [1, -1]){ const nx = px + rx * s * 1.3, nz = pz + rz * s * 1.3; if (!blocked(nx, nz)){ px = nx; pz = nz; break; } } }
 }
 function updateRiddenHorse(dt, dist){
-  horse.g.position.set(px, feetY, pz); horse.g.rotation.y = yaw + PI; gait += dist * 1.5;
+  horse.g.position.set(px, feetY + JMP.y, pz); horse.g.rotation.y = yaw + PI; gait += dist * 1.5;
+  if (JMP.y > 0){ const a = clamp(JMP.v / 14, -1, 1); horse.g.rotation.x = -a * .32; horse.legs.forEach((l, k) => { l.rotation.x = k < 2 ? -1.1 - a * .2 : .9 + a * .3; }); return; }
   const v = dist / Math.max(dt, 1e-4), gl = v > 13.5, amp = gl ? 1.0 : v > 7 ? .75 : .45, PH = gl ? [0, .45, PI, PI + .45] : [0, PI, PI, 0];
   horse.legs.forEach((l, k) => { l.rotation.x = dist > 1e-4 ? Math.sin(gait * (gl ? .8 : 1) + PH[k]) * amp : l.rotation.x * .8; });
   horse.g.rotation.x = gl ? Math.sin(gait * .8) * .06 : horse.g.rotation.x * .9;
@@ -4119,7 +4126,7 @@ if (resumed) $('introReset').classList.remove('hidden');
 G.court.members.forEach(spawnCourtier); showVisitor(); PARKLAMPS.forEach(a => { a.on = !!G.court.lanterns; });
 
 /* ------------------------------------------------------------------ simulation */
-function blocked(x, z){ const r = mounted ? .7 : .3, b0 = feetY + .35, b1 = feetY + (mounted ? 2.9 : 1.75);
+function blocked(x, z){ const r = mounted ? .7 : .3, b0 = feetY + (mounted && JMP.y > 0 ? JMP.y + .1 : .35), b1 = feetY + (mounted ? 2.9 : 1.75);
   for (const c of colliders){ if (x + r > c.x0 && x - r < c.x1 && z + r > c.z0 && z - r < c.z1 && c.y1 > b0 && c.y0 < b1 && !(c.off && c.off())) return true; }
   if (mounted) for (const b of MOUNT_BLOCK()) if (x + r > b[0] && x - r < b[1] && z + r > b[2] && z - r < b[3]) return true; return false; }
 const clock = new THREE.Clock(); let t = 0, bob = 0, frame = 0, lightT = 0;
@@ -4137,11 +4144,11 @@ function update(dt){
   const dx = (fx * fwd + rx * str) * sp * slow * dt, dz = (fz * fwd + rz * str) * sp * slow * dt;
   const opx = px, opz = pz;
   if (!(mapOpen || noteOpen || ledgerOpen)){ const nx = px + dx; if (!blocked(nx, pz)) px = nx; const nz = pz + dz; if (!blocked(px, nz)) pz = nz; }
-  if (mounted) updateRiddenHorse(dt, Math.hypot(px - opx, pz - opz));
+  if (mounted){ jumpStep(dt); updateRiddenHorse(dt, Math.hypot(px - opx, pz - opz)); }
   px = clampN(px, -430, 430); pz = clampN(pz, -430, 430);
   const moving = Math.hypot(dx, dz) > 1e-4; bob += moving ? dt * (sp > 4 ? 12 : 8.5) : 0;
   const fl = floorAt(px, pz, feetY); if (fl >= feetY) feetY = fl; else feetY = Math.max(fl, feetY - 9 * dt);
-  const target = feetY + (mounted ? 2.75 : 1.62); camY += (target - camY) * Math.min(1, dt * 14);
+  const target = feetY + (mounted ? 2.75 + JMP.y : 1.62); camY += (target - camY) * Math.min(1, dt * 14);
   camera.position.set(px, camY + (moving ? Math.sin(bob) * (mounted ? .06 : .03) : 0), pz); camera.rotation.set(pitch, yaw, 0);
   const z = zoneAt(px, pz, feetY); if (z !== curZone){ curZone = z; if (ZONES[z]) showZone(z); }
   lightT -= dt; if (lightT <= 0){ lightT = .25; assignLights(px, camY, pz); }

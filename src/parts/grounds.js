@@ -14,7 +14,7 @@ const GN0 = scene.children.length;
       const m = (a + b) / 2, mx = x0 + ux * m, mz = z0 + uz * m; box(b - a, .6, .55, mx, 0, mz, ry, stoneG); box(b - a, .7, .08, mx, .55, mz, ry, trimG);
       box(b - a, .06, .06, mx, 1.0, mz, ry, ironG); box(b - a, .06, .06, mx, 2.3, mz, ry, ironG);
       for (let s = a + .4; s < b - .3; s += .2){ const x = x0 + ux * s, z = z0 + uz * s; box(.035, .035, 1.95, x, .6, z, 0, ironG); const t = new THREE.ConeGeometry(.04, .14, 5); t.translate(x, 2.62, z); giltG.push(t); }
-      const cx0 = x0 + ux * a, cz0 = z0 + uz * a, cx1 = x0 + ux * b, cz1 = z0 + uz * b; addCol(Math.min(cx0, cx1) - .35, Math.max(cx0, cx1) + .35, Math.min(cz0, cz1) - .35, Math.max(cz0, cz1) + .35, -3, 4); } };
+      const cx0 = x0 + ux * a, cz0 = z0 + uz * a, cx1 = x0 + ux * b, cz1 = z0 + uz * b; addCol(Math.min(cx0, cx1) - .35, Math.max(cx0, cx1) + .35, Math.min(cz0, cz1) - .35, Math.max(cz0, cz1) + .35, -3, 2.75); } };
   /* a gateway: tall piers with gilded finials and open wrought-iron leaves; armour plates swing into place when the estate is fortified */
   const gateway = (x, z, ry, w, grand, name) => { const g = grp(x, z, ry, 0); const ax = Math.cos(-ry), az = Math.sin(-ry);
     for (const s of [-1, 1]){ B(1.3, grand ? 4.6 : 3.4, 1.3, M.stone, s * (w / 2 + .65), 0, 0, g, true); B(1.6, .3, 1.6, M.trim, s * (w / 2 + .65), grand ? 4.6 : 3.4, 0, g); const urn = sph(.42, M.gilt, s * (w / 2 + .65), (grand ? 4.6 : 3.4) + .75, 0, g, 12); urn.scale.y = 1.3;
