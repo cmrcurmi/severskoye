@@ -2615,7 +2615,7 @@ const PMAT = { skin: mat('#d8a888', { roughness: .8 }), beard: mat('#6a4a2e', { 
   scarf: mat('#b8302a', { roughness: .9 }), horse: mat('#5a3a24', { roughness: .8 }), mane: mat('#2a1c14', { roughness: 1 }), duga: mat('#9a2a22', { roughness: .5 }), burlap: mat('#b9a27a', { roughness: 1 }) };
 function pbox(w, h, d, m, x, y, z, p){ const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; }
 function makePeasant(o){
-  const g = new THREE.Group(), fig = new THREE.Group(); g.add(fig); const P = { fig }; const coat = mat(o.coat, { roughness: 1 });
+  const g = new THREE.Group(), fig = new THREE.Group(); g.userData.fig = true; g.add(fig); const P = { fig }; const coat = mat(o.coat, { roughness: 1 });
   for (const s of [-1, 1]){ const hip = new THREE.Group(); hip.position.set(s * .1, .86, 0); fig.add(hip); pbox(.13, .8, .14, o.female ? coat : PMAT.onuchi, 0, -.42, 0, hip); pbox(.13, .08, .25, PMAT.lapti, 0, -.82, .04, hip); P[s < 0 ? 'hipL' : 'hipR'] = hip; }
   const skirt = new THREE.Mesh(o.female ? new THREE.CylinderGeometry(.19, .36, .9, 12) : new THREE.CylinderGeometry(.26, .31, .34, 10), coat); skirt.position.y = o.female ? .5 : .76; skirt.castShadow = true; fig.add(skirt);
   const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, o.female ? .22 : .26, .7, 10), coat); body.position.y = 1.22; body.castShadow = true; fig.add(body);
@@ -3010,7 +3010,7 @@ function updateRiddenHorse(dt, dist){
 /* ------------------------------------------------------------------ people: the household, the clergy, the guard, the steward, the fair, and the imperial party */
 const FM = { boots: mat('#141210', { roughness: .4 }), white: mat('#ece8e0', { roughness: .8 }), gold: M.gilt, black: mat('#141414', { roughness: .7 }), plume: mat('#f4f0e8', { roughness: 1 }), red: mat('#a8282a', { roughness: .8 }) };
 function makeFigure(o){
-  const g = new THREE.Group(), fig = new THREE.Group(); g.add(fig); const P = { fig }; const coat = mat(o.coat || '#6a5a40', { roughness: .9 }), skin = PMAT.skin;
+  const g = new THREE.Group(), fig = new THREE.Group(); g.userData.fig = true; g.add(fig); const P = { fig }; const coat = mat(o.coat || '#6a5a40', { roughness: .9 }), skin = PMAT.skin;
   const legM = o.legs === 'boots' ? FM.boots : o.legs === 'breeches' ? FM.white : o.legs === 'dark' ? FM.black : PMAT.onuchi;
   for (const s of [-1, 1]){ const hip = new THREE.Group(); hip.position.set(s * .1, .86, 0); fig.add(hip); pbox(.13, .8, .14, legM, 0, -.42, 0, hip);
     if (o.legs === 'breeches') pbox(.135, .42, .145, FM.boots, 0, -.62, 0, hip); pbox(.13, .08, .25, o.legs === 'boots' || o.legs === 'breeches' || o.legs === 'dark' ? FM.boots : PMAT.lapti, 0, -.82, .04, hip); P[s < 0 ? 'hipL' : 'hipR'] = hip; }
