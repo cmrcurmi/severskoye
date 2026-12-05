@@ -3072,6 +3072,10 @@ PEOPLE.sexton = placeFig(makeFigure({ coat: '#5a5650', long: '#5a5650', legs: 'd
 PEOPLE.steward = placeFig(makeFigure({ coat: '#1e2a44', legs: 'breeches', hat: 'felt', hair: '#9a8a70' }), SX - 6.4, 0, -26.2, PI / 2);
 /* the guard */
 const GUARDS = [];
+/* the way the Count is going, as his escort and guard see it: it follows where he travels, slowly, and not where he looks; turning on the spot changes nothing */
+const FOLLOW = { yaw: 0, lx: 0, lz: 0, init: false };
+ANIM.push(dt => { if (!FOLLOW.init){ FOLLOW.yaw = yaw; FOLLOW.lx = px; FOLLOW.lz = pz; FOLLOW.init = true; } const vx = px - FOLLOW.lx, vz = pz - FOLLOW.lz, d = Math.hypot(vx, vz); FOLLOW.lx = px; FOLLOW.lz = pz;
+  if (d > 30){ FOLLOW.yaw = yaw; return; } if (dt > 0 && d / dt > 1.2){ const hd = Math.atan2(-vx, -vz), e = Math.atan2(Math.sin(hd - FOLLOW.yaw), Math.cos(hd - FOLLOW.yaw)); FOLLOW.yaw += e * Math.min(1, dt * (Math.abs(e) > 2.4 ? .5 : 1.3)); } });
 const G_MAX = 24, G_MIL = 6;
 for (let k = 0; k < G_MAX + G_MIL; k++){ const sg = k === 0, cpl = k === 1 || k === 2, mil = k >= G_MAX;
   const fg = makeFigure(mil ? { coat: '#7a7468', legs: 'boots', hat: 'cap', belts: true, musket: true, beard: k % 2 ? 'short' : null } : { coat: sg ? '#5a6a5a' : cpl ? '#62705e' : '#7a7a72', legs: 'boots', hat: sg ? 'shako' : 'cap', belts: true, musket: !sg, sash: sg ? '#a8282a' : null, beard: sg ? 'short' : (k % 3 ? null : 'short'), grey: sg, epaulettes: sg || cpl });
@@ -3122,7 +3126,7 @@ function guardsPresent(){ return G.guard.follow && GUARDS.some(gd => guardActive
 function toggleGuard(){ G.guard.follow = !G.guard.follow; if (G.guard.follow){ guardsTeleport(); toast('Sergeant Lyakhov and the guard come up at the double, and fall in behind you.'); } else { guardsHome(); toast('The guard marches back to quarters.'); } save(); }
 function guardFormTarget(j, n){
   const f = G.guard.form || 'column'; if (f === 'column') return null;
-  const fixed = f === 'hold' || f === 'present', b = fixed && G.guard.holdAt ? G.guard.holdAt : { x: px, z: pz, yaw, f: feetY };
+  const fixed = f === 'hold' || f === 'present', b = fixed && G.guard.holdAt ? G.guard.holdAt : { x: px, z: pz, yaw: FOLLOW.yaw, f: feetY };
   const Rx = Math.cos(b.yaw), Rz = -Math.sin(b.yaw), Bx = Math.sin(b.yaw), Bz = Math.cos(b.yaw), ahead = b.yaw + PI; let x, z, r = ahead;
   if (f === 'line' || f === 'hold'){ const lat = (j - (n - 1) / 2) * 1.1, bk = f === 'hold' ? 0 : 3; x = b.x + Rx * lat + Bx * bk; z = b.z + Rz * lat + Bz * bk; }
   else if (f === 'present'){ const lat = (j - (n - 1) / 2) * 1.1; x = b.x + Rx * lat; z = b.z + Rz * lat; r = b.face; }
