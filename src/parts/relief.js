@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------ the lie of the estate: the house on its ridge, and the village rolling below it
    The game's logic stays on flat ground; only what is DRAWN is raised, by landH(x, z). Every vertex, the camera and the lamps are lifted as the frame is rendered. */
-const RELIEF = { H: 9, x0: -130, x1: 246, z0: -176, z1: 246, on: false, pads: [], camDy: { value: 0 }, upCam: { value: new THREE.Vector3(0, 1, 0) }, upSun: { value: new THREE.Vector3(0, 1, 0) }, map: { value: null },
+const RELIEF = { H: 16, x0: -130, x1: 246, z0: -176, z1: 246, on: false, pads: [], camDy: { value: 0 }, upCam: { value: new THREE.Vector3(0, 1, 0) }, upSun: { value: new THREE.Vector3(0, 1, 0) }, map: { value: null },
   ridge: [[-47, 35, -89, 48], [40, 102, -36, 10]],   // the house, its grounds and offices; the tower and the pithead
   deep: [-175, 102, -68, 45] };                       // the cellars, the tunnel and the mine, which rise with the ridge in one piece
 RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
@@ -10,7 +10,7 @@ RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
   const roll = (x, z) => { const w = S(-97, -77, x) * (1 - S(206, 244, x)) * S(-100, -45, z) * (1 - S(206, 243, z)); if (w <= 0) return 0;
     const hollow = 1.5 * Math.exp(-(((x - 186) / 24) ** 2 + ((z - 52.5) / 15) ** 2)), road = 1 - .75 * Math.exp(-(((z - 120) / 12) ** 2));
     return w * Math.max(.15, 2.1 + road * (1.1 * Math.sin(x * .062 + .6) * Math.cos(z * .05 + .4) + .9 * Math.sin(z * .083 + x * .021 + 1.9)) - hollow - .6 * (1 - road)); };
-  const natural = (x, z) => { const d = Math.min(...ridge.map(r => rd(r, x, z))); if (d <= 0) return H; const u = Math.min(1, d / (x < -47 ? 50 : 62)), f = 1 - (.45 * u + .55 * u * u * (3 - 2 * u));
+  const natural = (x, z) => { const d = Math.min(...ridge.map(r => rd(r, x, z))); if (d <= 0) return H; const u = Math.min(1, d / (x < -47 ? 58 : 84)), f = 1 - (.45 * u + .55 * u * u * (3 - 2 * u));
     return (H * f + roll(x, z) * (1 - f)) * S(x0 + 1, x0 + 22, x) * (1 - S(x1 - 22, x1 - 1, x)) * S(z0 + 1, z0 + 22, z) * (1 - S(z1 - 22, z1 - 1, z)); };
   /* the levelled plots: every building stands on one, and those that touch share a level */
   const raw = [], bb = new THREE.Box3(), pad = (a, b, c, d) => { if (b < x0 || a > x1 || d < z0 || c > z1) return; if (ridge.some(r => a >= r[0] && b <= r[1] && c >= r[2] && d <= r[3])) return; raw.push([a, b, c, d]); };

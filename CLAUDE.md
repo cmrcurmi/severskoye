@@ -38,12 +38,12 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 - People who chase or fight must move with `stepAgent(q, dx, dz, r)` (`outposts.js`), which tests colliders and slides along walls. Never move them straight at a target.
 
 ### Relief: the logic is flat, the drawing is raised
-- The house stands on a 9 m ridge and the village rolls below it, but **only in the picture**. Positions, `floorH`, colliders, hotspots and saves all stay on the flat plane, so place new things at the height they would have on level ground.
+- The house stands on a 16 m ridge and the village rolls below it, but **only in the picture**. Positions, `floorH`, colliders, hotspots and saves all stay on the flat plane, so place new things at the height they would have on level ground.
 - `landH(x,z)` is the height added when drawing. `liftAt(x,y,z)` is the same, but underground (`y < -1.2` inside `RELIEF.deep`) it is the ridge height, so the cellars and mine rise in one piece.
 - `relief.js` hooks `THREE.Material.prototype.onBeforeCompile`. A material that sets its own `onBeforeCompile` is **not** raised, unless it calls `THREE.Material.prototype.onBeforeCompile.call(mat, sh)` first (see `nature.js`). `renderer.render` is wrapped to raise the camera, sun and top-level point lights for the frame.
 - Buildings stand on level plots taken from `VIL.huts`, `KAM.huts`, `QTR.houses`, `ROOFED` and any collider at least 2.9 m each way. A large new building needs one of these, or it will be bent by the slope.
 - Long flat meshes present at load are subdivided to follow the ground. Ones added later are not.
-- The tunnel to the headquarters (`RELIEF.deep2`, x 4 to 24, z -176 to -68) comes down evenly from 9 to 0 when `y < -1.2`. The rule is written twice, in `liftAt` and in the shader's `landAt`; change both.
+- The tunnel to the headquarters (`RELIEF.deep2`, x 4 to 24, z -176 to -68) comes down evenly from the ridge height (`RELIEF.H`, 16) to 0 when `y < -1.2`. The rule is written twice, in `liftAt` and in the shader's `landAt`; change both.
 - The relief is 0 at the headquarters, at the redoubts and on the battlefields, except for Kamenka itself, behind the lines in the `def` field. The camera is not raised in battle.
 - `LAND` is something else: the landing of the main staircase, in base.html.
 
