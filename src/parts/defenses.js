@@ -34,7 +34,7 @@ function redoubt(name, x, z, face, dir){
   /* the guns behind the embrasures */
   const gunM = mat('#3a4a2a', { roughness: .7 }), bronze = M.gilt;
   for (const l of [-7, 0, 7]){ const [gx, gz] = W(l, S - 3.2), gy = BASEH(gx, gz) + 1.5; const g = grp(gx, gz, face, gy); B(4.4, 2.2, 5, earthM, 0, -2.5, -.2, g, true); addCol(gx - 2, gx + 2, gz - 2, gz + 2, -3, gy + 1.4); B(3.6, .3, 4.2, M.darkwood, 0, -.3, 0, g); B(.55, .3, 2.6, gunM, 0, .42, -.6, g, true).rotation.x = -.26;
-    for (const s of [-1, 1]){ const w = cyl(.7, .7, .12, gunM, s * .55, .7, -.2, g, 14); w.rotation.z = PI / 2; } rod(.18, 2.3, bronze, 0, 1.2, .7, g, 'z'); R.guns.push(g); }
+    for (const s of [-1, 1]){ const w = cyl(.7, .7, .12, gunM, s * .55, .7, -.2, g, 14); w.rotation.z = PI / 2; } rod(.18, 2.3, bronze, 0, 1.2, .7, g, 'z'); R.guns.push(g); CANNONS.push({ x: gx, z: gz, y: gy - 1.5, g }); }
   /* a powder bunker and the colour on its staff */
   { const [bx, bz] = W(0, -S + 6); const g = grp(bx, bz, face, BASEH(bx, bz)); B(5.1, 1.6, 3.5, M.stone, 0, -1.55, 0, g); B(5, 1.8, 3.4, M.logs, 0, 0, 0, g, true); const r = prism(4.2, 1.2, 5.6, earthM); r.position.y = 1.8; g.add(r); B(.12, 10.5, .12, M.darkwood, 3.2, -1.5, 1.0, g);
     plane(1.8, 1.2, mat('#ffffff', { side: THREE.DoubleSide, roughness: .8, map: canvasTex(96, 64, (c, w, h) => { c.fillStyle = '#2a5a3a'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8b040'; c.fillRect(0, h / 2 - 5, w, 10); c.fillRect(w / 2 - 5, 0, 10, h); }) }), 4.1, 8.3, 1.0, 0, g); }
