@@ -15,7 +15,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `thin`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `garden`, `thin`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -29,6 +29,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `mergeStatic` only merges plain meshes that are direct children of the scene. To protect a mesh from merging, set `userData.dynamic = true` (it is animated) or `userData.keep = true`.
 
 ### Ground and collision
+- Orlik jumps with Space (`JMP` in base.html): while `JMP.y > 0`, `blocked()` ignores colliders lower than the jump. A collider's `y1` is therefore its jumpable height; keep it at the drawn height.
 - `floorH(x,z)` asks `GROUND_FNS` in order and the **first defined value wins**. Regional terrains (Ugra, Wolf's Nest, French, Poles) register first; `BASEH` (the estate hills and the outer rolling country) registers last.
 - `SURF` holds extra walkable surfaces such as stairs, mine galleries and the bridge.
 - `addCol(x0,x1,z0,z1,y0,y1,off)` adds a height-aware collider. The default `y0` is `-100`, so in the mine (feet below -5.5) only colliders with an explicit `y0` count.
@@ -134,6 +135,9 @@ Wrap them:
 | family | the Garden Pavilion (`PVL`), affairs and marriage (`G.lov[id].st` 0 acquaintance, 1 letters, 2 in the pavilion, 3 wife), the family out of doors (`FMW`) |
 | prison | the Stone (`MTN` in world0, its grid in factions): the spiral path, the two chains (`CLIMBS`, `CLM`), the prison (`PRS`, `G.prison`); `sendUp({name, why, look, grave})` sends anyone there |
 | spies | the Black Cabinet (`G.spy`, Vranov in the war room, key I), agents who can be bought (`dbl` is hidden), four tasks (`TASKS`) played as the agent (`SPYM`) |
+| guns | field pieces anyone can fire (`CANNONS` in base.html, `cnFire`, roundshot in `CNN.balls`), the gun case on O (`gunCase`); the held gun itself is `CB.hold` in combat (`gunHold`, Z) |
+| hospital | the Infirmary of St Nicholas, the east wing (`HSP`, the ballroom's mirror); Dr. Lindt (`lindtOps`) heals the Count at once and the village sick for a fee |
+| garden | the formal garden in the grounds (`GDN`): gravel walks, lime allées, yew cones, two fountains, garden rooms, front lawn borders; `gdFree` skips anything that would stand on a collider |
 | thin | fewer draw calls at the house, the ballroom and the armoury: merges what stands still, hides small indoor things from far off (`ROOMS`, with layers) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
