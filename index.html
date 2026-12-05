@@ -1537,11 +1537,11 @@ for (let c = 0; c < 9; c++){ const a = rnd() * PI * 2, d = 32 + rnd() * 50; cons
 place(60, (x, z) => deciduous(x, z, R(9, 13), trees.birch, .5), 30, 215);
 place(120, (x, z) => spruce(x, z, R(9, 17)), 34, 225);
 { /* cleared for the headquarters and the road to it: done afterwards, so that every other tree stays where it was */
-  const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47) || hqNear(x, z) < 5 || (x > 46 && x < 74 && z < -1208 && z > -1290) || (x > -35 && x < -5 && z > -163 && z < -88) || (x > 21 && x < 59 && z > -143 && z < -92) || (x > -59 && x < -35 && z > -118 && z < -88) || inFK(x, z) || (x > -78 && x < -43 && z > -42 && z < 26) || (z > -176 && z < -86 && Math.abs(x - (14 - 17.2 * ((z) => z * z * (3 - 2 * z))((z + 180.5) / 94))) < 5), v = new THREE.Vector3();
+  const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47) || (x > 56 && x < 182 && z > -284 && z < -170) || (x > 141 && x < 153 && z > -178 && z < -30) || hqNear(x, z) < 5 || (x > 46 && x < 74 && z < -1208 && z > -1290) || (x > -35 && x < -5 && z > -163 && z < -88) || (x > 21 && x < 59 && z > -143 && z < -92) || (x > -59 && x < -35 && z > -118 && z < -88) || inFK(x, z) || (x > -78 && x < -43 && z > -42 && z < 26) || (z > -176 && z < -86 && Math.abs(x - (14 - 17.2 * ((z) => z * z * (3 - 2 * z))((z + 180.5) / 94))) < 5), v = new THREE.Vector3();
   for (const k in trees) trees[k] = trees[k].filter(g => { if (g.tree) return !gone(g.tree[0], g.tree[1]); g.computeBoundingBox(); g.boundingBox.getCenter(v); return !gone(v.x, v.z); });
   const remT = []; for (let i = treeDots.length - 1; i >= 0; i--) if (gone(treeDots[i][0], treeDots[i][1])){ remT.push(treeDots[i]); treeDots.splice(i, 1); }
   for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i], cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2; if (cx > -47 && cx < 49 && cz > -89 && cz < 47 && c.x1 - c.x0 < 2 && remT.some(q => Math.abs(q[0] - cx) < .05 && Math.abs(q[1] - cz) < .05)) colliders.splice(i, 1); }
-  for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i]; if (c.x1 - c.x0 < 2 && c.z1 - c.z0 < 2 && gone((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) && (c.z1 < -87 || inFK(c.x0, c.z0) || (c.x1 < -45 && c.x0 > -78 && c.z1 < 20))) colliders.splice(i, 1); } }
+  for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i]; if (c.x1 - c.x0 < 2 && c.z1 - c.z0 < 2 && gone((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) && (c.z1 < -30 || inFK(c.x0, c.z0) || (c.x1 < -45 && c.x0 > -78 && c.z1 < 20))) colliders.splice(i, 1); } }
 for (const [k, m] of [['birch', M.birch], ['dark', M.bark], ['spruce', M.spruce], ['cap', M.snowCap]]){ if (!trees[k].length) continue; const mesh = new THREE.Mesh(mergeGeos(trees[k]), m); mesh.castShadow = true; mesh.receiveShadow = k !== 'cap'; if (k === 'cap') mesh.userData.treecap = true; scene.add(mesh); }
 
 /* ------------------------------------------------------------------ the village of Severskoye, now a good verst from the house */
@@ -1867,7 +1867,7 @@ const FIELDS = [
   { name: 'The Spring Field', r: [232, 420, -10, 235], crop: 'oat and barley stubble, to be sown again in May' },
   { name: 'The Fallow', r: [-30, 35, 135, 330], crop: 'resting this year, and being manured by the cartload' },
   { name: 'The Fallow', r: [35, 222, 238, 330], crop: 'resting this year, and being manured by the cartload' },
-  { name: 'The North Field', r: [150, 222, -230, -45], crop: 'more of the winter rye' },
+  { name: 'The North Field', r: [152, 222, -170, -45], crop: 'more of the winter rye' },
 ];
 const AGRI = { ploughs: null, ovin: null, meadow: null, meadowStakes: null };
 {
@@ -2137,10 +2137,25 @@ const BUNK = (x, z, ry, fl, two = true) => { const bk = grp(x, z, ry, fl); for (
   ZONE_FNS.push((x, z) => x > x0 + .2 && x < x1 - .2 && z > z0 + .2 && z < z1 - .2 ? 'barracks' : null);
 }
 /* the cantonment: a battalion of the Kaluga militia in winter quarters */
-const CAMP = { x0: -205, x1: -98, z0: -85, z1: 14, gate: [-131, -125], cx: -129, cz: -13 };
+const CAMP = { x0: -205, x1: -98, z0: -85, z1: 14, gate: [-131, -125], cx: -129, cz: -13, dx: 268, dz: -190 };
+function campMark(){ return { n: scene.children.length, c: colliders.length, s: SURF.length, h: hotspots.length, a: ANCHORS.length, w: wallSegs.length, r: ROOFED.length, g: GROUND_FNS.length, zf: ZONE_FNS.length, sm: smokeSources.length, cn: CANNONS.length, mr: MAPROADS.length }; }
+function campShift(m, sub){ const dx = CAMP.dx, dz = CAMP.dz, wrap = (L, i0) => { for (let i = i0; i < L.length; i++){ const f = L[i]; L[i] = (x, z, ...r) => f(x - dx, z - dz, ...r); } };
+  for (const o of scene.children.slice(m.n)){ o.position.x += dx; o.position.z += dz; o.updateMatrixWorld(true); }
+  for (const c of colliders.slice(m.c)){ c.x0 += dx; c.x1 += dx; c.z0 += dz; c.z1 += dz; }
+  for (const s of SURF.slice(m.s)){ s.r = [s.r[0] + dx, s.r[1] + dx, s.r[2] + dz, s.r[3] + dz]; if (typeof s.h === 'function'){ const h = s.h; s.h = (x, z, ...r) => h(x - dx, z - dz, ...r); } }
+  for (const h of hotspots.slice(m.h)) if (typeof h.x === 'number'){ h.x += dx; h.z += dz; }
+  for (const a of ANCHORS.slice(m.a)){ a.x += dx; a.z += dz; }
+  for (const w of wallSegs.slice(m.w)){ const ax = w.axis === 'x'; w.c += ax ? dz : dx; w.a += ax ? dx : dz; w.b += ax ? dx : dz; for (const o of w.ops) o.at += ax ? dx : dz; }
+  for (const r of ROOFED.slice(m.r)){ r[0] += dx; r[1] += dx; r[2] += dz; r[3] += dz; }
+  for (const r of MAPROADS.slice(m.mr)){ r[0] += dx; r[1] += dx; r[2] += dz; r[3] += dz; }
+  for (const s of smokeSources.slice(m.sm)){ s[0] += dx; s[2] += dz; } for (const c of CANNONS.slice(m.cn)){ c.x += dx; c.z += dz; }
+  wrap(GROUND_FNS, m.g); wrap(ZONE_FNS, m.zf); if (sub) return;
+  for (const s of CAMP.switches) { s.x += dx; s.z += dz; }
+  CAMP.x0 += dx; CAMP.x1 += dx; CAMP.z0 += dz; CAMP.z1 += dz; CAMP.gate = CAMP.gate.map(g => g + dx); CAMP.cx += dx; CAMP.cz += dz;
+  roadP(CAMP.gate[0], 150, CAMP.z1 + 2.6, CAMP.z1 + 6.6); roadP(144, 150, CAMP.z1 + 2.6, -33); roadP(121, 150, -37, -33); }
 {
   const { x0, x1, z0, z1 } = CAMP;
-  roadP(-131, -11, 16.5, 20.5); roadP(CAMP.gate[0], CAMP.gate[1], 13.5, 16.6); roadP(-145, -110, -26, 4, M.trampled, 5);
+  roadP(-131, -11, 16.5, 20.5); const CMK = campMark(); roadP(CAMP.gate[0], CAMP.gate[1], 13.5, 16.6); roadP(-145, -110, -26, 4, M.trampled, 5);
   const stakeTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let x = 0; x < w; x += 32){ const top = 10 + ((x * 7) % 23); g.fillStyle = (x / 32) % 2 ? '#5a4632' : '#6a5440'; g.beginPath(); g.moveTo(x + 1, h); g.lineTo(x + 1, top + 18); g.lineTo(x + 16, top); g.lineTo(x + 31, top + 18); g.lineTo(x + 31, h); g.fill(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 24, top + 18, 7, h); g.fillStyle = 'rgba(240,244,250,.85)'; g.beginPath(); g.moveTo(x + 6, top + 13); g.lineTo(x + 16, top + 2); g.lineTo(x + 26, top + 13); g.fill(); } });
   stakeTex.wrapS = THREE.RepeatWrapping;
   const pm = new THREE.MeshStandardMaterial({ map: stakeTex, alphaTest: .5, side: THREE.DoubleSide, roughness: .95 });
@@ -2219,9 +2234,9 @@ const CAMP = { x0: -205, x1: -98, z0: -85, z1: 14, gate: [-131, -125], cx: -129,
   const willow = mat('#7a6a3a', { roughness: .8 }), strawH = mat('#c8a860', { roughness: 1 });
   const sw = (x, z) => { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); const base = cyl(.025, .03, .8, willow, 0, 0, 0, g, 5); const top = new THREE.Group(); top.position.y = .8; g.add(top); cyl(.02, .025, .7, willow, 0, 0, 0, top, 5); g.userData.dynamic = true; g.traverse(c => { c.userData.dynamic = true; });
     CAMP.switches.push({ x, z, top, cut: 0, kind: 'switch' }); };
-  for (let k = 0; k < 10; k++) sw(-40 - k * 5.5, 22.2);
   for (let k = 0; k < 4; k++) sw(-146 + k * 3, 9.5);
   for (const [x, z] of [[-134, 9.5], [-131, 9.5]]){ const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); cyl(.05, .05, 1.4, M.darkwood, 0, 0, 0, g, 5); const top = new THREE.Group(); top.position.y = 1.4; g.add(top); sph(.22, strawH, 0, .2, 0, top, 8).scale.set(1, 1.3, 1); g.traverse(c => { c.userData.dynamic = true; }); CAMP.switches.push({ x, z, top, cut: 0, kind: 'head' }); }
+  campShift(CMK); for (let k = 0; k < 10; k++) sw(-40 - k * 5.5, 22.2);
   hot(-62, 24, 'Willow Switches for the Sabre', 'Green willow wands stuck in the ground beside the road at the length of a horse’s stride: the cavalry exercise of <em>rubka lozy</em>, cutting the switches at the gallop, one after another, without checking the horse. Draw your sabre (F) and ride down the line.', { r: 3 });
 }
 
@@ -3139,7 +3154,7 @@ for (let k = 0; k < G_MAX + G_MIL; k++){ const sg = k === 0, cpl = k === 1 || k 
 const GUARD_HOME = [[26, 27.4, PI], [24.6, 27.6, PI], [27.6, 33.2, PI / 2], [23, 31.2, 0], [24.2, 32.6, -PI / 2], [28.6, 31.4, PI], [22.4, 33.8, 0]];
 GUARDS.forEach((gd, k) => { if (k < 7){ const [x, z, r] = GUARD_HOME[k]; gd.home = { x, z, r, f: k < 2 ? 0 : .15 }; }
   else if (!gd.mil){ const j = k - 7; gd.home = j < 16 ? { x: 35.3 + (j % 8) * 1.35, z: j < 8 ? 29.5 : 32.9, r: j < 8 ? 0 : PI, f: .15 } : { x: 38.6 + (j - 16) * 1.3, z: 27.4, r: PI, f: 0 }; }
-  else { const j = k - G_MAX; gd.home = { x: CAMP.gate[0] - 1 + j * 1.6, z: 17.8, r: PI, f: 0 }; } });
+  else { const j = k - G_MAX; gd.home = { x: CAMP.gate[0] - 1 + j * 1.6, z: CAMP.z1 + 3.8, r: PI, f: 0 }; } });
 /* prisoners in the cold room */
 const PRISONERS = [0, 1, 2].map(k => { const fg = makeFigure({ coat: '#8a7a5a', legs: 'onuchi', beard: 'short', hat: null, hair: '#5a4a3a' }); fg.g.visible = false; placeFig(fg, 13.4, BF, [-8.1, -4.9, -1.6][k], -PI / 2); fg.P.armL.rotation.x = -.3; fg.P.armR.rotation.x = -.3; return { ...fg, who: -1 }; });
 /* the people of the fair */
@@ -3498,7 +3513,7 @@ $('guardBtn').addEventListener('click', () => { if (started) guardPanel(); });
 
 /* ------------------------------------------------------------------ the militia in their cantonment */
 const MILF = (o = {}) => { const fg = makeFigure({ coat: '#7a7468', legs: 'boots', hat: 'cap', belts: true, musket: true, ...o }); pbox(.04, .08, .02, M.gilt, 0, 1.83, .135, fg.P.fig); pbox(.07, .02, .02, M.gilt, 0, 1.845, .135, fg.P.fig); return fg; };
-const DRILL = { men: [], lead: 0, path: [[-142, -22], [-116, -22], [-116, 0], [-142, 0]], head: 0 };
+const DRILL = { men: [], lead: 0, path: [[-142, -22], [-116, -22], [-116, 0], [-142, 0]].map(p => [p[0] + CAMP.dx, p[1] + CAMP.dz]), head: 0 };
 {
   const P = DRILL.path; let L = 0; DRILL.seg = P.map((p, k) => { const q = P[(k + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); const s = { p, q, l, a: L }; L += l; return s; }); DRILL.L = L;
   for (let r = 0; r < 3; r++) for (let f = 0; f < 6; f++){ const fg = MILF({ beard: (r + f) % 3 ? 'short' : null, grey: (r * 6 + f) % 7 === 0 }); scene.add(fg.g); DRILL.men.push({ ...fg, r, f, ph: rnd() * 6 }); }
@@ -3507,8 +3522,8 @@ const DRILL = { men: [], lead: 0, path: [[-142, -22], [-116, -22], [-116, 0], [-
 }
 const CAMPFOLK = [];
 for (const [x, z, r, o] of [[-132.2, 15.4, PI, {}], [-123.8, 15.4, PI, {}], [-110, -16.5, PI, { coat: '#1e3a28', hat: 'shako', musket: false }], [-102, -16.5, PI, { coat: '#1e3a28', hat: 'shako', musket: false }],
-  [-119.2, 6.8, -PI / 2, { musket: false }], [-117, 4.8, PI, { musket: false }], [-151, -1, PI / 2, { musket: false, legs: 'onuchi' }]]){ const fg = MILF(o); fg.g.position.set(x, 0, z); fg.g.rotation.y = r; scene.add(fg.g); CAMPFOLK.push(fg); }
-const COLONEL = makeFigure({ coat: '#1e3a28', legs: 'boots', epaulettes: true, sash: '#c8a040', hair: '#9a9a9a', beard: null }); COLONEL.g.position.set(-151.5, .4, -17); COLONEL.g.rotation.y = PI / 2; scene.add(COLONEL.g);
+  [-119.2, 6.8, -PI / 2, { musket: false }], [-117, 4.8, PI, { musket: false }], [-151, -1, PI / 2, { musket: false, legs: 'onuchi' }]]){ const fg = MILF(o); fg.g.position.set(x + CAMP.dx, 0, z + CAMP.dz); fg.g.rotation.y = r; scene.add(fg.g); CAMPFOLK.push(fg); }
+const COLONEL = makeFigure({ coat: '#1e3a28', legs: 'boots', epaulettes: true, sash: '#c8a040', hair: '#9a9a9a', beard: null }); COLONEL.g.position.set(-151.5 + CAMP.dx, .4, -17 + CAMP.dz); COLONEL.g.rotation.y = PI / 2; scene.add(COLONEL.g);
 ANIM.push(dt => {
   if (DRILL.init && Math.hypot(px - CAMP.cx, pz - CAMP.cz) > 120 && !CINE.on) return; DRILL.init = true;
   const sp = 1.15, pos = (t * sp) % DRILL.L; let seg = DRILL.seg.find(s => pos >= s.a && pos < s.a + s.l) || DRILL.seg[0];
@@ -3521,7 +3536,7 @@ ANIM.push(dt => {
   CAMPFOLK[4].P.armR.rotation.x = -.8 + Math.sin(t * 2) * .4; COLONEL.P.armR.rotation.x = Math.sin(t * .7) * .1;
 });
 G.army = G.army || {};
-hotspots.push({ x: -150.6, z: -17, y: .4, r: 2.4, label: 'Wait upon', title: 'Lieutenant-Colonel Arkady Semyonovich Merkulov',
+hotspots.push({ x: -150.6 + CAMP.dx, z: -17 + CAMP.dz, y: .4, r: 2.4, label: 'Wait upon', title: 'Lieutenant-Colonel Arkady Semyonovich Merkulov',
   text: 'Commander of a battalion of the Kaluga militia, the <em>opolchenie</em> raised in the summer from the serfs of the province: one man from every twenty-five souls, given a grey kaftan, a cap with a brass cross and whatever weapon could be found. Merkulov is a retired major of the line, recalled at sixty to make soldiers of ploughmen in six weeks. He has made a fair job of it, and knows exactly how far it goes. His battalion has been left here to hold the Kaluga road, with the promise that the army will come up in support. He has written to ask when, four times.',
   stats: () => `<b>The battalion</b><span>Some four hundred men, four guns</span>${G.army.detachUntil > G.day ? '<b>Detachment</b><span>Six men attending your guard until ' + dateStr(G.army.detachUntil) + '</span>' : ''}${G.army.watchUntil > G.day ? '<b>Patrols</b><span>Watching the roads for runaways</span>' : ''}`,
   choices: () => [
@@ -4703,7 +4718,7 @@ function gunSound(n = 1, dist = 30, big = false){ if (!soundOn || !ensureAudio()
   for (let k = 0; k < Math.min(n, 14); k++){ const len = actx.sampleRate * (big ? .9 : .35), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * (big ? .18 : .09)));
     const s = actx.createBufferSource(); s.buffer = buf; const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = (big ? 600 : 1800) / (1 + dist / 120); const gn = actx.createGain(); gn.gain.value = vol * (n > 1 ? .45 : 1); s.connect(lp); lp.connect(gn); gn.connect(master); s.start(t0 + (n > 1 ? Math.random() * .35 : 0) + dist / 340); } }
 /* the enlarged cantonment: four new barracks, the magazine, the hospital tents and the musketry butts */
-const A2N0 = scene.children.length;
+const A2N0 = scene.children.length, A2M = campMark();
 {
   const B4 = [[-200, -80, 'The Third Company’s Barracks'], [-174, -80, 'The Fourth Company’s Barracks'], [-148, -80, 'The Grenadier Company’s Barracks'], [-122, -80, 'The Jäger Company’s Barracks']];
   if (CAMP.barrack) B4.forEach(([x, z, n]) => CAMP.barrack(x, z, n));
@@ -4717,7 +4732,7 @@ const A2N0 = scene.children.length;
   for (let k = 0; k < 6; k++){ const z = -20 + k * 3.2; B(.12, 1.2, .12, M.darkwood, -199.2, 0, z); const tg = plane(1.0, 1.4, mat('#ffffff', { roughness: .9, side: THREE.DoubleSide, map: canvasTex(48, 64, (g, w, h) => { g.fillStyle = '#e8e0c8'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2a2a'; g.beginPath(); g.arc(24, 22, 10, 0, PI * 2); g.fill(); g.fillRect(10, 32, 28, 30); }) }), -199.1, 1.9, z, PI / 2); }
   hot(-175, -12, 'The Musketry Butts', 'A bank of earth and a row of targets painted as French grenadiers. Thirty paces for the recruits; a hundred for the men who have learned to load in twenty seconds.', { r: 3 });
 }
-mergeStatic(A2N0);
+campShift(A2M, true); mergeStatic(A2N0);
 /* the battalion in instanced figures: four companies at drill, sentries, pickets and men at their ease */
 G.army = G.army || {};
 function ensureArmy(){ const a = G.army; if (a.men === undefined){ Object.assign(a, { cmd: false, men: 412, drill: 35, morale: 62, disc: 55, offs: [], pickets: false, threat: 0, won: 0, lost: 0, battles: 0, threatDay: 0 }); } }
@@ -4725,14 +4740,14 @@ ensureArmy();
 const ARMY = { crowd: new Crowd(isTouch ? 168 : 240, { musket: true }), comps: [], idle: [], sentries: [], pickets: [], butts: [], lead: false, order: null, orderT: 0 };
 { const C = ARMY.crowd, coat = '#6a6c5c', grenC = '#4a5a3a';
   const PER = isTouch ? 32 : 48;
-  for (let c = 0; c < 4; c++){ const ids = []; for (let k = 0; k < PER; k++) ids.push(C.add(c === 2 ? grenC : coat, '#d8d4c4', c === 3 ? '#2a3a2a' : '#1a1a1a')); const home = [-186 + c * 24, -56];
+  for (let c = 0; c < 4; c++){ const ids = []; for (let k = 0; k < PER; k++) ids.push(C.add(c === 2 ? grenC : coat, '#d8d4c4', c === 3 ? '#2a3a2a' : '#1a1a1a')); const home = [-186 + c * 24 + CAMP.dx, -56 + CAMP.dz];
     ARMY.comps.push({ ids, cx: home[0], cz: home[1], f: 0, form: 'column', home, step: rnd() * 6, phase: c % 3, tx: home[0], tz: home[1], name: ['First', 'Second', 'Grenadier', 'Jäger'][c] }); }
   const N = C.max - 4 * PER; const ni = Math.floor(N * .4), ns = Math.floor(N * .15), np = 12, nb = N - ni - ns - np;
-  for (let k = 0; k < ni; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'), g = k % 5, a = (k / 5 | 0) / Math.ceil(ni / 5) * PI * 2, gx = -195 + g * 21, gz = -69; ARMY.idle.push({ id, x: gx + Math.cos(a) * 1.8, z: gz + Math.sin(a) * 1.8, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
+  for (let k = 0; k < ni; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'), g = k % 5, a = (k / 5 | 0) / Math.ceil(ni / 5) * PI * 2, gx = -195 + g * 21 + CAMP.dx, gz = -69 + CAMP.dz; ARMY.idle.push({ id, x: gx + Math.cos(a) * 1.8, z: gz + Math.sin(a) * 1.8, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
   for (let k = 0; k < ns; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.sentries.push({ id, u: rnd(), sp: .006 + rnd() * .004 }); }
   for (let k = 0; k < np; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.pickets.push({ id, k }); }
-  for (let k = 0; k < nb; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.butts.push({ id, z: -19 + (k % 6) * 3.2 + R(-.4, .4), x: -170 - (k / 6 | 0) * 1.2, t: rnd() * 8 }); }
-  for (let k = 0; k < 5; k++){ const fx = -195 + k * 21, fz = -69; const f = grp(fx, fz, 0, 0); for (let j = 0; j < 5; j++){ const l = rod(.08, 1.2, M.darkwood, Math.cos(j) * .3, .1, Math.sin(j) * .3, f, 'x'); l.rotation.y = j; } const em = B(.6, .25, .6, mat('#ff7a2a', { emissive: '#ff5a1a' }), 0, .05, 0, f); pointLight(fx, 1.0, fz, .7, 9, '#ff9a4a'); }
+  for (let k = 0; k < nb; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.butts.push({ id, z: -19 + (k % 6) * 3.2 + R(-.4, .4) + CAMP.dz, x: -170 - (k / 6 | 0) * 1.2 + CAMP.dx, t: rnd() * 8 }); }
+  for (let k = 0; k < 5; k++){ const fx = -195 + k * 21 + CAMP.dx, fz = -69 + CAMP.dz; const f = grp(fx, fz, 0, 0); for (let j = 0; j < 5; j++){ const l = rod(.08, 1.2, M.darkwood, Math.cos(j) * .3, .1, Math.sin(j) * .3, f, 'x'); l.rotation.y = j; } const em = B(.6, .25, .6, mat('#ff7a2a', { emissive: '#ff5a1a' }), 0, .05, 0, f); pointLight(fx, 1.0, fz, .7, 9, '#ff9a4a'); }
 }
 const PICKET_POS = [[SX - 26, 23], [SX - 26, -6], [SX - 26, 60], [KAM.x + 6, 128]];
 const PERIM = (u => { const { x0, x1, z0, z1 } = CAMP, w = x1 - x0 - 3, h = z1 - z0 - 3, L = 2 * (w + h); let d = (u % 1) * L; if (d < w) return [x0 + 1.5 + d, z0 + 1.5, PI / 2]; d -= w; if (d < h) return [x1 - 1.5, z0 + 1.5 + d, 0]; d -= h; if (d < w) return [x1 - 1.5 - d, z1 - 1.5, -PI / 2]; d -= w; return [x0 + 1.5, z1 - 1.5 - d, PI]; });
@@ -4785,7 +4800,7 @@ function endLeadDrill(){ ARMY.lead = false; ARMY.order = null; ARMY.comps.forEac
 const SOLDIER_N = ['Private Fedot Kuzin', 'Private Arkhip Lapin', 'Private Semyon Gorbunov', 'Private Yakov Shilov', 'Corporal Ilya Bakhtin', 'Private Mitrofan Ostrov', 'Private Gavrila Pyzhov', 'Private Kondraty Voronin', 'Drummer Lavrenty Sych', 'Private Avdei Tolokonnikov', 'Private Prokhor Lyamin', 'Private Spiridon Kashin'];
 const SOFF = { drunk: ['drunkenness on guard', 'was found drunk at his post by the officer of the watch'], sleep: ['sleeping on picket', 'was found asleep on picket on the Kaluga road, with his musket in the grass'], insol: ['insolence to a sergeant', 'struck back at his sergeant on the drill ground before the whole company'], hens: ['plundering the village', 'was caught carrying off two hens and a sack of meal from a cottage in the Lower End'], awol: ['absence without leave', 'was absent from roll-call for two nights, and found at a tavern on the Medyn road'], sold: ['selling cartridges', 'sold a packet of cartridges to a pedlar for vodka'], drill: ['a botched drill', 'dropped his musket in the master’s presence on the drill ground, and laughed'] };
 function armyOffence(drill){ const a = G.army; const kind = drill ? 'drill' : pick(Object.keys(SOFF).filter(k => k !== 'drill')), who = pick(SOLDIER_N); if (a.offs.some(o => o.who === who)) return; a.offs.push({ who, kind, day: G.day }); logE(`Sergeant-Major Kuzma Ryabov reports that ${who} ${SOFF[kind][1]}.`, !!drill); }
-function armyScene(o, kind){ const cx = -142, cz = -54, S = []; ARMY.comps.forEach((c, k) => { c.tx = cx + [0, 16, 0, -16][k]; c.tz = cz + [-16, 0, 16, 0][k]; c.cx = c.tx; c.cz = c.tz; c.f = [0, -PI / 2, PI, PI / 2][k]; });
+function armyScene(o, kind){ const cx = -142 + CAMP.dx, cz = -54 + CAMP.dz, S = []; ARMY.comps.forEach((c, k) => { c.tx = cx + [0, 16, 0, -16][k]; c.tz = cz + [-16, 0, 16, 0][k]; c.cx = c.tx; c.cz = c.tz; c.f = [0, -PI / 2, PI, PI / 2][k]; });
   const was = ARMY.lead, wasO = ARMY.order; ARMY.lead = true; ARMY.order = { form: 'line', present: true }; ARMY.face = 0; ARMY.comps.forEach((c, k) => { c.f = [0, -PI / 2, PI, PI / 2][k]; });
   const off = tmpFig({ coat: '#6a6c5c', legs: 'boots', hat: 'cap', belts: true }, cx, cz + 1, 0); const sg = tmpFig(SGTLOOK, cx + 1.8, cz - .4, -PI / 3); const dr = tmpFig({ ...GUARDLOOK, coat: '#6a6c5c', musket: false }, cx - 3, cz - 2, PI / 4);
   const lord = tmpFig({ coat: '#1e3a28', legs: 'boots', hat: 'bicorne', epaulettes: true, sash: '#c8a040', hair: '#9a9a9a' }, cx, cz - 9, 0);
@@ -5926,7 +5941,7 @@ const PLACES = [
   { n: 'The Fortress', x: FKR.x, z: FKR.z, k: 'd', go: 'The Fortress', t: () => `${BRIG().men} men of the Kaluga brigade, behind brick and earth.` },
   { n: 'The New Quarter', x: 130, z: 185, k: 'e', go: 'The New Quarter', t: () => `${QTR.houses.length} households. The mood is ${moodWord(G.qtr.mood).toLowerCase()}.` },
   { n: 'Kamenka', x: KAM.x, z: 195, k: 'e', go: 'Kamenka', t: () => 'A hamlet across the high road, and the first place the outlaws make for.' },
-  { n: 'The Cantonment', x: -150, z: -35, k: 'd', go: 'The Cantonment', t: () => `The battalion: ${G.army.men} men. ${G.army.cmd ? 'You are in command.' : 'You have not taken command (press U).'}` },
+  { n: 'The Cantonment', x: -150 + CAMP.dx, z: -35 + CAMP.dz, k: 'd', go: 'The Cantonment', t: () => `The battalion: ${G.army.men} men. ${G.army.cmd ? 'You are in command.' : 'You have not taken command (press U).'}` },
   { n: 'The Church', x: 74, z: 46, k: 'e', go: null, to: [78, 31, yawTo(0, 1)], t: () => 'The Intercession, and the square where the market is held on Fridays.' },
   { n: 'The Pithead', x: 88, z: -22, k: 'e', go: 'The Pithead', t: () => 'The way down into the mine.' },
   { n: 'The Tower', x: TWR.x, z: TWR.z, k: 'e', go: 'The Top of the Tower', t: () => 'The belvedere, with the great telescope at the top.' },
@@ -7377,7 +7392,7 @@ const LORD = ['line', 'square', 'volley', 'screen', 'flank', 'slope', 'battery',
 const LSTEST = { volley: 'slope', heart: 'reserve' }; /* two lessons that share a field day */
 const SCH = { id: 'line', k: 'line' };
 BFIELDS.school = { id: 'school', get school(){ return SCH.id; }, get title(){ return 'Loshki: ' + LESS[SCH.id][0]; }, h: (x, z) => TRG.reg.h(x, z), x0: TRG.x - 200, x1: TRG.x + 205, z0: TRG.z - 362, z1: TRG.z + 200, get mesh(){ return TRG.reg.mesh; }, woods: [[TRG.x - 135, TRG.z - 175, 26]], obj: null,
-  pExit: SL(0, -190), eExit: SL(0, 358), retire: SL(0, -120), centre: SL(0, 100), leave: [-138, 22, yawTo(0, 1)], get deploy(){ const a = LSN[SCH.k].at; return { x: SL(...a)[0], z: SL(...a)[1], f: PI }; }, get cam(){ const a = LSN[SCH.k].at; return { x: SL(...a)[0], z: SL(...a)[1] - 40, yaw: 0, dist: 170, pitch: .8 }; },
+  pExit: SL(0, -190), eExit: SL(0, 358), retire: SL(0, -120), centre: SL(0, 100), leave: [CAMP.gate[0] + 3, CAMP.z1 + 9, yawTo(0, 1)], get deploy(){ const a = LSN[SCH.k].at; return { x: SL(...a)[0], z: SL(...a)[1], f: PI }; }, get cam(){ const a = LSN[SCH.k].at; return { x: SL(...a)[0], z: SL(...a)[1] - 40, yaw: 0, dist: 170, pitch: .8 }; },
   brief(){ const L = LESS[SCH.id]; return `<h2>${L[0]}</h2><p>Field day at Loshki, with blank cartridge. The other half of the battalion, under the old Colonel, is the enemy; umpires with white armbands rule who has been hit.</p><div class="gen">${GENFACE}<div><p>“${LSN[SCH.k].task}”</p></div></div>`; }, opening: 'The umpires raise their flags.',
   own({ P, MIL, GRN, JAG, COS, CREW }){ const look = { inf: MIL, gren: GRN, jag: JAG, cav: COS, art: CREW }; for (const [nm, k, n, l, f, form, guns] of LSN[SCH.k].p){ const [x, z] = SL(l, f); P(nm, k, n / clamp(G.army.men / 412, .4, 1.1), look[k], x, z, form, { f: PI, guns, morale: 68 }); } },
   setup({ E, FR }){ for (const [nm, k, n, l, f, form, role, at, m, guns] of LSN[SCH.k].e){ const [x, z] = SL(l, f); E(nm, k, n, FR, x, z, form, { f: l > 150 ? -PI / 2 : 0, role, at, m, guns: guns || 1, home: [x, z] }); } },

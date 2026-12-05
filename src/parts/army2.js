@@ -28,7 +28,7 @@ function gunSound(n = 1, dist = 30, big = false){ if (!soundOn || !ensureAudio()
   for (let k = 0; k < Math.min(n, 14); k++){ const len = actx.sampleRate * (big ? .9 : .35), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * (big ? .18 : .09)));
     const s = actx.createBufferSource(); s.buffer = buf; const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = (big ? 600 : 1800) / (1 + dist / 120); const gn = actx.createGain(); gn.gain.value = vol * (n > 1 ? .45 : 1); s.connect(lp); lp.connect(gn); gn.connect(master); s.start(t0 + (n > 1 ? Math.random() * .35 : 0) + dist / 340); } }
 /* the enlarged cantonment: four new barracks, the magazine, the hospital tents and the musketry butts */
-const A2N0 = scene.children.length;
+const A2N0 = scene.children.length, A2M = campMark();
 {
   const B4 = [[-200, -80, 'The Third Company’s Barracks'], [-174, -80, 'The Fourth Company’s Barracks'], [-148, -80, 'The Grenadier Company’s Barracks'], [-122, -80, 'The Jäger Company’s Barracks']];
   if (CAMP.barrack) B4.forEach(([x, z, n]) => CAMP.barrack(x, z, n));
@@ -42,7 +42,7 @@ const A2N0 = scene.children.length;
   for (let k = 0; k < 6; k++){ const z = -20 + k * 3.2; B(.12, 1.2, .12, M.darkwood, -199.2, 0, z); const tg = plane(1.0, 1.4, mat('#ffffff', { roughness: .9, side: THREE.DoubleSide, map: canvasTex(48, 64, (g, w, h) => { g.fillStyle = '#e8e0c8'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2a2a'; g.beginPath(); g.arc(24, 22, 10, 0, PI * 2); g.fill(); g.fillRect(10, 32, 28, 30); }) }), -199.1, 1.9, z, PI / 2); }
   hot(-175, -12, 'The Musketry Butts', 'A bank of snow-covered earth and a row of targets painted as French grenadiers. Thirty paces for the recruits; a hundred for the men who have learned to load in twenty seconds.', { r: 3 });
 }
-mergeStatic(A2N0);
+campShift(A2M, true); mergeStatic(A2N0);
 /* the battalion in instanced figures: four companies at drill, sentries, pickets and men at their ease */
 G.army = G.army || {};
 function ensureArmy(){ const a = G.army; if (a.men === undefined){ Object.assign(a, { cmd: false, men: 412, drill: 35, morale: 62, disc: 55, offs: [], pickets: false, threat: 0, won: 0, lost: 0, battles: 0, threatDay: 0 }); } }
@@ -50,14 +50,14 @@ ensureArmy();
 const ARMY = { crowd: new Crowd(isTouch ? 168 : 240, { musket: true }), comps: [], idle: [], sentries: [], pickets: [], butts: [], lead: false, order: null, orderT: 0 };
 { const C = ARMY.crowd, coat = '#6a6c5c', grenC = '#4a5a3a';
   const PER = isTouch ? 32 : 48;
-  for (let c = 0; c < 4; c++){ const ids = []; for (let k = 0; k < PER; k++) ids.push(C.add(c === 2 ? grenC : coat, '#d8d4c4', c === 3 ? '#2a3a2a' : '#1a1a1a')); const home = [-186 + c * 24, -56];
+  for (let c = 0; c < 4; c++){ const ids = []; for (let k = 0; k < PER; k++) ids.push(C.add(c === 2 ? grenC : coat, '#d8d4c4', c === 3 ? '#2a3a2a' : '#1a1a1a')); const home = [-186 + c * 24 + CAMP.dx, -56 + CAMP.dz];
     ARMY.comps.push({ ids, cx: home[0], cz: home[1], f: 0, form: 'column', home, step: rnd() * 6, phase: c % 3, tx: home[0], tz: home[1], name: ['First', 'Second', 'Grenadier', 'Jäger'][c] }); }
   const N = C.max - 4 * PER; const ni = Math.floor(N * .4), ns = Math.floor(N * .15), np = 12, nb = N - ni - ns - np;
-  for (let k = 0; k < ni; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'), g = k % 5, a = (k / 5 | 0) / Math.ceil(ni / 5) * PI * 2, gx = -195 + g * 21, gz = -69; ARMY.idle.push({ id, x: gx + Math.cos(a) * 1.8, z: gz + Math.sin(a) * 1.8, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
+  for (let k = 0; k < ni; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'), g = k % 5, a = (k / 5 | 0) / Math.ceil(ni / 5) * PI * 2, gx = -195 + g * 21 + CAMP.dx, gz = -69 + CAMP.dz; ARMY.idle.push({ id, x: gx + Math.cos(a) * 1.8, z: gz + Math.sin(a) * 1.8, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
   for (let k = 0; k < ns; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.sentries.push({ id, u: rnd(), sp: .006 + rnd() * .004 }); }
   for (let k = 0; k < np; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.pickets.push({ id, k }); }
-  for (let k = 0; k < nb; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.butts.push({ id, z: -19 + (k % 6) * 3.2 + R(-.4, .4), x: -170 - (k / 6 | 0) * 1.2, t: rnd() * 8 }); }
-  for (let k = 0; k < 5; k++){ const fx = -195 + k * 21, fz = -69; const f = grp(fx, fz, 0, 0); for (let j = 0; j < 5; j++){ const l = rod(.08, 1.2, M.darkwood, Math.cos(j) * .3, .1, Math.sin(j) * .3, f, 'x'); l.rotation.y = j; } const em = B(.6, .25, .6, mat('#ff7a2a', { emissive: '#ff5a1a' }), 0, .05, 0, f); pointLight(fx, 1.0, fz, .7, 9, '#ff9a4a'); }
+  for (let k = 0; k < nb; k++){ const id = C.add(coat, '#d8d4c4', '#1a1a1a'); ARMY.butts.push({ id, z: -19 + (k % 6) * 3.2 + R(-.4, .4) + CAMP.dz, x: -170 - (k / 6 | 0) * 1.2 + CAMP.dx, t: rnd() * 8 }); }
+  for (let k = 0; k < 5; k++){ const fx = -195 + k * 21 + CAMP.dx, fz = -69 + CAMP.dz; const f = grp(fx, fz, 0, 0); for (let j = 0; j < 5; j++){ const l = rod(.08, 1.2, M.darkwood, Math.cos(j) * .3, .1, Math.sin(j) * .3, f, 'x'); l.rotation.y = j; } const em = B(.6, .25, .6, mat('#ff7a2a', { emissive: '#ff5a1a' }), 0, .05, 0, f); pointLight(fx, 1.0, fz, .7, 9, '#ff9a4a'); }
 }
 const PICKET_POS = [[SX - 26, 23], [SX - 26, -6], [SX - 26, 60], [KAM.x + 6, 128]];
 const PERIM = (u => { const { x0, x1, z0, z1 } = CAMP, w = x1 - x0 - 3, h = z1 - z0 - 3, L = 2 * (w + h); let d = (u % 1) * L; if (d < w) return [x0 + 1.5 + d, z0 + 1.5, PI / 2]; d -= w; if (d < h) return [x1 - 1.5, z0 + 1.5 + d, 0]; d -= h; if (d < w) return [x1 - 1.5 - d, z1 - 1.5, -PI / 2]; d -= w; return [x0 + 1.5, z1 - 1.5 - d, PI]; });
@@ -110,7 +110,7 @@ function endLeadDrill(){ ARMY.lead = false; ARMY.order = null; ARMY.comps.forEac
 const SOLDIER_N = ['Private Fedot Kuzin', 'Private Arkhip Lapin', 'Private Semyon Gorbunov', 'Private Yakov Shilov', 'Corporal Ilya Bakhtin', 'Private Mitrofan Ostrov', 'Private Gavrila Pyzhov', 'Private Kondraty Voronin', 'Drummer Lavrenty Sych', 'Private Avdei Tolokonnikov', 'Private Prokhor Lyamin', 'Private Spiridon Kashin'];
 const SOFF = { drunk: ['drunkenness on guard', 'was found drunk at his post by the officer of the watch'], sleep: ['sleeping on picket', 'was found asleep on picket on the Kaluga road, with his musket in the snow'], insol: ['insolence to a sergeant', 'struck back at his sergeant on the drill ground before the whole company'], hens: ['plundering the village', 'was caught carrying off two hens and a sack of meal from a cottage in the Lower End'], awol: ['absence without leave', 'was absent from roll-call for two nights, and found at a tavern on the Medyn road'], sold: ['selling cartridges', 'sold a packet of cartridges to a pedlar for vodka'], drill: ['a botched drill', 'dropped his musket in the master’s presence on the drill ground, and laughed'] };
 function armyOffence(drill){ const a = G.army; const kind = drill ? 'drill' : pick(Object.keys(SOFF).filter(k => k !== 'drill')), who = pick(SOLDIER_N); if (a.offs.some(o => o.who === who)) return; a.offs.push({ who, kind, day: G.day }); logE(`Sergeant-Major Kuzma Ryabov reports that ${who} ${SOFF[kind][1]}.`, !!drill); }
-function armyScene(o, kind){ const cx = -142, cz = -54, S = []; ARMY.comps.forEach((c, k) => { c.tx = cx + [0, 16, 0, -16][k]; c.tz = cz + [-16, 0, 16, 0][k]; c.cx = c.tx; c.cz = c.tz; c.f = [0, -PI / 2, PI, PI / 2][k]; });
+function armyScene(o, kind){ const cx = -142 + CAMP.dx, cz = -54 + CAMP.dz, S = []; ARMY.comps.forEach((c, k) => { c.tx = cx + [0, 16, 0, -16][k]; c.tz = cz + [-16, 0, 16, 0][k]; c.cx = c.tx; c.cz = c.tz; c.f = [0, -PI / 2, PI, PI / 2][k]; });
   const was = ARMY.lead, wasO = ARMY.order; ARMY.lead = true; ARMY.order = { form: 'line', present: true }; ARMY.face = 0; ARMY.comps.forEach((c, k) => { c.f = [0, -PI / 2, PI, PI / 2][k]; });
   const off = tmpFig({ coat: '#6a6c5c', legs: 'boots', hat: 'cap', belts: true }, cx, cz + 1, 0); const sg = tmpFig(SGTLOOK, cx + 1.8, cz - .4, -PI / 3); const dr = tmpFig({ ...GUARDLOOK, coat: '#6a6c5c', musket: false }, cx - 3, cz - 2, PI / 4);
   const lord = tmpFig({ coat: '#1e3a28', legs: 'boots', hat: 'bicorne', epaulettes: true, sash: '#c8a040', hair: '#9a9a9a' }, cx, cz - 9, 0);

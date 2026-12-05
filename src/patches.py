@@ -103,3 +103,33 @@ cut("  B(.45, 7.4, 9.4, M.gilt, 85.45", "ZONE_FNS.push((x, z) => x > CAMP.x0", p
 rep("(x > 62 && x < 68 && z > 43 && z < 49) ? 'belltower' : (x > 68 && x < 86 && z > 41 && z < 51) ? 'church'", "(x > 61 && x < 68 && z > 46.5 && z < 53.5) ? 'belltower' : (x > 68 && x < 96 && z > 40 && z < 60 && (x > 76 || z > 43 && z < 57)) ? 'church'")
 for a, b in [("83.2, .3, 47.4, -PI / 2)", "87.9, .3, 46, -PI / 2)"), ("83.8, .3, 43.4, -PI / 2.6)", "87.6, .3, 43, -PI / 2.6)"), ("84.3, .3, 49.7, -PI / 2)", "87.6, .3, 56.4, -PI / 2)"),
              ("({ x: 83.2, y: .3, z: 47.4 })", "({ x: 87.9, y: .3, z: 46 })"), ("({ x: 83.8, y: .3, z: 43.4 })", "({ x: 87.6, y: .3, z: 43 })"), ("({ x: 84.3, y: .3, z: 49.7 })", "({ x: 87.6, y: .3, z: 56.4 })")]: rep(a, b)
+
+# ---- the militia cantonment moves north, behind the gardens and the knoll: everything built in its block is shifted by CAMP.dx, CAMP.dz
+rep("gate: [-131, -125], cx: -129, cz: -13 };",
+    "gate: [-131, -125], cx: -129, cz: -13, dx: 268, dz: -190 };\n"
+    "function campMark(){ return { n: scene.children.length, c: colliders.length, s: SURF.length, h: hotspots.length, a: ANCHORS.length, w: wallSegs.length, r: ROOFED.length, g: GROUND_FNS.length, zf: ZONE_FNS.length, sm: smokeSources.length, cn: CANNONS.length, mr: MAPROADS.length }; }\n"
+    "function campShift(m, sub){ const dx = CAMP.dx, dz = CAMP.dz, wrap = (L, i0) => { for (let i = i0; i < L.length; i++){ const f = L[i]; L[i] = (x, z, ...r) => f(x - dx, z - dz, ...r); } };\n"
+    "  for (const o of scene.children.slice(m.n)){ o.position.x += dx; o.position.z += dz; o.updateMatrixWorld(true); }\n"
+    "  for (const c of colliders.slice(m.c)){ c.x0 += dx; c.x1 += dx; c.z0 += dz; c.z1 += dz; }\n"
+    "  for (const s of SURF.slice(m.s)){ s.r = [s.r[0] + dx, s.r[1] + dx, s.r[2] + dz, s.r[3] + dz]; if (typeof s.h === 'function'){ const h = s.h; s.h = (x, z, ...r) => h(x - dx, z - dz, ...r); } }\n"
+    "  for (const h of hotspots.slice(m.h)) if (typeof h.x === 'number'){ h.x += dx; h.z += dz; }\n"
+    "  for (const a of ANCHORS.slice(m.a)){ a.x += dx; a.z += dz; }\n"
+    "  for (const w of wallSegs.slice(m.w)){ const ax = w.axis === 'x'; w.c += ax ? dz : dx; w.a += ax ? dx : dz; w.b += ax ? dx : dz; for (const o of w.ops) o.at += ax ? dx : dz; }\n"
+    "  for (const r of ROOFED.slice(m.r)){ r[0] += dx; r[1] += dx; r[2] += dz; r[3] += dz; }\n"
+    "  for (const r of MAPROADS.slice(m.mr)){ r[0] += dx; r[1] += dx; r[2] += dz; r[3] += dz; }\n"
+    "  for (const s of smokeSources.slice(m.sm)){ s[0] += dx; s[2] += dz; } for (const c of CANNONS.slice(m.cn)){ c.x += dx; c.z += dz; }\n"
+    "  wrap(GROUND_FNS, m.g); wrap(ZONE_FNS, m.zf); if (sub) return;\n"
+    "  for (const s of CAMP.switches) { s.x += dx; s.z += dz; }\n"
+    "  CAMP.x0 += dx; CAMP.x1 += dx; CAMP.z0 += dz; CAMP.z1 += dz; CAMP.gate = CAMP.gate.map(g => g + dx); CAMP.cx += dx; CAMP.cz += dz;\n"
+    "  roadP(CAMP.gate[0], 150, CAMP.z1 + 2.6, CAMP.z1 + 6.6); roadP(144, 150, CAMP.z1 + 2.6, -33); roadP(121, 150, -37, -33); }")
+rep("roadP(-131, -11, 16.5, 20.5); roadP(CAMP.gate[0]", "roadP(-131, -11, 16.5, 20.5); const CMK = campMark(); roadP(CAMP.gate[0]")
+rep("  for (let k = 0; k < 10; k++) sw(-40 - k * 5.5, 22.2);\n", "")
+rep("  hot(-62, 24, 'Willow Switches", "  campShift(CMK); for (let k = 0; k < 10; k++) sw(-40 - k * 5.5, 22.2);\n  hot(-62, 24, 'Willow Switches")
+rep("gd.home = { x: CAMP.gate[0] - 1 + j * 1.6, z: 17.8,", "gd.home = { x: CAMP.gate[0] - 1 + j * 1.6, z: CAMP.z1 + 3.8,")
+rep("path: [[-142, -22], [-116, -22], [-116, 0], [-142, 0]], head: 0 };", "path: [[-142, -22], [-116, -22], [-116, 0], [-142, 0]].map(p => [p[0] + CAMP.dx, p[1] + CAMP.dz]), head: 0 };")
+rep("fg.g.position.set(x, 0, z); fg.g.rotation.y = r; scene.add(fg.g); CAMPFOLK.push", "fg.g.position.set(x + CAMP.dx, 0, z + CAMP.dz); fg.g.rotation.y = r; scene.add(fg.g); CAMPFOLK.push")
+rep("COLONEL.g.position.set(-151.5, .4, -17)", "COLONEL.g.position.set(-151.5 + CAMP.dx, .4, -17 + CAMP.dz)")
+rep("hotspots.push({ x: -150.6, z: -17, y: .4,", "hotspots.push({ x: -150.6 + CAMP.dx, z: -17 + CAMP.dz, y: .4,")
+rep("{ name: 'The North Field', r: [150, 222, -230, -45],", "{ name: 'The North Field', r: [152, 222, -170, -45],")
+rep("const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47) ||", "const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47) || (x > 56 && x < 182 && z > -284 && z < -170) || (x > 141 && x < 153 && z > -178 && z < -30) ||")
+rep("&& (c.z1 < -87 || inFK(c.x0, c.z0)", "&& (c.z1 < -30 || inFK(c.x0, c.z0)")

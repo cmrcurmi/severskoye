@@ -67,6 +67,10 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 - Hotspots: `hotspots.push({x,z,y?,r,label,title,text,stats?,choices})`, or `hot(x,z,title,text,{r})`. Choices are `{label, fn, disabled?}`, rendered by `openNote` (digit keys 1–7 also choose).
 - `ANIM`: callbacks run every frame.
 
+### The cantonment
+- The militia camp is built at its old coordinates (west of the house) and then moved north by `CAMP.dx`, `CAMP.dz` (268, -190): `campMark()` before the block and `campShift(m)` after it move meshes, colliders, `SURF`, hotspots, lights, walls, roads, smoke, guns and the ground and zone functions added in between. army2's block does the same.
+- Anything placed at runtime from the old literal coordinates must add `CAMP.dx`/`CAMP.dz`. `CAMP`'s own fields already hold the new place.
+
 ### Merging at the house
 - `thin.js` merges the meshes of the house that stand still. A mesh or group there that moves, or is shown and hidden by itself, needs `userData.dynamic = true`, or it will stop moving. A group as a whole may still be moved.
 
