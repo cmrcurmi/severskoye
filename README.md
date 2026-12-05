@@ -18,6 +18,9 @@ Press M for the map. Most places on it can be travelled to at once.
 - **Between the armies:** farms, the Half-Way Inn, travellers, and three towns that you own and others run.
 - **The Stone:** a mountain in the north-west, with a prison on the top. There are two chains to climb.
 - **The spies:** Vranov, in the war room. Four tasks are played as the spy.
+- **Taverns:** the kabak, the traktir Under the Golden Eagle, the post station and the Half-Way Inn, where storytellers tell true episodes of Russian history if you stand them a drink. The house with green shutters is the brothel.
+- **The brotherhood:** in the grey cloak, talk to Stepan the carter outside the kabak, and he may send you to the old drying barn past the Lower End.
+- **The infirmary:** east of the house. Dr. Lindt heals the Count at once.
 
 ### Keys
 
@@ -30,6 +33,11 @@ Press M for the map. Most places on it can be travelled to at once.
 | Q or right click | guard |
 | X, C | fire or reload, change weapon |
 | H, B | mount or dismount, call the escort |
+| Space | jump (on horseback: clear a fence at a gallop) |
+| Z, O | hold or put away your gun (click to fire), open the gun case |
+| E at a field gun | lay it where you look, and fire |
+| P | put on or take off the grey cloak: nobody knows you in it |
+| 0 | the Book of Tales: the history the villagers have told you |
 | M | the map, and the list of your people |
 | in battle: G, X | follow the General’s advice, or refuse it |
 | U, K, G, J, L, N | battalion, war council, guard, household, ledger, seasons |
