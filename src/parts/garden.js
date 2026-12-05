@@ -30,7 +30,7 @@ const GDN = { fount: [] };
       flat(G0, x0 + .6, x1 - .6, z0 + .6, z1 - .6, .028); bx(STONE, 1, 1.1, 1, xc, 0, zc - 1.5); for (const q of [-1, 1]) flat(FLOW, xc + q * 2.6 - 1, xc + q * 2.6 + 1, zc - 3.4, zc + 3.4, .04);
       const st = statue({ coat: '#fff', legs: 'dark', long: '#fff' }, xc, 1.1, zc - 1.5, 0, 1.05); addCol(xc - .55, xc + .55, zc - 2.05, zc - .95, -3, 3); } }
   /* the front lawns: panels of turf in a frame of gravel, with borders of flowers and urns at the corners */
-  for (const [xa, xb, za, zb] of [[-42, -28, 19, 30], [-42, -28, 31.5, 42.5], [21, 43, 18.5, 27.4]]){ { if (!gdFree(xa - .5, xb + .5, za - .5, zb + .5)) continue;
+  for (const [xa, xb, za, zb] of [[-42, -28, 20, 30.5], [-42, -28, 32, 42.5], [21, 43, 18.5, 27.4]]){ { if (!gdFree(xa - .5, xb + .5, za - .5, zb + .5)) continue;
       flat(G0, xa, xb, za, za + 1); flat(G0, xa, xb, zb - 1, zb); flat(G0, xa, xa + 1, za + 1, zb - 1); flat(G0, xb - 1, xb, za + 1, zb - 1); flat(FLOW, xa + 1, xb - 1, za + 1, za + 2.2, .04); flat(FLOW, xa + 1, xb - 1, zb - 2.2, zb - 1, .04);
       for (const [x, z] of [[xa + .5, za + .5], [xb - .5, za + .5], [xa + .5, zb - .5], [xb - .5, zb - .5]]){ bx(STONE, .7, .8, .7, x, 0, z); cy(TRIM, .32, .2, .55, x, .8, z, 10); addCol(x - .4, x + .4, z - .4, z + .4, -3, 1.4); }
       const xc = (xa + xb) / 2, zc = (za + zb) / 2, c = new THREE.ConeGeometry(.9, 3.4, 10); c.translate(xc, 2.05, zc); YEW.push(c); cy(STONE, .7, .8, .35, xc, 0, zc, 10); addCol(xc - .6, xc + .6, zc - .6, zc + .6, -3, 3.6); } }
