@@ -19,13 +19,15 @@ function house(o){ const { x, z, ry = 0, w, d, h = 3.2, f = .16 } = o, c = Math.
   for (const q of [-1, 1]){ B(.1, 1.0, 1.1, glass, q * (w + .1), 1.1, 0, g); if (o.shutters){ for (const e of [-1, 1]) B(.08, 1.1, .55, o.shutters, q * (w + .16), 1.05, e * .85, g); for (const e of [-1, 1]) B(.55, 1.1, .08, o.shutters, q * (w * .62) + e * .85, 1.05, d + .16, g); } }
   const dr = B(1.4, 2.3, .08, M.doorWood, -.7, f, d + .5, g); dr.position.x = -.75; dr.rotation.y = 1.3;
   if (o.sign){ const tx = canvasTex(512, 128, (q, Wd, Hd) => { q.fillStyle = o.signBg || '#2c3c2c'; q.fillRect(0, 0, Wd, Hd); q.strokeStyle = '#c8a24a'; q.lineWidth = 8; q.strokeRect(8, 8, Wd - 16, Hd - 16); q.fillStyle = '#e8d49a'; q.font = '700 54px Georgia, serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(o.sign, Wd / 2, Hd / 2 + 3); }); plane(3.2, .8, mat('#ffffff', { map: tx, roughness: .8 }), 0, h + .5, d + .18, 0, g); }
+  const T2 = [];
+  if (!o.bare){
   /* inside: a counter at the back, shelves, barrels, tables and benches, a stove */
   B(w * 1.1, 1.05, .8, M.walnut, -w * .25, f, -d + 1.2, g); B(w * 1.1 + .2, .06, .95, M.darkwood, -w * .25, f + 1.05, -d + 1.2, g); col(-w * .25 - w * .55, -w * .25 + w * .55, -d + .8, -d + 1.6, 0, 1.2);
   for (let r2 = 0; r2 < 2; r2++){ B(w * 1.1, .05, .35, M.darkwood, -w * .25, 1.3 + r2 * .55, -d + .35, g); for (let k = 0; k < 9; k++) cyl(.05, .06, .26, k % 3 ? (M.glassG || (M.glassG = mat('#3a5a3a', { roughness: .2 }))) : M.silver, -w * .25 - w * .5 + k * w * .125, 1.35 + r2 * .55, -d + .35, g, 7); }
   for (let k = 0; k < 3; k++){ const b2 = rod(.4, .95, M.walnut, w * .45 + k * .9 - .9, f + .42, -d + .7, g, 'z', 12); }
-  const T2 = [];
   for (const [tx2, tz] of o.tables || [[-w * .45, d * .25], [w * .45, d * .25], [0, d * .7 - .4]]){ B(1.6, .75, .9, M.walnut, tx2, f, tz, g); B(1.6, .06, .95, M.darkwood, tx2, f + .75, tz, g); for (const q of [-1, 1]) B(1.6, .45, .3, M.darkwood, tx2, f, tz + q * .78, g); col(tx2 - .8, tx2 + .8, tz - .5, tz + .5, 0, 1); for (const q of [-1, 1]) col(tx2 - .8, tx2 + .8, tz + q * .78 - .15, tz + q * .78 + .15, 0, .5); T2.push(W(tx2, tz)); cyl(.05, .06, .2, M.silver, tx2 - .3, f + .81, tz, g, 7); cyl(.12, .08, .14, mat('#7a5a3a', { roughness: .6 }), tx2 + .3, f + .81, tz + .1, g, 9); }
   B(1.3, 2.4, 1.3, mat('#d8d0bc', { roughness: .9 }), w - 1, f, -d + 1, g, true); col(w - 1.65, w - .35, -d + .35, -d + 1.65, 0, 2.6); { const p = W(w - 1, -d + 1); smokeSources.push([p[0], h + 2.6, p[1]]); B(.7, 1.6, .7, M.brick || mat('#8a4a34', { roughness: 1 }), w - 1, h + .3, -d + 1, g, true); }
+  }
   if (o.extra) o.extra(g, W, col);
   mergeDeep(g);
   for (const [lx, lz] of [[-w * .4, 0], [w * .4, 0]]){ const p = W(lx, lz); pointLight(p[0], 2.6, p[1], .9, 11, '#ffb060'); }
