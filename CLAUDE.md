@@ -15,7 +15,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `thin`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -23,7 +23,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 ### Scene helpers
 - Primitives: `B(w,h,d,mat,x,y,z,parent,cast)`, `cyl(rt,rb,h,mat,x,y,z,parent,seg)`, `sph`, `plane(w,h,mat,x,y,z,ry,parent)`, `rod`, `prism(w,h,len,mat)`, `grp(x,z,ry,y)`, `column(...)`.
 - Materials and textures: `mat(color,opts)`, `LIN(hex)` (returns a linear `THREE.Color`), `canvasTex`, `worldUV`, and the shared materials `M.*` and `PMAT.*`.
-- **Draw calls are the main performance cost** (about 5,800 at the front of the house).
+- **Draw calls are the main performance cost** (about 2,000 at the front of the house; it was 7,600 before `thin.js`).
   - Merge static geometry with `mergeGeos(list)`, `mergeDeep(group)` or `mergeStatic(firstChildIndex)`.
   - Use instancing for crowds (`Crowd`, `Herd`).
   - `mergeStatic` only merges plain meshes that are direct children of the scene. To protect a mesh from merging, set `userData.dynamic = true` (it is animated) or `userData.keep = true`.
@@ -66,6 +66,9 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 - Hotspots: `hotspots.push({x,z,y?,r,label,title,text,stats?,choices})`, or `hot(x,z,title,text,{r})`. Choices are `{label, fn, disabled?}`, rendered by `openNote` (digit keys 1–7 also choose).
 - `ANIM`: callbacks run every frame.
 
+### Merging at the house
+- `thin.js` merges the meshes of the house that stand still. A mesh or group there that moves, or is shown and hidden by itself, needs `userData.dynamic = true`, or it will stop moving. A group as a whole may still be moved.
+
 ### Extending existing functions
 Wrap them:
 
@@ -80,6 +83,8 @@ Wrap them:
 ## State
 
 - The game state `G` is saved to localStorage under `severskoye-1813-v1` (the 1812 version's `severskoye-estate-v3` is left alone). Day 0 is Saturday, 5 April 1813, Old Style. One day of game time is 75 seconds, and `rollover()` runs once per game day.
+- An `ensureX()` must fill in missing fields of the object that is there (`fillIn`), never make a new object: callers keep references to it, and their changes would be lost.
+- While the player is a spy (`SPYM.on`), the Count's arms and health are in `G.spy.miss`; `spyBack()` or loading the game puts them back. Anything new the Count can call for must be refused then (see the end of `spies.js`) and while `G.captive`.
 - State added after launch is created lazily so old saves still load: `ensureArmy`, `ensureOutlaw`, `ensureWar`, `ensureDef`, `G.qtr`, `G.mine`, `G.fam`. These are re-run through the `applyWorld` wrapper.
 - The campaign is `G.inv` (`ensureInv`): `ph` goes muster, approach, siege, assault, then won, or occupied and then won or lost. `FINALE()` is the old last event, called by `campWon`.
 - Seasons: `G.seasonSel` is `'auto'` or a season name, applied by `applySeason()`.
@@ -124,6 +129,12 @@ Wrap them:
 | nature | grass, flowers, bushes and boulders laid round the Count (`Scatter`; `bare(x, z)` says where nothing grows), the water (`WATERS`, `waterAt`, `WATERM`), wading and wetness (`G.wet`, `fireNear`) |
 | estate | the Grand Ballroom (`BR`), a ball in progress (`BALL`, `ballStart`, `waltz`), the guests (`LADIES`, `GUESTS`, `G.lov`, `G.soc`), the Great Cascade (`CASC`), the maze; `PADS` are level plots that relief.js reads |
 | camps | the armies behind the three enemy camps (`CANT`, bounds `ANX` in world0): tents, guns, companies of 100 that aim and fire by volleys when the camp is alarmed (`CAMPS[k].ann`) |
+| towns | three towns the Count owns and others run (`TOWNS` in world0, `TWN`, `G.twn`): agents, books, evidence, petitions, riots; `fillIn(obj, defaults)` |
+| church2 | corruption with the church (`G.chu`): the archimandrite, registers, relics, sermons, the Synod |
+| family | the Garden Pavilion (`PVL`), affairs and marriage (`G.lov[id].st` 0 acquaintance, 1 letters, 2 in the pavilion, 3 wife), the family out of doors (`FMW`) |
+| prison | the Stone (`MTN` in world0, its grid in factions): the spiral path, the two chains (`CLIMBS`, `CLM`), the prison (`PRS`, `G.prison`); `sendUp({name, why, look, grave})` sends anyone there |
+| spies | the Black Cabinet (`G.spy`, Vranov in the war room, key I), agents who can be bought (`dbl` is hidden), four tasks (`TASKS`) played as the agent (`SPYM`) |
+| thin | fewer draw calls at the house, the ballroom and the armoury: merges what stands still, hides small indoor things from far off (`ROOMS`, with layers) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
 ## Fighting in the world
@@ -135,6 +146,7 @@ Wrap them:
 
 ## Dealing with people in the street
 
+- People who always stand somewhere are entries in `CAST` (`street.js`): `{id, kind, name, x, z, rot, look, o}`, with `o.ops(a)`, `o.up` (height above the ground), and `o.deep` for people below ground.
 - Do not open a note for something the Count could do with his hands. Give the person `ops`: a function returning `[[label, fn], ...]` for the number keys, shown in `#acts`.
 - An actor is made with `mkActor({kind, name, look, x, z, pose, brain, ops, crime, grave, far})`. `promote(T)` turns anyone in a crowd into one, and `dropActor` puts him back.
 - Anything that takes time is a generator run with `actRun`; it yields seconds, or a test to wait for (given up after 45 s).
@@ -165,7 +177,7 @@ prepare(), reset(), brief(), opening, setup({P,E,...}), ai(), check(...), end(..
 
 ## Content guidelines
 
-The game is an alternate 1813: Napoleon wintered in Smolensk and marches on Kaluga. Everything up to the winter of 1812 happened as in history, and places, dress and manners stay accurate. Kaluga has no mountains, only rolling hills.
+The game is an alternate 1813: Napoleon wintered in Smolensk and marches on Kaluga. Everything up to the winter of 1812 happened as in history, and places, dress and manners stay accurate. Kaluga has no mountains, only rolling hills; the user asked for one exception, the Stone in the north-west.
 
 - The user has decided that violence is shown in the world, with some blood: fights, arrests, beatings, floggings and executions play out, with blood on clothes and ground. There is no dismemberment in close-up, and children are never its target.
 - No romantic or sexual content between the lord and serfs, because serfs could not consent.

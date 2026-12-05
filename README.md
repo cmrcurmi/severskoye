@@ -9,6 +9,16 @@ It is a single web page built on three.js r128, loaded from a CDN. There is no b
 - **Locally:** open `index.html` in Chrome. If the browser blocks anything when opened from a file, serve the folder instead: `python3 -m http.server 8000` and visit http://localhost:8000.
 - **Online:** turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, folder `/`). The game is then at `https://<your-user>.github.io/<repo>/`.
 
+### Where things are
+
+Press M for the map. Most places on it can be travelled to at once.
+
+- **The house and grounds:** the Grand Ballroom west of the house, the Great Armoury beyond it, the cascade, the maze and the Garden Pavilion behind.
+- **The army:** the great fortress with its brigade, the General's school at the drill ground, the headquarters and the war room under it.
+- **Between the armies:** farms, the Half-Way Inn, travellers, and three towns that you own and others run.
+- **The Stone:** a mountain in the north-west, with a prison on the top. There are two chains to climb.
+- **The spies:** Vranov, in the war room. Four tasks are played as the spy.
+
 ### Keys
 
 | key | what it does |
@@ -24,6 +34,9 @@ It is a single web page built on three.js r128, loaded from a CDN. There is no b
 | in battle: G, X | follow the General’s advice, or refuse it |
 | U, K, G, J, L, N | battalion, war council, guard, household, ledger, seasons |
 | T, Y | pocket telescope, summon the village |
+| I | the Black Cabinet: what your spies have sent |
+| on a chain: W, S, Space | climb, go down, hold on when the wind comes |
+| as a spy: 1 to 3 | answer the sentry |
 
 ## How the code is organised
 
