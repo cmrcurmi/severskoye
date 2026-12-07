@@ -38,15 +38,15 @@ hotspots.push({ x: QTR.elder.x - .8, z: QTR.elder.z, r: 2.4, label: 'Speak with'
     G.qtr.mood = clamp(G.qtr.mood + ((avg + 8) - G.qtr.mood) * .1, 0, 100);
     if (G.day % 7 === 0){ const pay = QTR.houses.length * .45 * (G.qtr.raised ? 1.33 : 1) * (G.qtr.mood > 40 ? 1 : .6); G.treasury += pay; G.qtr.paid += pay; logE(`The elder of the New Quarter brings the week’s obrok to the estate office: ${fmt(pay)}.`, true); } }; }
 /* the crowds: villagers on the streets of Severskoye and the New Quarter */
-const FOLK = { crowd: new Crowd(isTouch ? 150 : 260, {}), list: [] };
+const FOLK = { crowd: new Crowd(isTouch ? 110 : 185, {}), list: [] };
 { const COATS = ['#6a5a40', '#5a4a38', '#7a6a50', '#4a3a2a', '#8a7a5a', '#3a3a44', '#6a3a2a', '#5a5a4a'], SKIRT = ['#8a2a2a', '#2a4a6a', '#6a4a2a', '#4a2a4a', '#7a5a2a'];
-  const STREETS = [[[SX, -20], [SX, 104]], [[EX0, ENDS[0].z], [EX1, ENDS[0].z]], [[EX0, ENDS[1].z], [EX1, ENDS[1].z]], [[QTR.x0 + 4, QTR.main], [218, QTR.main]], [[QTR.cross[0], 136], [QTR.cross[0], 230]], [[QTR.cross[1], 136], [QTR.cross[1], 230]], [[64, 31], [96, 31]], [[SX - 4, 128], [222, 128]]];
-  const W = [18, 9, 9, 22, 10, 10, 6, 8], tot = W.reduce((a, b) => a + b, 0);
+  const STREETS = [[[SX, -20], [SX, 104]], [[EX0, ENDS[0].z], [EX1, ENDS[0].z]], [[EX0, ENDS[1].z], [EX1, ENDS[1].z]], [[QTR.x0 + 4, QTR.main], [218, QTR.main]], [[QTR.cross[0], 136], [QTR.cross[0], 230]], [[QTR.cross[1], 136], [QTR.cross[1], 230]], [[64, 31], [96, 31]], [[SX - 4, 128], [222, 128]], [[0, 100], [0, 164]]];
+  const W = [18, 9, 9, 22, 10, 10, 6, 8, 16], tot = W.reduce((a, b) => a + b, 0);
   for (let k = 0; k < FOLK.crowd.max; k++){ let r = rnd() * tot, s = 0; while (r > W[s]) r -= W[s++]; const [a, b] = STREETS[s], u = rnd(), fem = rnd() < .45;
     const i = FOLK.crowd.add(fem ? pick(SKIRT) : pick(COATS), fem ? '#2a2420' : '#d2c9b6', fem ? pick(['#b8302a', '#d8c070', '#e8e0d0', '#3a5a8a']) : pick(['#3a3028', '#4e3c2e', '#2a2a2a']));
     const q = FOLK.crowd.p[i], side = (rnd() - .5) * 5; q.x = a[0] + (b[0] - a[0]) * u + (a[1] === b[1] ? 0 : side); q.z = a[1] + (b[1] - a[1]) * u + (a[1] === b[1] ? side : 0);
     FOLK.list.push({ q, s, a, b, u, dir: rnd() < .5 ? 1 : -1, sp: R(.7, 1.3), stop: rnd() * 8, side, flee: 0, fem, react: R(.5, 1.6) }); }
-  ANIM.push(dt => { if (BATTLE.on){ FOLK.crowd.setVisible(false); return; } const near = px > 20 && px < 260 && pz > -60 && pz < 260; FOLK.crowd.setVisible(near && !CINE.on); if (!near || CINE.on) return;
+  ANIM.push(dt => { if (BATTLE.on){ FOLK.crowd.setVisible(false); return; } const near = px > -40 && px < 260 && pz > -60 && pz < 260; FOLK.crowd.setVisible(near && !CINE.on); if (!near || CINE.on) return;
     const drawn = SABRE.drawn;
     for (const f of FOLK.list){ const q = f.q; if (f.down || f.away) continue; const dx = q.x - px, dz = q.z - pz, d = Math.hypot(dx, dz);
       if (drawn && d < 9 && f.flee <= 0){ f.seen = (f.seen || 0) + dt; if (f.seen > f.react){ f.flee = 4; f.fx = dx / (d || 1); f.fz = dz / (d || 1); f.seen = 0; } } else if (!drawn) f.seen = 0;
