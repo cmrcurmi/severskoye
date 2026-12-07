@@ -137,3 +137,5 @@ rep("&& (c.z1 < -87 || inFK(c.x0, c.z0)", "&& (c.z1 < -30 || inFK(c.x0, c.z0)")
 # the telescope: the fog is not pulled back in every frame while the glass is up, the tower glass uses scopeOn, and WASD turns the glass rather than dropping it
 rep("const top = feetY > 15; const far = top ? 480 : 260; if (scene.fog.far !== far){", "const top = feetY > 15; const far = top ? 480 : 260; if (!SCOPE.on && scene.fog.far !== far){")
 rep("SCOPE.on = true; camera.fov = 14; camera.updateProjectionMatrix();", "scopeOn(true); SCOPE.fov = 14;")
+# the sky is drawn first and never hides anything: it is a 500 m sphere, and the glass sees further than that
+rep("const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); sky.userData.dynamic = true; scene.add(sky);", "const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); sky.userData.dynamic = true; skyMat.depthTest = false; sky.renderOrder = -1000; scene.add(sky);")

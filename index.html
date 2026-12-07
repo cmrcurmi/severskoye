@@ -581,7 +581,7 @@ const skyMat = new THREE.ShaderMaterial({
       col += vec3(1.0,0.55,0.25) * pow(s, 6.0) * 0.45 * glow + vec3(1.0,0.75,0.45) * pow(s, 60.0) * 0.5 + vec3(1.0,0.9,0.7) * pow(s, 900.0) * 2.5;
       gl_FragColor = vec4(col, 1.0); }`
 });
-const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); sky.userData.dynamic = true; scene.add(sky);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); sky.userData.dynamic = true; skyMat.depthTest = false; sky.renderOrder = -1000; scene.add(sky);
 {
   const pm = new THREE.PMREMGenerator(renderer); const envScene = new THREE.Scene();
   const eg = new THREE.SphereGeometry(50, 32, 16), ep = eg.attributes.position, ec = new Float32Array(ep.count * 3);
