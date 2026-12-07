@@ -6805,6 +6805,10 @@ ANIM.push(dt => { const D = CB.dying; if (!D) return; D.t += dt; const t = D.t; 
   if (t > 3.3){ CB.dying = null; camera.rotation.z = 0; DIE.style.opacity = 0; CB.inv = 3; D.cb(); setTimeout(() => { DIEB.style.opacity = 0; }, 400); } });
 { const _ro = rollover; rollover = function(){ _ro(); const b = G.body; if (b.hp < 100){ b.hp = Math.min(100, b.hp + (b.hp < 35 ? 12 : 20)); if (b.hp >= 100) toast('Your wounds have closed.'); } }; }
 { const _tb = timeBusy; timeBusy = function(){ return CB.on || _tb(); }; }
+/* wounds mend by themselves: after half a minute without a fresh hurt the Count gets his strength back, about a point every two seconds */
+CB.calmT = 99;
+{ const _hm = hurtMe; hurtMe = function(d, how, from){ CB.calmT = 0; return _hm(d, how, from); }; }
+ANIM.push(dt => { const b = G.body; if (!started || !b || b.hp <= 0 || b.hp >= 100 || gamePaused() || G.captive && G.captive.leg) return; CB.calmT += dt; if (CB.calmT < 30) return; const was = b.hp; b.hp = Math.min(100, b.hp + dt * (BATTLE.on ? .25 : .55)); if (was < 100 && b.hp >= 100) toast('You have your breath and your strength back.'); });
 
 /* ------------------------------------------------------------------ the mounted escort: Cossacks of the Count's sotnia, who ride with him and fight beside him. B calls them or sends them home */
 const ESC = { r: [], on: false, stuck: 0 };
@@ -8599,7 +8603,7 @@ try { applyOwn(); } catch (e) {}
 /* the Count is a target like any other man: the enemy goes for him when he is near, a ball can find him, and if his escort is cut down round him he is taken */
 const LFAC = { french: 'french', poles: 'poles', fort: 'wolf', def: 'wolf', defN: 'french', defE: 'poles', cd_french: 'french', cd_poles: 'poles', cd_wolf: 'wolf', rt0: 'wolf', rt1: 'french', rt2: 'poles' };
 const lordSafe = () => !BATTLE.on || BATTLE.over || BATTLE.fin || FLD.school || BATTLE.exercise;
-{ const _h = bHit; bHit = function(u, n, from, tag){ const r = _h(u, n, from, tag); if (u === BATTLE.lord && n > 0 && !lordSafe()){ const dmg = Math.min(30, n * (BATTLE.body ? 6 : 3)); G.body.hp = Math.max(5, G.body.hp - dmg); if (BATTLE.body){ CB.flash = .9; thud(0, 1); } if (G.body.hp < 40 && !BATTLE.lordWounded){ BATTLE.lordWounded = true; bSay('The Count is hit, and hurt. He sways in the saddle.', true); } } return r; }; }
+{ const _h = bHit; bHit = function(u, n, from, tag){ const r = _h(u, n, from, tag); if (u === BATTLE.lord && n > 0 && !lordSafe()){ const dmg = Math.min(30, n * (BATTLE.body ? 6 : 3)); G.body.hp = Math.max(5, G.body.hp - dmg); CB.calmT = 0; if (BATTLE.body){ CB.flash = .9; thud(0, 1); } if (G.body.hp < 40 && !BATTLE.lordWounded){ BATTLE.lordWounded = true; bSay('The Count is hit, and hurt. He sways in the saddle.', true); } } return r; }; }
 { let w = 0, near = 0; const _bs = bStep; bStep = function(dt){ _bs(dt); const L = BATTLE.lord; if (lordSafe() || !L || !isUp(L)) { near = 0; return; } w -= dt;
     const E = BATTLE.units.filter(u => u.side === 'E' && isUp(u) && u.state !== 'rout'), esc = aliveN(L) - 1;
     if (w <= 0){ w = 1.5; for (const u of E){ if (u.T.gun || u.wallT) continue; const d = Math.hypot(u.cx - L.cx, u.cz - L.cz), cur = u.target && isUp(u.target) ? Math.hypot(u.target.cx - u.cx, u.target.cz - u.cz) : 1e9; if (FLD.fort && inFort(u.cx, u.cz) !== inFort(L.cx, L.cz)) continue; if (d < (u.T.horse ? 110 : 55) && (d < cur * .8 || esc < 3) && u.target !== L){ bOrderAttack(u, L, u.T.horse); if (d < 60) bSay(`${u.name} ${u.T.horse ? 'wheels and comes for' : 'turns towards'} the Count!`); } } }
@@ -9008,6 +9012,9 @@ RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
   const gid = raw.map((_, i) => i), root = i => { while (gid[i] !== i) i = gid[i]; return i; };
   for (let i = 0; i < raw.length; i++) for (let j = 0; j < i; j++){ const a = raw[i], b = raw[j]; if (a[0] < b[1] + 1 && a[1] > b[0] - 1 && a[2] < b[3] + 1 && a[3] > b[2] - 1) gid[root(i)] = root(j); }
   const sum = {}; raw.forEach((r, i) => { const k = root(i), A = (r[1] - r[0]) * (r[3] - r[2]), s = sum[k] = sum[k] || [0, 0]; s[0] += A * natural((r[0] + r[1]) / 2, (r[2] + r[3]) / 2); s[1] += A; });
+  /* a plot close under the ridge stands nearly as high as the ridge, so no wall of earth stands between them */
+  { const rr = (a, b) => Math.hypot(Math.max(a[0] - b[1], b[0] - a[1], 0), Math.max(a[2] - b[3], b[2] - a[3], 0)), dg = {}; raw.forEach((r, i) => { const k = root(i), q = Math.min(...ridge.map(g => rr(r, g))); dg[k] = Math.min(dg[k] ?? 1e9, q); });
+    for (const k in dg){ const lo = H - .4 * dg[k]; if (sum[k][0] / sum[k][1] < lo) sum[k][0] = lo * sum[k][1]; } }
   RELIEF.pads = raw.map((r, i) => ({ r, h: sum[root(i)][0] / sum[root(i)][1] }));
   const h = new Float32Array(nx * nz), M0 = 6;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) h[j * nx + i] = natural(x0 + i, z0 + j);
@@ -9019,6 +9026,8 @@ RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
   /* banks between one level and the next are eased, the plots and the ridge staying as they are */
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (i < 2 || j < 2 || i > nx - 3 || j > nz - 3 || ridge.some(r => rd(r, x0 + i, z0 + j) < 1e-6)) near[j * nx + i] = 2;
   for (let n = 0; n < 240; n++) for (let j = 2; j < nz - 2; j++) for (let i = 2; i < nx - 2; i++){ const k = j * nx + i; if (near[k] > 1.5) continue; const a = h[k - 1], b = h[k + 1], c = h[k - nx], d = h[k + nx]; if (Math.max(Math.abs(h[k] - a), Math.abs(h[k] - b), Math.abs(h[k] - c), Math.abs(h[k] - d)) > .17) h[k] = (a + b + c + d) / 4; }
+  /* and no bank anywhere steeper than a man can walk: each free cell is kept within reach of its neighbours */
+  for (let n = 0; n < 160; n++) for (let j = 2; j < nz - 2; j++) for (let i = 2; i < nx - 2; i++){ const k = j * nx + i; if (near[k] > 1.5) continue; const a = h[k - 1], b = h[k + 1], c = h[k - nx], d = h[k + nx], lo = Math.max(a, b, c, d) - .42, hi = Math.min(a, b, c, d) + .42; h[k] = lo > hi ? (lo + hi) / 2 : clamp(h[k], lo, hi); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (i < 2 || j < 2 || i > nx - 3 || j > nz - 3) h[j * nx + i] = 0;
   RELIEF.h = h;
   /* the same grid for the graphics card: height, and the two slopes */

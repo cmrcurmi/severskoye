@@ -23,6 +23,9 @@ RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
   const gid = raw.map((_, i) => i), root = i => { while (gid[i] !== i) i = gid[i]; return i; };
   for (let i = 0; i < raw.length; i++) for (let j = 0; j < i; j++){ const a = raw[i], b = raw[j]; if (a[0] < b[1] + 1 && a[1] > b[0] - 1 && a[2] < b[3] + 1 && a[3] > b[2] - 1) gid[root(i)] = root(j); }
   const sum = {}; raw.forEach((r, i) => { const k = root(i), A = (r[1] - r[0]) * (r[3] - r[2]), s = sum[k] = sum[k] || [0, 0]; s[0] += A * natural((r[0] + r[1]) / 2, (r[2] + r[3]) / 2); s[1] += A; });
+  /* a plot close under the ridge stands nearly as high as the ridge, so no wall of earth stands between them */
+  { const rr = (a, b) => Math.hypot(Math.max(a[0] - b[1], b[0] - a[1], 0), Math.max(a[2] - b[3], b[2] - a[3], 0)), dg = {}; raw.forEach((r, i) => { const k = root(i), q = Math.min(...ridge.map(g => rr(r, g))); dg[k] = Math.min(dg[k] ?? 1e9, q); });
+    for (const k in dg){ const lo = H - .4 * dg[k]; if (sum[k][0] / sum[k][1] < lo) sum[k][0] = lo * sum[k][1]; } }
   RELIEF.pads = raw.map((r, i) => ({ r, h: sum[root(i)][0] / sum[root(i)][1] }));
   const h = new Float32Array(nx * nz), M0 = 6;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) h[j * nx + i] = natural(x0 + i, z0 + j);
@@ -34,6 +37,8 @@ RELIEF.nx = RELIEF.x1 - RELIEF.x0 + 1; RELIEF.nz = RELIEF.z1 - RELIEF.z0 + 1;
   /* banks between one level and the next are eased, the plots and the ridge staying as they are */
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (i < 2 || j < 2 || i > nx - 3 || j > nz - 3 || ridge.some(r => rd(r, x0 + i, z0 + j) < 1e-6)) near[j * nx + i] = 2;
   for (let n = 0; n < 240; n++) for (let j = 2; j < nz - 2; j++) for (let i = 2; i < nx - 2; i++){ const k = j * nx + i; if (near[k] > 1.5) continue; const a = h[k - 1], b = h[k + 1], c = h[k - nx], d = h[k + nx]; if (Math.max(Math.abs(h[k] - a), Math.abs(h[k] - b), Math.abs(h[k] - c), Math.abs(h[k] - d)) > .17) h[k] = (a + b + c + d) / 4; }
+  /* and no bank anywhere steeper than a man can walk: each free cell is kept within reach of its neighbours */
+  for (let n = 0; n < 160; n++) for (let j = 2; j < nz - 2; j++) for (let i = 2; i < nx - 2; i++){ const k = j * nx + i; if (near[k] > 1.5) continue; const a = h[k - 1], b = h[k + 1], c = h[k - nx], d = h[k + nx], lo = Math.max(a, b, c, d) - .42, hi = Math.min(a, b, c, d) + .42; h[k] = lo > hi ? (lo + hi) / 2 : clamp(h[k], lo, hi); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (i < 2 || j < 2 || i > nx - 3 || j > nz - 3) h[j * nx + i] = 0;
   RELIEF.h = h;
   /* the same grid for the graphics card: height, and the two slopes */

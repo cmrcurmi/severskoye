@@ -242,3 +242,7 @@ ANIM.push(dt => { const D = CB.dying; if (!D) return; D.t += dt; const t = D.t; 
   if (t > 3.3){ CB.dying = null; camera.rotation.z = 0; DIE.style.opacity = 0; CB.inv = 3; D.cb(); setTimeout(() => { DIEB.style.opacity = 0; }, 400); } });
 { const _ro = rollover; rollover = function(){ _ro(); const b = G.body; if (b.hp < 100){ b.hp = Math.min(100, b.hp + (b.hp < 35 ? 12 : 20)); if (b.hp >= 100) toast('Your wounds have closed.'); } }; }
 { const _tb = timeBusy; timeBusy = function(){ return CB.on || _tb(); }; }
+/* wounds mend by themselves: after half a minute without a fresh hurt the Count gets his strength back, about a point every two seconds */
+CB.calmT = 99;
+{ const _hm = hurtMe; hurtMe = function(d, how, from){ CB.calmT = 0; return _hm(d, how, from); }; }
+ANIM.push(dt => { const b = G.body; if (!started || !b || b.hp <= 0 || b.hp >= 100 || gamePaused() || G.captive && G.captive.leg) return; CB.calmT += dt; if (CB.calmT < 30) return; const was = b.hp; b.hp = Math.min(100, b.hp + dt * (BATTLE.on ? .25 : .55)); if (was < 100 && b.hp >= 100) toast('You have your breath and your strength back.'); });
