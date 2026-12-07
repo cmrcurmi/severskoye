@@ -133,3 +133,7 @@ rep("hotspots.push({ x: -150.6, z: -17, y: .4,", "hotspots.push({ x: -150.6 + CA
 rep("{ name: 'The North Field', r: [150, 222, -230, -45],", "{ name: 'The North Field', r: [152, 222, -170, -45],")
 rep("const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47) ||", "const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47) || (x > 56 && x < 182 && z > -284 && z < -170) || (x > 141 && x < 153 && z > -178 && z < -30) ||")
 rep("&& (c.z1 < -87 || inFK(c.x0, c.z0)", "&& (c.z1 < -30 || inFK(c.x0, c.z0)")
+
+# the telescope: the fog is not pulled back in every frame while the glass is up, the tower glass uses scopeOn, and WASD turns the glass rather than dropping it
+rep("const top = feetY > 15; const far = top ? 480 : 260; if (scene.fog.far !== far){", "const top = feetY > 15; const far = top ? 480 : 260; if (!SCOPE.on && scene.fog.far !== far){")
+rep("SCOPE.on = true; camera.fov = 14; camera.updateProjectionMatrix();", "scopeOn(true); SCOPE.fov = 14;")
