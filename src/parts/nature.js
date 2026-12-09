@@ -4,7 +4,7 @@ const NAT = { T: { value: 0 }, P: { value: new THREE.Vector2() }, list: [] };
 const hash2 = (a, b, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const meadow = (x, z) => .5 + .25 * Math.sin(x * .043 + 1.7 * Math.sin(z * .021)) + .25 * Math.sin(z * .057 + 1.3 * Math.sin(x * .031) + 2);
 /* waters: how deep it is at a point, and at what height the surface lies */
-const WATERS = [{ n: 'the garden pond', x: 0, z: -50, a: 14, b: 10, y: .04, deep: .95 }, { n: 'the village pond', x: 186, z: 52.5, a: 14.4, b: 9, y: .03, deep: .85 }];
+const WATERS = [{ n: 'the garden pond', x: 0, z: -50, a: 14, b: 10, y: .04, deep: .95 }, { n: 'the village pond', x: 186, z: 52.5, a: 14.4, b: 9, y: .03, deep: .85 }, { n: 'the spring pool below the White Caves', x: 248, z: -447, a: 6.5, b: 4.2, y: .03, deep: .7 }];
 const frozen = () => SEASON.cur === 'winter';
 function waterAt(x, z){ if (frozen()) return null; for (const w of WATERS){ const d = ((x - w.x) / w.a) ** 2 + ((z - w.z) / w.b) ** 2; if (d < 1) return { d: w.deep * Math.min(1, (1 - Math.sqrt(d)) * 2.6), y: w.y, n: w.n }; }
   if (x > BFLD.x0 - 24 && x < BFLD.x1 + 24){ const r = bfRiverD(x, z); if (r < 6.4){ const f = Math.abs(x - BFLD.fordX) < 13; return { d: (f ? .42 : 1.12) * Math.min(1, (6.4 - r) / 3.2), y: ICE_Y, n: f ? 'the ford' : 'the Ugra', run: true }; } } return null; }
