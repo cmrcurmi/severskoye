@@ -225,6 +225,12 @@ function ensureCity(){ return G.city = fillIn(G.city || {}, { endow: 0, ditch: 0
   ZONES.boulevard = ['The Boulevard', 'A promenade under limes south of the Dvor, where the town walks on Sundays to be seen: the merchants’ wives in Moscow bonnets, clerks in borrowed gloves, and officers of the militia, who are looked at most.'];
   ZONE_FNS.unshift((x, z, y) => y > -1 && x > -43 && x < 43 && z > 191.5 && z < 222 ? 'boulevard' : null);
   PLACES.push({ n: 'The Boulevard', x: 0, z: 197, k: 'e', go: null, to: [-44, 197, -PI / 2, 0], t: () => 'The promenade under the limes south of the Dvor, and the merchants’ houses.' }); }
+
+/* ---- the wooden town: boardwalks along the New Quarter's streets, as in every wooden town of Russia, so that people walk on planks and not in the grass ---- */
+{ const pl = mat('#ffffff', { map: T.plankMid, roughness: .9, color: '#a08060' }), seg = (x0, x1, z0, z1) => { if (cityFree(x0, x1, z0, z1)) CITYB.flat(pl, x0, x1, z0, z1, .14, 2); };
+  for (let x = 42; x < 220; x += 4) for (const [z0, z1] of [[180.4, 181.8], [188.2, 189.6]]){ if ([QTR.cross[0], QTR.cross[1]].some(c => Math.abs(x + 2 - c) < 6)) continue; seg(x, x + 4, z0, z1); }
+  for (const c of QTR.cross) for (let z = 134; z < 230; z += 4){ if (z + 4 > 179 && z < 191) continue; seg(c - 4.6, c - 3.2, z, z + 4); seg(c + 3.2, c + 4.6, z, z + 4); }
+  for (let x = 40; x < 222; x += 4) seg(x, x + 4, 125.6, 127); }
 CITYB.finish();
 /* nothing grows on a street, a square or a walk */
 { const _b = bare; bare = function(x, z, r){ for (const q of CITY.paved) if (x > q[0] - .4 && x < q[1] + .4 && z > q[2] - .4 && z < q[3] + .4) return true; return _b(x, z, r); }; }
