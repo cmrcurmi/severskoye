@@ -74,7 +74,7 @@ vec3 landAt(vec3 w){ if (w.y < -1.2 && w.x > ${F1(deep[0])} && w.x < ${F1(deep[1
       .replace('#include <project_vertex>', '#include <project_vertex>\nmvPosition.xyz += landUp * landV.x;\ngl_Position = projectionMatrix * mvPosition;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP )\nworldPosition.y += landV.x;\n#endif');
     sh.vertexShader = decl + v; };
-  THREE.Material.prototype.onBeforeCompile = function(sh){ weave(sh, false); };
+  THREE.Material.prototype.onBeforeCompile = function(sh){ weave(sh, false); if (typeof WXHOOK === 'function') WXHOOK(this, sh); /* weather.js: cloud shadows and the wear of surfaces */ };
   for (const o of BFLD.hills) o.material.onBeforeCompile = function(){ /* the horizon keeps its own level */ };
   const held = new Map(); [SABRE.g, ...(typeof VGUN === 'object' ? Object.values(VGUN) : []), ...(typeof CB === 'object' && CB.targe ? [CB.targe] : [])].forEach(r => r.traverse(o => { if (!o.isMesh) return; if (!held.has(o.material)){ const m = o.material.clone(); m.onBeforeCompile = function(sh){ weave(sh, true); /* in the hand */ }; held.set(o.material, m); } o.material = held.get(o.material); }));
   /* what is off the screen is judged by where it is drawn */
