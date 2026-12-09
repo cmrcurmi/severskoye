@@ -23,6 +23,8 @@ Press M for the map. Most places on it can be travelled to at once.
 - **The infirmary:** east of the house. Dr. Lindt heals the Count at once.
 - **The town:** the estate's village has grown into a small town below the gate: the Gostiny Dvor with its ten shops, the high street, the Gate Square with the Town Hall and the Merchants' Club, and Crooked Lane, where the two brothels, the dram-shop, the pawnbroker and the bath-house are. The old trading row (kabak, stocks and baths) is now the Hay Market at the west end of the town.
 - **The White Caves:** a cave in the limestone crag south of the Glassworks road, with St Paraskeva's Spring below it.
+- **The city:** Cathedral Square with the Holy Gate below the cathedral's south portico; the stone high street and the Nobles' Quarter; the Boulevard and the merchants' houses south of the Dvor; and the Mud Sloboda south of the Hay Market, with the poorhouse, the ostrog, the doss-house and the tannery.
+- **Pokrovskoye:** your lesser estate on the Yukhnov road, north-east of the town (on the map). The manor can be entered; the village has a kabak and a house by the posting road. Its guard can be strengthened. If the French take it when their column passes, they are fed and heartened until you take it back.
 - **The fortress rooms:** the commandant, the barracks, the sutleress's canteen and the guardhouse, each with people and a story.
 - **Play the moment:** a choice with odds that the Count could do himself shows **▶ Play it yourself**: fight it, sneak it or talk it through, instead of the dice.
 

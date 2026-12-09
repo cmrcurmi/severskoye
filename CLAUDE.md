@@ -15,7 +15,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `taverns`, `resist`, `conquest`, `raid`, `billet`, `terror`, `market`, `town`, `wilds`, `vice`, `dining`, `garden`, `garrison`, `play`, `thin`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `taverns`, `resist`, `conquest`, `raid`, `billet`, `terror`, `market`, `town`, `wilds`, `vice`, `dining`, `city`, `garden`, `garrison`, `hamlets`, `pokrov`, `play`, `thin`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -157,6 +157,9 @@ Wrap them:
 | vice | drink (comma) and the pipe (full stop): `G.vice`, blur and sway, a scandal in the street |
 | dining | the Banqueting Hall west of the armoury (`DIN`, `G.dine`): a guest at the long table and the politics of 1813 |
 | garrison | the four rooms of the fortress (`FKR.rooms`) furnished and peopled: the commandant, the barracks and its card cheat (`G.fkg.cheat`), the sutleress's prices (`G.fkg.prices`), the deserter in the guardhouse (`G.fkg.des`); a CAST entry with `o.when` is only there while it returns true |
+| city | the town as a small city (`CITY`, the builder `CITYB`: `cls` a stone house, `row` a terrace, `finish()` merges by material; new sections go before `CITYB.finish()`): Cathedral Square and the Holy Gate, the stone high street, the Nobles' Quarter, the Mud Sloboda (`G.city`, `ensureCity`: poorhouse, ostrog, tannery ditch), the Boulevard, the New Quarter's boardwalks; `CITY.paved` is bare ground |
+| hamlets | Bortniki, Lipitsy and Gorodnya (`HAM`, `G.ham`), each with a story played to its end |
+| pokrov | Pokrovskoye, the lesser estate on the Yukhnov road (`POK`, `G.pok`, `ensurePok`): a manor to walk into, a kabak, the house by the posting road, watchmen; attacked when the French column reaches u .4 (`pokAttack`), and if lost it feeds the column until retaken. `house()` (taverns) takes `y` for raised ground |
 | play | "Play it yourself" beside any choice with odds the Count could do with his hands (`PLAY`, `playKind(c)`): a fight, a sneak or a talk, which ends in `fateResult` exactly as the dice would. A choice may set `play: 'fight' \| 'sneak' \| 'talk'` or `play: false` |
 | thin | fewer draw calls at the house, the ballroom and the armoury: merges what stands still, hides small indoor things from far off (`ROOMS`, with layers) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
