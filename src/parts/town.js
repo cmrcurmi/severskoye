@@ -104,5 +104,6 @@ CAST.push({ id: 'cl_vet', kind: 'trade', name: 'Kondraty, an old soldier of the 
 hotspots.push({ x: 65.4, z: 132.5, r: 2.4, label: 'Steam', title: 'The Bath-House in Crooked Lane', text: 'Two rooms of steam, a cold tub, birch switches and an old woman who takes the money. Men on Saturdays, women on Fridays, and the rest of the week whoever pays.', choices: () => [
   { label: 'Take a steam and a birch switch (20 kop.)', fn: () => { G.treasury -= .2; G.body.hp = Math.min(100, G.body.hp + 15); try { const v = ensureVice(); v.drunk = Math.max(0, v.drunk - 3); v.hang = 0; } catch (e) {} if (G.wet) G.wet = 0; logE('An hour in the steam, beaten with birch until the skin sings, and a tub of cold water to finish. The head is clear and the body new.'); save(); } },
   { label: 'Leave', fn: () => {} }] });
-/* nothing grows through the cobbles */
+/* nothing grows through the cobbles, nor in the mud of the Hay Market */
+SVT.paved.push([KBK.x - 11, KBK.x + 30, KBK.z - 7, KBK.z + 11.2]);
 { const _b = bare; bare = function(x, z, r){ for (const q of SVT.paved) if (x > q[0] - .3 && x < q[1] + .3 && z > q[2] - .3 && z < q[3] + .3) return true; return _b(x, z, r); }; }
