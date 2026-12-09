@@ -76,7 +76,7 @@ vec3 landAt(vec3 w){ if (w.y < -1.2 && w.x > ${F1(deep[0])} && w.x < ${F1(deep[1
     sh.vertexShader = decl + v; };
   THREE.Material.prototype.onBeforeCompile = function(sh){ weave(sh, false); };
   for (const o of BFLD.hills) o.material.onBeforeCompile = function(){ /* the horizon keeps its own level */ };
-  const held = new Map(); SABRE.g.traverse(o => { if (!o.isMesh) return; if (!held.has(o.material)){ const m = o.material.clone(); m.onBeforeCompile = function(sh){ weave(sh, true); /* in the hand */ }; held.set(o.material, m); } o.material = held.get(o.material); });
+  const held = new Map(); [SABRE.g, ...(typeof VGUN === 'object' ? Object.values(VGUN) : []), ...(typeof CB === 'object' && CB.targe ? [CB.targe] : [])].forEach(r => r.traverse(o => { if (!o.isMesh) return; if (!held.has(o.material)){ const m = o.material.clone(); m.onBeforeCompile = function(sh){ weave(sh, true); /* in the hand */ }; held.set(o.material, m); } o.material = held.get(o.material); }));
   /* what is off the screen is judged by where it is drawn */
   const s2 = new THREE.Sphere(), _is = THREE.Frustum.prototype.intersectsSphere;
   THREE.Frustum.prototype.intersectsSphere = function(s){ if (!RELIEF.on) return _is.call(this, s); s2.center.copy(s.center); s2.center.y += liftAt(s.center.x, s.center.y, s.center.z); s2.radius = s.radius + Math.min(RELIEF.H, s.radius * .7 + .3); return _is.call(this, s2); };

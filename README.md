@@ -49,6 +49,7 @@ Press M for the map. Most places on it can be travelled to at once.
 | M | the map, and the list of your people |
 | in battle: G, X | follow the General’s advice, or refuse it |
 | in battle: P, B | let the General command, or fight in your own body |
+| in your own body in battle | the mouse looks (a click only takes the mouse back if it was let go); F draws, V or a click cuts or fires, Q or the right button guards, C changes blade, Z holds the gun, X fires, O gets another gun from the orderly, E takes arms from the fallen or lays a gun; G sends the chosen unit where you look, T sends it at the enemy there. If enemies outnumber your men round you, they take you |
 | in battle: 1 to 9, G, V | choose a unit, send it where you look, send it at the nearest enemy |
 | in battle: H, X, E, arrows | mount or dismount, fire, fire a gun, turn and look |
 | U, K, G, J, L, N | battalion, war council, guard, household, ledger, seasons |

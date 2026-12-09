@@ -15,7 +15,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `taverns`, `resist`, `conquest`, `raid`, `billet`, `terror`, `market`, `town`, `wilds`, `vice`, `dining`, `city`, `garden`, `garrison`, `hamlets`, `pokrov`, `play`, `thin`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `taverns`, `resist`, `conquest`, `raid`, `billet`, `terror`, `market`, `town`, `wilds`, `vice`, `dining`, `city`, `garden`, `garrison`, `hamlets`, `pokrov`, `play`, `fieldarms`, `thin`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -161,6 +161,7 @@ Wrap them:
 | hamlets | Bortniki, Lipitsy and Gorodnya (`HAM`, `G.ham`), each with a story played to its end |
 | pokrov | Pokrovskoye, the lesser estate on the Yukhnov road (`POK`, `G.pok`, `ensurePok`): a manor to walk into, a kabak, the house by the posting road, watchmen; attacked when the French column reaches u .4 (`pokAttack`), and if lost it feeds the column until retaken. `house()` (taverns) takes `y` for raised ground |
 | play | "Play it yourself" beside any choice with odds the Count could do with his hands (`PLAY`, `playKind(c)`): a fight, a sneak or a talk, which ends in `fateResult` exactly as the dice would. A choice may set `play: 'fight' \| 'sneak' \| 'talk'` or `play: false` |
+| fieldarms | the Count's own arms in battle (`FA`): the hands are posed by the same per-frame code as at home (ANIM runs in battle too), `sabreHit` and `cbShoot` are redirected to `faHit`/`faShoot` while `faOn()`; men and horses are solid (`faPress`: ridden down, or the Count knocked down, `FA.down`), arms taken from the fallen (`faTake`), roundshot seen in flight that bounds on and leaves craters (`faBall`, `faCrater`) |
 | thin | fewer draw calls at the house, the ballroom and the armoury: merges what stands still, hides small indoor things from far off (`ROOMS`, with layers) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
