@@ -21,6 +21,10 @@ Press M for the map. Most places on it can be travelled to at once.
 - **Taverns:** the kabak, the traktir Under the Golden Eagle, the post station and the Half-Way Inn, where storytellers tell true episodes of Russian history if you stand them a drink. The house with green shutters is the brothel.
 - **The brotherhood:** in the grey cloak, talk to Stepan the carter outside the kabak, and he may send you to the old drying barn past the Lower End.
 - **The infirmary:** east of the house. Dr. Lindt heals the Count at once.
+- **The town:** the estate's village has grown into a small town below the gate: the Gostiny Dvor with its ten shops, the high street, the Gate Square with the Town Hall and the Merchants' Club, and Crooked Lane, where the two brothels, the dram-shop, the pawnbroker and the bath-house are. The old trading row (kabak, stocks and baths) is now the Hay Market at the west end of the town.
+- **The White Caves:** a cave in the limestone crag south of the Glassworks road, with St Paraskeva's Spring below it.
+- **The fortress rooms:** the commandant, the barracks, the sutleress's canteen and the guardhouse, each with people and a story.
+- **Play the moment:** a choice with odds that the Count could do himself shows **▶ Play it yourself**: fight it, sneak it or talk it through, instead of the dice.
 
 ### Keys
 
@@ -29,6 +33,7 @@ Press M for the map. Most places on it can be travelled to at once.
 | W A S D, Shift | walk, run |
 | E | look at, speak to, enter |
 | 1 to 7 | deal with the person in front of you: give a coin, arrest, sentence |
+| (no key) | health comes back by itself once you are out of a fight |
 | F, left click or V | draw, strike |
 | Q or right click | guard |
 | X, C | fire or reload, change weapon |
@@ -37,9 +42,13 @@ Press M for the map. Most places on it can be travelled to at once.
 | Z, O | hold or put away your gun (click to fire), open the gun case |
 | E at a field gun | lay it where you look, and fire |
 | P | put on or take off the grey cloak: nobody knows you in it |
+| , and . | drink, smoke |
 | 0 | the Book of Tales: the history the villagers have told you |
 | M | the map, and the list of your people |
 | in battle: G, X | follow the General’s advice, or refuse it |
+| in battle: P, B | let the General command, or fight in your own body |
+| in battle: 1 to 9, G, V | choose a unit, send it where you look, send it at the nearest enemy |
+| in battle: H, X, E, arrows | mount or dismount, fire, fire a gun, turn and look |
 | U, K, G, J, L, N | battalion, war council, guard, household, ledger, seasons |
 | T, Y | pocket telescope, summon the village |
 | I | the Black Cabinet: what your spies have sent |

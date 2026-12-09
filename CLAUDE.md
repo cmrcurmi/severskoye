@@ -15,7 +15,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `garden`, `thin`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `taverns`, `resist`, `conquest`, `raid`, `billet`, `terror`, `market`, `town`, `wilds`, `vice`, `dining`, `garden`, `garrison`, `play`, `thin`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -61,6 +61,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
 - A note may carry `timer` (seconds) and `late: {label, fn}`.
 - Whatever `fn` passes to `logE` is read out on the result card.
 - The chance of success is the width of the green band, so the plain-dice setting has the same odds. Never use this for punishing serfs.
+- `play.js` adds "Play it yourself" to every choice with `risk` unless it is `war`, `play: false`, or its words say it is left to others ("Leave…", "Send…"). The kind is guessed from the words; set `play` when the guess is wrong.
 
 ### World registries
 - Zones: `ZONE_FNS`, `ZONES[name] = [title, blurb]`, and `INDOOR`, which turns off snowfall.
@@ -84,6 +85,8 @@ Wrap them:
 - This only works for **function declarations**, not `const` arrow functions.
 - Watch the temporal dead zone: code that runs while the script is still loading cannot touch a `const` declared in a later part.
 - `try { SEASON... } catch` is used in one place for exactly this reason.
+
+- The Count's health comes back by itself after 30 s out of a fight (`combat.js`), more slowly in battle.
 
 ## State
 
@@ -142,6 +145,19 @@ Wrap them:
 | guns | field pieces anyone can fire (`CANNONS` in base.html, `cnFire`, roundshot in `CNN.balls`), the gun case on O (`gunCase`); the held gun itself is `CB.hold` in combat (`gunHold`, Z) |
 | hospital | the Infirmary of St Nicholas, the east wing (`HSP`, the ballroom's mirror); Dr. Lindt (`lindtOps`) heals the Count at once and the village sick for a fee |
 | garden | the formal garden in the grounds (`GDN`): gravel walks, lime allées, yew cones, two fountains, garden rooms, front lawn borders; `gdFree` skips anything that would stand on a collider |
+| taverns | the taverns (`TAV`, `house(o)` builds one) and the history told in them (`TALES`, `G.tales`, the Book of Tales on 0); the brothels `TAV.green` and `TAV.lantern` stand in Crooked Lane |
+| resist | the grey cloak (P, `G.cloak`: nobody knows the Count in it) and the brotherhood in the village (`G.rsv`, `ensureRsv`, `RSV`): Stepan the carter, the drying barn, its stages from grumbling to blood |
+| conquest | who holds which fort (`G.own`), battles fought to the flag (`BATTLE.fin`), the General in command (`BATTLE.auto`, P), the Count in his own body on the field (`BATTLE.body`, B) |
+| raid | inside an enemy camp, in the cloak or after its field party is beaten: powder, forage, guns, the colonel's papers (`RAID`, `G.sab[k]`) |
+| billet | the French and Poles quartered on the farms they hold (`G.bil`, `BIL`) |
+| terror | hunting the brotherhood by fear (`G.ter`): searches, the round-up at the well, the raid on the barn |
+| market | the Gostiny Dvor (`MKT.dv`, `MKT.shops` and their keepers) south of the high road; the Blue Lantern's women (`LANT`, `lantOps`); `ensureVice` |
+| town | the town round the gate (`SVT`): the paved high street, the Gate Square with the Town Hall and the Merchants' Club, house rows, Crooked Lane (`SVT.lane`) with its dram-shop, pawnbroker, bath-house and laundry; merged by material, every house a collider and a `ROOFED` plot |
+| wilds | the White Caves and St Paraskeva's Spring south of the Glassworks road (`CAVE`): a cave cut from tubes and rooms (`keep` drops triangles), dripstone, bats, a pool, the hermit's niche and the resistance's cache; the stream, the well-house, birches, roe deer that flee |
+| vice | drink (comma) and the pipe (full stop): `G.vice`, blur and sway, a scandal in the street |
+| dining | the Banqueting Hall west of the armoury (`DIN`, `G.dine`): a guest at the long table and the politics of 1813 |
+| garrison | the four rooms of the fortress (`FKR.rooms`) furnished and peopled: the commandant, the barracks and its card cheat (`G.fkg.cheat`), the sutleress's prices (`G.fkg.prices`), the deserter in the guardhouse (`G.fkg.des`); a CAST entry with `o.when` is only there while it returns true |
+| play | "Play it yourself" beside any choice with odds the Count could do with his hands (`PLAY`, `playKind(c)`): a fight, a sneak or a talk, which ends in `fateResult` exactly as the dice would. A choice may set `play: 'fight' \| 'sneak' \| 'talk'` or `play: false` |
 | thin | fewer draw calls at the house, the ballroom and the armoury: merges what stands still, hides small indoor things from far off (`ROOMS`, with layers) |
 | relief | the ridge and the rolling village (`RELIEF`, `landH`, `liftAt`): height grid, level plots, shader hook, draping, render wrapper |
 
