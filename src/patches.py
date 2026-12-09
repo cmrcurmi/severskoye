@@ -139,3 +139,6 @@ rep("const top = feetY > 15; const far = top ? 480 : 260; if (scene.fog.far !== 
 rep("SCOPE.on = true; camera.fov = 14; camera.updateProjectionMatrix();", "scopeOn(true); SCOPE.fov = 14;")
 # the sky is drawn first and never hides anything: it is a 500 m sphere, and the glass sees further than that
 rep("const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); sky.userData.dynamic = true; scene.add(sky);", "const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); sky.userData.dynamic = true; skyMat.depthTest = false; sky.renderOrder = -1000; scene.add(sky);")
+
+# ---- the haystacks in front of the cathedral give way to Cathedral Square (city.js)
+rep("[205, -35], [70, 74], [88, 96], [60, 100], [-170, 60]", "[205, -35], [-170, 60]")

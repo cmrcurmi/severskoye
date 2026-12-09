@@ -54,7 +54,7 @@ const SVT = { houses: [], paved: [], lane: { x0: 62, x1: 66, z0: 123.5, z1: 182 
   /* the high street, north side, facing the road */
   const SHOPW = [['ЧАЙ И САХАРЪ', '#3a2a1a'], ['ПОРТНОЙ', '#2a2a4a'], ['ЦИРЮЛЬНЯ', '#4a1a1a'], ['САПОЖНИКЪ', '#2a3a2a'], ['ЧАСЫ', '#1a1a2a'], ['ШЛЯПЫ', '#3a1a3a'], ['МУКА И КРУПА', '#3a3020'], ['СКОБЯНАЯ ЛАВКА', '#2a2a2a'], ['ХЛѢБЪ', '#4a3010']];
   let si = 0; const shop = () => SHOPW[si++ % SHOPW.length];
-  [[-108, -97], [-95, -84], [-82, -70], [62, 74], [76, 88], [90, 101]].forEach(([a, b], k) => tb({ x0: a, x1: b, z0: 100, z1: 111, f: 'S', wall: W2(), roof: R2(k), sign: k % 2 ? shop() : null, fl: k === 2 ? 3 : 2 }));
+  [[-108, -97], [-95, -84], [-82, -70]].forEach(([a, b], k) => tb({ x0: a, x1: b, z0: 100, z1: 111, f: 'S', wall: W2(), roof: R2(k), sign: k % 2 ? shop() : null, fl: k === 2 ? 3 : 2 }));
   /* the high street, south side, facing the road */
   [[-110, -98], [-75, -66], [80, 95]].forEach(([a, b], k) => tb({ x0: a, x1: b, z0: 126, z1: 137, f: 'N', wall: W2(), roof: R2(k + 1), sign: shop() }));
   /* the streets round the Dvor */
@@ -76,7 +76,7 @@ const SVT = { houses: [], paved: [], lane: { x0: 62, x1: 66, z0: 123.5, z1: 182 
   for (const [x, z, s] of [[65.6, 141.8, .7], [65.4, 142.6, .5], [62.5, 162.4, .8]]){ box(M.darkwood, s, s, s, x, 0, z); addCol(x - s / 2, x + s / 2, z - s / 2, z + s / 2, -100, s); }
   /* a lamp on a bracket over each door in the lane, and oil lamps on posts in the streets */
   const lamp = (x, z) => { box(iron, .13, 3.5, .13, x, 0, z); box(iron, .46, .07, .46, x, 3.5, z); box(lampM, .34, .46, .34, x, 3.57, z); { const g = new THREE.ConeGeometry(.32, .3, 4); g.rotateY(PI / 4); g.translate(x, 4.18, z); put(iron, g); } addCol(x - .12, x + .12, z - .12, z + .12, -100, 3.5); };
-  const lampOk = x => Math.abs(x) > 6 && Math.abs(x - 64) > 4; for (let x = -104; x <= 104; x += 16){ if (lampOk(x)) lamp(x, 116); if (lampOk(x + 8)) lamp(x + 8, 124); }
+  const lampOk = x => Math.abs(x) > 6 && Math.abs(x - 64) > 4 && Math.abs(x - 86) > 6; for (let x = -104; x <= 104; x += 16){ if (lampOk(x)) lamp(x, 116); if (lampOk(x + 8)) lamp(x + 8, 124); }
   for (let z = 134; z <= 174; z += 13){ lamp(-37.5, z); lamp(36.2, z); } for (let x = -24; x <= 24; x += 16) lamp(x, 179.6); for (const [x, z] of [[-20, 100], [16, 100]]) lamp(x, z);
   for (const [x, z, n] of [[62, 144, 'E'], [62, 156, 'E'], [62, 167, 'E'], [66, 132.5, 'W'], [66, 165.5, 'W']]){ const v = NR[n]; box(iron, Math.abs(v[0]) * .7 + .05, .05, Math.abs(v[1]) * .7 + .05, x + v[0] * .35, 3.1, z + v[1] * .35); box(lampM, .26, .36, .26, x + v[0] * .7, 2.75, z + v[1] * .7); }
 

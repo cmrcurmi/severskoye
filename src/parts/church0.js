@@ -12,7 +12,7 @@
   wall({ t: .7, y0: 0, y1: 9, axis: 'z', c: 68, a: 42.65, b: 57.35, mPos: fresco, mNeg: white, ext: 0, openings: [hole(AX, 3, 4.6)] });
   for (const s of [-1, 1]) wall({ t: .7, y0: 0, y1: 7.5, axis: 'x', c: AX + s * 7, a: 68.35, b: 75.65, mPos: s > 0 ? white : fresco, mNeg: s > 0 ? fresco : white, ext: s, openings: [{ at: 70.4, w: 1.4, lo: 2, hi: 5, type: 'win' }, { at: 73.6, w: 1.4, lo: 2, hi: 5, type: 'win' }] });
   wall({ t: .8, y0: 0, y1: 15, axis: 'z', c: 76, a: 39.6, b: 60.4, mPos: fresco, mNeg: white, ext: 0, openings: [hole(AX, 5, 6)] });
-  for (const s of [-1, 1]) wall({ t: .8, y0: 0, y1: 15, axis: 'x', c: AX + s * 10, a: 76.4, b: 95.6, mPos: s > 0 ? white : fresco, mNeg: s > 0 ? fresco : white, ext: s, openings: [...win2(79.2), ...win2(86, 2), ...win2(91)].sort((a, b) => a.at - b.at) });
+  for (const s of [-1, 1]) wall({ t: .8, y0: 0, y1: 15, axis: 'x', c: AX + s * 10, a: 76.4, b: 95.6, mPos: s > 0 ? white : fresco, mNeg: s > 0 ? fresco : white, ext: s, openings: (s > 0 ? [...win2(79.2), { at: 86, w: 2.4, lo: flY, hi: 5.4, type: 'door', swing: -1, doorMat: M.doorWood }, ...win2(91)] : [...win2(79.2), ...win2(86, 2), ...win2(91)]).sort((a, b) => a.at - b.at) });
   wall({ t: .8, y0: 0, y1: 15, axis: 'z', c: 96, a: 39.6, b: 60.4, mPos: white, mNeg: fresco, ext: 1 });
   slab([[61.35, 67.65, 46.85, 53.15], [68.35, 75.65, 43.35, 56.65]], flY + .01, floorM, 2.4, true); slab([[76.4, 95.6, 40.4, 59.6]], flY + .01, marb, 3, true); B(16, .02, 2.4, mat('#4e1014', { roughness: 1 }), 84, flY + .01, AX); slab([[61.35, 67.65, 46.85, 53.15]], 5.6, plaster, 3, false); slab([[68.35, 75.65, 43.35, 56.65]], 7.2, plaster, 3, false);
   const CHN0 = scene.children.length;
