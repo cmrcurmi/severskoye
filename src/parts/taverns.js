@@ -6,11 +6,11 @@ const TAV = {};
 function ensureTales(){ return G.tales = G.tales || {}; }
 const talesKnown = () => Object.values(ensureTales()).filter(v => v === 2).length;
 /* ---- building ---- */
-function house(o){ const { x, z, ry = 0, w, d, h = 3.2, f = .16 } = o, c = Math.cos(ry), s = Math.sin(ry), W = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+function house(o){ const { x, z, ry = 0, w, d, h = 3.2, f = .16 } = o, Y0 = o.y || 0, c = Math.cos(ry), s = Math.sin(ry), W = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
   const rect = (a, b, e, g2) => { const p = [W(a, e), W(b, e), W(a, g2), W(b, g2)]; return [Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[1]))]; };
-  const col = (a, b, e, g2, y0 = 0, y1 = h) => { const r = rect(a, b, e, g2); addCol(r[0], r[1], r[2], r[3], y0, y1); };
-  const g = grp(x, z, ry, 0), wallM = o.wall || M.logs, inM = o.inner || wallM, roofM = o.roof || M.snowCap, floorM = mat('#ffffff', { map: T.plankMid, roughness: .85 });
-  B(w * 2, f, d * 2, floorM, 0, 0, 0, g); const fr = rect(-w, w, -d, d); SURF.push({ r: fr, h: () => f }); ROOFED.push([fr[0] - .6, fr[1] + .6, fr[2] - .6, fr[3] + .6]);
+  const col = (a, b, e, g2, y0 = 0, y1 = h) => { const r = rect(a, b, e, g2); addCol(r[0], r[1], r[2], r[3], y0 + Y0, y1 + Y0); };
+  const g = grp(x, z, ry, Y0), wallM = o.wall || M.logs, inM = o.inner || wallM, roofM = o.roof || M.snowCap, floorM = mat('#ffffff', { map: T.plankMid, roughness: .85 });
+  B(w * 2, f, d * 2, floorM, 0, 0, 0, g); const fr = rect(-w, w, -d, d); SURF.push({ r: fr, h: () => f + Y0 }); ROOFED.push([fr[0] - .6, fr[1] + .6, fr[2] - .6, fr[3] + .6]);
   const wl = (WW, DD, X, Z) => { B(WW, h, DD, wallM, X, 0, Z, g, true); col(X - WW / 2, X + WW / 2, Z - DD / 2, Z + DD / 2); };
   wl(w * 2, .26, 0, -d); wl(.26, d * 2, -w, 0); wl(.26, d * 2, w, 0); wl(w - .8, .26, -w / 2 - .4, d); wl(w - .8, .26, w / 2 + .4, d); B(1.6, .8, .26, wallM, 0, h - .8, d, g);
   if (inM !== wallM){ B(w * 2 - .6, h - .2, .05, inM, 0, f, -d + .16, g); for (const q of [-1, 1]) B(.05, h - .2, d * 2 - .6, inM, q * (w - .16), f, 0, g); }
@@ -26,12 +26,12 @@ function house(o){ const { x, z, ry = 0, w, d, h = 3.2, f = .16 } = o, c = Math.
   for (let r2 = 0; r2 < 2; r2++){ B(w * 1.1, .05, .35, M.darkwood, -w * .25, 1.3 + r2 * .55, -d + .35, g); for (let k = 0; k < 9; k++) cyl(.05, .06, .26, k % 3 ? (M.glassG || (M.glassG = mat('#3a5a3a', { roughness: .2 }))) : M.silver, -w * .25 - w * .5 + k * w * .125, 1.35 + r2 * .55, -d + .35, g, 7); }
   for (let k = 0; k < 3; k++){ const b2 = rod(.4, .95, M.walnut, w * .45 + k * .9 - .9, f + .42, -d + .7, g, 'z', 12); }
   for (const [tx2, tz] of o.tables || [[-w * .45, d * .25], [w * .45, d * .25], [0, d * .7 - .4]]){ B(1.6, .75, .9, M.walnut, tx2, f, tz, g); B(1.6, .06, .95, M.darkwood, tx2, f + .75, tz, g); for (const q of [-1, 1]) B(1.6, .45, .3, M.darkwood, tx2, f, tz + q * .78, g); col(tx2 - .8, tx2 + .8, tz - .5, tz + .5, 0, 1); for (const q of [-1, 1]) col(tx2 - .8, tx2 + .8, tz + q * .78 - .15, tz + q * .78 + .15, 0, .5); T2.push(W(tx2, tz)); cyl(.05, .06, .2, M.silver, tx2 - .3, f + .81, tz, g, 7); cyl(.12, .08, .14, mat('#7a5a3a', { roughness: .6 }), tx2 + .3, f + .81, tz + .1, g, 9); }
-  B(1.3, 2.4, 1.3, mat('#d8d0bc', { roughness: .9 }), w - 1, f, -d + 1, g, true); col(w - 1.65, w - .35, -d + .35, -d + 1.65, 0, 2.6); { const p = W(w - 1, -d + 1); smokeSources.push([p[0], h + 2.6, p[1]]); B(.7, 1.6, .7, M.brick || mat('#8a4a34', { roughness: 1 }), w - 1, h + .3, -d + 1, g, true); }
+  B(1.3, 2.4, 1.3, mat('#d8d0bc', { roughness: .9 }), w - 1, f, -d + 1, g, true); col(w - 1.65, w - .35, -d + .35, -d + 1.65, 0, 2.6); { const p = W(w - 1, -d + 1); smokeSources.push([p[0], h + 2.6 + Y0, p[1]]); B(.7, 1.6, .7, M.brick || mat('#8a4a34', { roughness: 1 }), w - 1, h + .3, -d + 1, g, true); }
   }
   if (o.extra) o.extra(g, W, col);
   mergeDeep(g);
-  for (const [lx, lz] of [[-w * .4, 0], [w * .4, 0]]){ const p = W(lx, lz); pointLight(p[0], 2.6, p[1], .9, 11, '#ffb060'); }
-  if (o.zone){ const r2 = fr; INDOOR.add(o.zone); ZONES[o.zone] = [o.title, o.blurb]; ZONE_FNS.unshift((a, b, y) => y > -1 && y < h && a > r2[0] + .2 && a < r2[1] - .2 && b > r2[2] + .2 && b < r2[3] - .2 ? o.zone : null); }
+  for (const [lx, lz] of [[-w * .4, 0], [w * .4, 0]]){ const p = W(lx, lz); pointLight(p[0], 2.6 + Y0, p[1], .9, 11, '#ffb060'); }
+  if (o.zone){ const r2 = fr; INDOOR.add(o.zone); ZONES[o.zone] = [o.title, o.blurb]; ZONE_FNS.unshift((a, b, y) => y > Y0 - 1 && y < Y0 + h && a > r2[0] + .2 && a < r2[1] - .2 && b > r2[2] + .2 && b < r2[3] - .2 ? o.zone : null); }
   if (o.place) PLACES.push({ n: o.title, x, z, k: 'e', go: null, to: [...W(0, d + 4), Math.atan2(-(x - W(0, d + 4)[0]), -(z - W(0, d + 4)[1])), 0], t: () => o.place });
   return { W, tables: T2, f }; }
 /* ---- the tales ---- every fact here is as it happened; dates are Old Style, as a Russian of 1813 would give them */
