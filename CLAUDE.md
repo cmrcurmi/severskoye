@@ -10,6 +10,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   3. `src/parts/*.js`, in the order of the `PARTS` list in `build.py`. They are inserted just before the marker `/* ------------------------------------------------------------------ simulation */`.
   4. `src/story.py`, run last on the finished page: it rewrites the original 1812 text into the spring of 1813. It only changes *old* text (its `say` and `word` helpers also assert a match), so put new text in the parts.
 - **Exception:** `world0.js` is inserted by `patches.py` *before tree generation*, because trees sit on its terrain function `BASEH`.
+- **Exception:** `bodies.js` is inserted by `patches.py` before `mergeDeep` in base.html, because the household heads and the horses are built before the parts load.
 - `church0.js` and `church1.js` are not in `PARTS` either: `patches.py` (`cut`) puts them in place of the old church in base.html. The cathedral's axis is z 50, its nave x 76 to 96.
 - **Order matters.** Later parts use globals from earlier ones:
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
@@ -101,6 +102,7 @@ Wrap them:
 
 | file | what it does |
 |---|---|
+| bodies | the shapes of people and horses (`bkLeg`, `bkTorso`, `bkHead`, `bkArm`, `bkHand`, `bkHorseBody/Neck/Head/Leg`, `bkHorseMesh`) and the graphics setting `GFX` (`q` low, med, high; own localStorage key `severskoye-gfx`; `gfxSet` saves and reloads). Joints keep the old heights (hips .86, shoulders 1.5, head 1.7), so poses still work. White vertex colour takes the coat or instance colour, dark keeps its own (boots, hooves). `Crowd` and `Herd` draw the men nearest the eye (`GFX.near`, at most `GFX.nmax`) in these shapes and the rest as boxes; at `low` nothing here is used. A new kind of figure should use these shapes |
 | world0 | `HILLS`, `estH`, `outerH`, `BASEH`, `WORLD` bounds |
 | crowd | instanced `Crowd` (people) and `Herd` (horses), `mergeStatic`, `underGround` |
 | terrain | Ugra battlefield (`BFLD`, `bfH`), horizon hills ring, crows |

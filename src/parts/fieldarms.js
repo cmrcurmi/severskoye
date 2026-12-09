@@ -15,7 +15,9 @@ function faHudBits(){ const hp = Math.round(G.body.hp), bits = [`<span style="co
 /* ---- the hands ---- */
 function faHideHands(){ SABRE.g.visible = false; for (const id of GUNS) VGUN[id].visible = false; }
 /* the hands are posed by the same code as at home (base.html and combat.js run every frame, in battle too); here only what differs on the field */
-function faView(dt){ showArm(); SABRE.g.visible = SABRE.drawn && FA.down <= 0; CB.guard = SABRE.drawn && FA.down <= 0 && SABRE.swing < 0 && !!(keys.KeyQ || FA.rmb); if (CB.guard && !FA.gu) CB.gT = 0; FA.gu = CB.guard; }
+function faView(dt){ showArm(); SABRE.g.visible = SABRE.drawn && FA.down <= 0; CB.guard = SABRE.drawn && FA.down <= 0 && SABRE.swing < 0 && !!(keys.KeyQ || FA.rmb); if (CB.guard && !FA.gu) CB.gT = 0; FA.gu = CB.guard;
+  /* combat.js stops reloading and resting while gamePaused(), which is true in every battle: so here */
+  if (dt > 0){ CB.stam = Math.min(100, CB.stam + dt * (CB.guard ? 5 : SABRE.swing >= 0 ? 2 : 15)); for (const id in CB.load) if (CB.load[id] > 0){ CB.load[id] = Math.max(0, CB.load[id] - dt * (BODY.foot ? 1 : .55) * (FA.v > 6 ? .5 : 1)); if (CB.load[id] === 0) cbTone([[900, 500, 1]], .05, .12, 'square'); } } }
 { const _sh = sabreHit; sabreHit = function(){ if (faOn()) return faHit(); return _sh(); }; }
 { const _cs = cbShoot; cbShoot = function(id){ if (faOn()) return faShoot(id); return _cs(id); }; }
 

@@ -144,3 +144,67 @@ rep("const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); 
 rep("[205, -35], [70, 74], [88, 96], [60, 100], [-170, 60]", "[205, -35], [-170, 60]")
 # ---- no trees in the city's streets, squares and forecourts (city.js)
 rep("  const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47)", "  const CITYGONE = (x, z) => (x > -215 && x < -112 && z > 70 && z < 128) || (x > 56 && x < 112 && z > 58 && z < 128) || (x > -215 && x < 185 && z > 94 && z < 128);\n  const gone = (x, z) => CITYGONE(x, z) || (x > -47 && x < 49 && z > -89 && z < 47)")
+
+# ---- bodies: better people and horses (src/parts/bodies.js), by the graphics setting ----
+rep("function mergeDeep(g){", open(os.path.join(SRC, 'parts', 'bodies.js')).read() + "\nfunction mergeDeep(g){")
+# makeFigure: legs, coat, head, arms
+rep("""pbox(.13, .8, .14, legM, 0, -.42, 0, hip);
+    if (o.legs === 'breeches') pbox(.135, .42, .145, FM.boots, 0, -.62, 0, hip); pbox(.13, .08, .25, o.legs === 'boots' || o.legs === 'breeches' || o.legs === 'dark' ? FM.boots : PMAT.lapti, 0, -.82, .04, hip);""",
+"""if (GFX.hi) P[s < 0 ? 'kneeL' : 'kneeR'] = bkLegOn(hip, o.legs === 'boots' || o.legs === 'breeches' ? 'boot' : o.legs === 'dark' ? 'shoe' : 'lapti', legM); else { pbox(.13, .8, .14, legM, 0, -.42, 0, hip);
+    if (o.legs === 'breeches') pbox(.135, .42, .145, FM.boots, 0, -.62, 0, hip); pbox(.13, .08, .25, o.legs === 'boots' || o.legs === 'breeches' || o.legs === 'dark' ? FM.boots : PMAT.lapti, 0, -.82, .04, hip); }""")
+rep("""  if (o.long){ const sk = new THREE.Mesh(new THREE.CylinderGeometry(.2, o.gown ? .42 : .34, o.gown ? 1.2 : 1.0, 14), mat(o.long, { roughness: .9 })); sk.position.y = o.gown ? .6 : .52; sk.castShadow = true; fig.add(sk); }
+  else { const sk = new THREE.Mesh(new THREE.CylinderGeometry(.26, .3, .3, 10), coat); sk.position.y = .78; fig.add(sk); }
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, o.gown ? .2 : .25, .7, 10), coat); body.position.y = 1.22; body.castShadow = true; fig.add(body);""",
+"""  if (GFX.hi){ if (o.long){ bkTorsoOn(fig, mat(o.long, { roughness: .9 }), { gown: !!o.gown, long: !o.gown }); bkTorsoOn(fig, coat, { short: true, collar: true }); } else bkTorsoOn(fig, coat, { collar: true }); } else {
+  if (o.long){ const sk = new THREE.Mesh(new THREE.CylinderGeometry(.2, o.gown ? .42 : .34, o.gown ? 1.2 : 1.0, 14), mat(o.long, { roughness: .9 })); sk.position.y = o.gown ? .6 : .52; sk.castShadow = true; fig.add(sk); }
+  else { const sk = new THREE.Mesh(new THREE.CylinderGeometry(.26, .3, .3, 10), coat); sk.position.y = .78; fig.add(sk); }
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, o.gown ? .2 : .25, .7, 10), coat); body.position.y = 1.22; body.castShadow = true; fig.add(body); }""")
+rep("""  if (o.sash){ const sh = new THREE.Mesh(new THREE.CylinderGeometry(.21, .23, .07, 10), mat(o.sash, { roughness: .8 })); sh.position.y = o.gown ? 1.2 : .97; fig.add(sh); }""",
+"""  if (o.sash){ const sh = new THREE.Mesh(new THREE.CylinderGeometry(.21, .23, .07, 10), mat(o.sash, { roughness: .8 })); sh.position.y = o.gown ? 1.2 : .97; if (GFX.hi) sh.scale.set(1.15, 1, .82); fig.add(sh); }""")
+rep("""  const head = new THREE.Mesh(new THREE.SphereGeometry(.125, 12, 10), skin); head.position.y = 1.7; fig.add(head);""",
+"""  if (GFX.hi) bkHeadOn(fig); else { const head = new THREE.Mesh(new THREE.SphereGeometry(.125, 12, 10), skin); head.position.y = 1.7; fig.add(head); }""")
+rep("""fig.add(sh); pbox(.11, .58, .12, coat, 0, -.29, 0, sh); const hd = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), skin); hd.position.y = -.62; sh.add(hd); P[s < 0 ? 'armL' : 'armR'] = sh;""",
+"""fig.add(sh); if (GFX.hi) bkArmOn(sh, coat); else { pbox(.11, .58, .12, coat, 0, -.29, 0, sh); const hd = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), skin); hd.position.y = -.62; sh.add(hd); } P[s < 0 ? 'armL' : 'armR'] = sh;""")
+rep("""  for (const k of ['fig', 'hipL', 'hipR', 'armL', 'armR']) if (P[k]) mergeGroup(P[k]);
+  g.traverse(c => { c.userData.dynamic = true; });
+  return { g, P };
+}
+function walkAnim(P, moving, ph){ const s = moving ? Math.sin(ph * 7) : 0; P.hipL.rotation.x = s * .55; P.hipR.rotation.x = -s * .55;""",
+"""  for (const k of ['fig', 'hipL', 'hipR', 'armL', 'armR', 'kneeL', 'kneeR']) if (P[k]) mergeGroup(P[k]);
+  g.traverse(c => { c.userData.dynamic = true; });
+  return { g, P };
+}
+function walkAnim(P, moving, ph){ const s = moving ? Math.sin(ph * 7) : 0; P.hipL.rotation.x = s * .55; P.hipR.rotation.x = -s * .55; if (P.kneeL){ P.kneeL.rotation.x = moving ? .12 + Math.max(0, s) * .75 : 0; P.kneeR.rotation.x = moving ? .12 + Math.max(0, -s) * .75 : 0; }""")
+# makePeasant: the household heads
+rep("""pbox(.13, .8, .14, o.female ? coat : PMAT.onuchi, 0, -.42, 0, hip); pbox(.13, .08, .25, PMAT.lapti, 0, -.82, .04, hip); P[s < 0 ? 'hipL' : 'hipR'] = hip; }""",
+"""if (GFX.hi) P[s < 0 ? 'kneeL' : 'kneeR'] = bkLegOn(hip, 'lapti', o.female ? coat : PMAT.onuchi); else { pbox(.13, .8, .14, o.female ? coat : PMAT.onuchi, 0, -.42, 0, hip); pbox(.13, .08, .25, PMAT.lapti, 0, -.82, .04, hip); } P[s < 0 ? 'hipL' : 'hipR'] = hip; }""")
+rep("""  const skirt = new THREE.Mesh(o.female ? new THREE.CylinderGeometry(.19, .36, .9, 12) : new THREE.CylinderGeometry(.26, .31, .34, 10), coat); skirt.position.y = o.female ? .5 : .76; skirt.castShadow = true; fig.add(skirt);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, o.female ? .22 : .26, .7, 10), coat); body.position.y = 1.22; body.castShadow = true; fig.add(body);
+  if (!o.female){ const sh = new THREE.Mesh(new THREE.CylinderGeometry(.215, .24, .07, 10), PMAT.sash); sh.position.y = .97; fig.add(sh); }
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.125, 12, 10), PMAT.skin); head.position.y = 1.7; fig.add(head);""",
+"""  if (GFX.hi) bkTorsoOn(fig, coat, o.female ? { gown: true } : {}); else {
+  const skirt = new THREE.Mesh(o.female ? new THREE.CylinderGeometry(.19, .36, .9, 12) : new THREE.CylinderGeometry(.26, .31, .34, 10), coat); skirt.position.y = o.female ? .5 : .76; skirt.castShadow = true; fig.add(skirt);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, o.female ? .22 : .26, .7, 10), coat); body.position.y = 1.22; body.castShadow = true; fig.add(body); }
+  if (!o.female){ const sh = new THREE.Mesh(new THREE.CylinderGeometry(.215, .24, .07, 10), PMAT.sash); sh.position.y = .97; if (GFX.hi) sh.scale.set(1.18, 1, .84); fig.add(sh); }
+  if (GFX.hi) bkHeadOn(fig); else { const head = new THREE.Mesh(new THREE.SphereGeometry(.125, 12, 10), PMAT.skin); head.position.y = 1.7; fig.add(head); }""")
+rep("""fig.add(sh); pbox(.11, .58, .12, coat, 0, -.29, 0, sh); const hd = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), PMAT.skin); hd.position.y = -.62; sh.add(hd); P[s < 0 ? 'armL' : 'armR'] = sh; }""",
+"""fig.add(sh); if (GFX.hi) bkArmOn(sh, coat); else { pbox(.11, .58, .12, coat, 0, -.29, 0, sh); const hd = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), PMAT.skin); hd.position.y = -.62; sh.add(hd); } P[s < 0 ? 'armL' : 'armR'] = sh; }""")
+rep("""flail.visible = axe.visible = false; for (const k of ['fig', 'hipL', 'hipR', 'armL', 'armR']) mergeGroup(P[k]);""",
+"""flail.visible = axe.visible = false; for (const k of ['fig', 'hipL', 'hipR', 'armL', 'armR', 'kneeL', 'kneeR']) if (P[k]) mergeGroup(P[k]);""")
+# the cart horse of a household head
+rep("""  pbox(.5, .6, 1.5, PMAT.horse, 0, 1.2, 0, horse); const nk = pbox(.28, .75, .32, PMAT.horse, 0, 1.62, .78, horse); nk.rotation.x = .55; const hh = pbox(.22, .26, .58, PMAT.horse, 0, 1.92, 1.1, horse); hh.rotation.x = .45;
+  const mn = pbox(.06, .6, .2, PMAT.mane, 0, 1.78, .64, horse); mn.rotation.x = .55; const tl = new THREE.Mesh(new THREE.ConeGeometry(.09, .7, 6), PMAT.mane); tl.position.set(0, 1.05, -.85); tl.rotation.x = -.4; horse.add(tl);""",
+"""  if (GFX.hi){ bkMesh(bkG('hbody', bkHorseBody), PMAT.horse, horse, 0, 1.2, 0); bkMesh(bkG('hneck', bkHorseNeck), PMAT.horse, horse, 0, 1.62, .78).rotation.x = .55; bkMesh(bkG('hhead', bkHorseHead), PMAT.horse, horse, 0, 1.92, 1.1).rotation.x = .45; } else {
+  pbox(.5, .6, 1.5, PMAT.horse, 0, 1.2, 0, horse); const nk = pbox(.28, .75, .32, PMAT.horse, 0, 1.62, .78, horse); nk.rotation.x = .55; const hh = pbox(.22, .26, .58, PMAT.horse, 0, 1.92, 1.1, horse); hh.rotation.x = .45;
+  const mn = pbox(.06, .6, .2, PMAT.mane, 0, 1.78, .64, horse); mn.rotation.x = .55; const tl = new THREE.Mesh(new THREE.ConeGeometry(.09, .7, 6), PMAT.mane); tl.position.set(0, 1.05, -.85); tl.rotation.x = -.4; horse.add(tl); }""")
+rep("""const lg = new THREE.Group(); lg.position.set(x, .92, z); horse.add(lg); pbox(.12, .92, .12, PMAT.horse, 0, -.46, 0, lg); P.hlegs.push(lg); }""",
+"""const lg = new THREE.Group(); lg.position.set(x, .92, z); horse.add(lg); if (GFX.hi) bkMesh(bkG('hleg92', () => bkHorseLeg(.92)), PMAT.horse, lg); else pbox(.12, .92, .12, PMAT.horse, 0, -.46, 0, lg); P.hlegs.push(lg); }""")
+# standing horses
+rep("""function makeHorseStatic(k){ const g = new THREE.Group(), cm = mat(['#5a3a24', '#2a2220', '#8a6a4a', '#a8a39c'][k % 4], { roughness: .8 });
+""", """function makeHorseStatic(k){ const g = new THREE.Group(), cm = mat(['#5a3a24', '#2a2220', '#8a6a4a', '#a8a39c'][k % 4], { roughness: .8 }); if (GFX.hi){ g.add(bkHorseMesh(['#5a3a24', '#2a2220', '#8a6a4a', '#a8a39c'][k % 4])); return g; }
+""")
+# Orlik: rounder legs and a horse's head
+rep("""  add(new THREE.BoxGeometry(.24, .28, .66), HM.coat, 0, 1.98, 1.58, .95);""",
+"""  if (GFX.hi){ const hg = bkG('ohead', () => { const h = bkHorseHead(); h.scale(1.12, 1.1, 1.14); return h; }); add(hg, bkVC(HM.coat), 0, 1.98, 1.58, .95); } else add(new THREE.BoxGeometry(.24, .28, .66), HM.coat, 0, 1.98, 1.58, .95);""")
+rep("""    add(new THREE.BoxGeometry(.15, .62, .18), HM.coat, 0, -.3, 0, 0, lg); add(new THREE.BoxGeometry(.1, .5, .1), HM.coat, 0, -.85, 0, 0, lg); add(new THREE.BoxGeometry(.13, .1, .15), HM.hoof, 0, -1.1, .01, 0, lg); legs.push(lg); }""",
+"""    if (GFX.hi) add(bkG('oleg', () => { const l = bkHorseLeg(1.15); l.scale(1.25, 1, 1.2); return l; }), bkVC(HM.coat), 0, 0, 0, 0, lg); else { add(new THREE.BoxGeometry(.15, .62, .18), HM.coat, 0, -.3, 0, 0, lg); add(new THREE.BoxGeometry(.1, .5, .1), HM.coat, 0, -.85, 0, 0, lg); add(new THREE.BoxGeometry(.13, .1, .15), HM.hoof, 0, -1.1, .01, 0, lg); } legs.push(lg); }""")

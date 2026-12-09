@@ -103,3 +103,7 @@ git push -u origin main
 ```
 
 Read `CLAUDE.md` before making changes, or have your coding assistant read it.
+
+## Graphics
+
+The title page (also the ? page) has a Graphics setting: **Low** keeps the old box figures and is the fastest; **Medium** draws the people and horses near you with shaped coats, faces, hands and proper horses; **High** draws more of them in more detail, with knees that bend, sharper shadows and a finer picture. Changing it saves the game and reloads the page.
