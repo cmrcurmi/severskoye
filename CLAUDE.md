@@ -126,7 +126,7 @@ Wrap them:
 | escort | the mounted escort (`ESC`, `G.escort`, B): fighters with `keep` and the brain `escRide` |
 | captive | the glassworks at Ugodka (`PR`), captivity and escape (`G.captive`, `CAP`); sentries are fighters with `calm` set until they see the Count |
 | armoury | the Great Armoury (`ARY`): stands where arms are taken up or put back, and the trophy wall |
-| acts | what the Count does to people in the world without a menu: `ACT` (actors, poses `AP`, scripts), his own hand (`HAND`), arrest, rods, stocks, firing party |
+| acts | what the Count does to people in the world without a menu: `ACT` (actors, poses `AP`, scripts), his own hand (`HAND`), arrest, rods, stocks, firing party; `actStruck(a, 'blade'|'ball')` is anyone he cuts or shoots down (the gun in `cbShoot` reaches actors, household heads and field hands, `handShot`) |
 | street | the trading row and tavern (`KBK`), the stocks, the regulars (`CAST`), trouble (`TROUBLE`, `INC`), the People tab of the map (`sendFor`) |
 | drill | soldiers' visible mistakes at drill (`DRL`, `DKIND`) |
 | tactics | what decides a battle (`tacFire`, `tacMel`, `bLos`, `bArc`, `tacStep`), the General's live advice (`SITS`, `LESS`), opening plans (`PLANS`), hard choices (`bChoice`), named men (`nameMen`, `G.school`), the review |
