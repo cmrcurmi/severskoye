@@ -108,6 +108,35 @@ const CITYB = (() => { const L = new Map(), put = (m, g) => { if (!L.has(m)) L.s
   P.forEach(([id, name, x, z, rot, pose, look, lines]) => CAST.push({ id, kind: 'beg', name, x, z, rot, look, o: { pose, fem: !!look.long, up: .05, lines, ops: (b, c) => [['Speak', () => speakTo(b, lines)], ['Give a coin', () => giveCoin(b, .1, () => { allMood(.05); say(b.g, pick(['Christ save you, barin!', 'God keep you, and the battalion!', 'May the Mother of God remember you!']), 3); })],
     ...(id === 'cq_wid' ? [['Pay her rent for the year (12 r.)', () => { if (G.treasury < 12) return toast('Not enough in the treasury.'); handDo('coin', () => { G.treasury -= 12; allMood(.6); say(b.g, 'A year! Barin… a year!', 4); logE('You pay a year’s rent for Matryona, a soldier’s widow with five children in Kamenka. The square sees it, and the town hears of it.'); sendOff(b, 30); save(); }); }]] : [])] } })); }
 
+
+/* ---- the high street: stone rows wall to wall, three floors on the best plots; the Nobles' Quarter west of the Hay Market ---- */
+/* the trees that stood here went with the base's own (patches.py, CITYGONE); their trunks' colliders go now */
+for (let i = colliders.length - 1; i >= 0; i--){ const c = colliders[i], x = (c.x0 + c.x1) / 2, z = (c.z0 + c.z1) / 2; if (c.y1 === 100 && c.y0 === -100 && c.x1 - c.x0 < 1.2 && c.z1 - c.z0 < 1.2 && ((x > -215 && x < -112 && z > 70 && z < 128) || (x > 56 && x < 112 && z > 58 && z < 128) || (x > -215 && x < 185 && z > 94 && z < 128)) && !treeDots.some(t => Math.abs(t[0] - x) < .05 && Math.abs(t[1] - z) < .05)) colliders.splice(i, 1); }
+const cityFree = (x0, x1, z0, z1) => !colliders.some(k => k.y1 > -1 && k.x1 - k.x0 < 80 && k.z1 - k.z0 < 80 && x1 > k.x0 + .05 && x0 < k.x1 - .05 && z1 > k.z0 + .05 && z0 < k.z1 - .05);
+{ const { box, cy, flat, cls, row, lamp, lime, sign, NR, ST, white, stone, cob, iron, ROOFS } = CITYB;
+  const SHOP = [['ЧАЙ И САХАРЪ', '#3a2a1a'], ['СУКНО', '#2a2a4a'], ['АПТЕКА', '#1a3a2a'], ['ЧАСОВЩИКЪ', '#1a1a2a'], ['КНИЖНАЯ ЛАВКА', '#3a1a1a'], ['ВИНА', '#4a1a2a'], ['ШЛЯПНИКЪ', '#3a1a3a'], ['ЗОЛОТЫХЪ ДѢЛЪ МАСТЕРЪ', '#3a3010'], ['КОЛОНІАЛЬНЫЯ ТОВАРЫ', '#2a3a3a'], ['КОНДИТЕРЪ', '#4a2a3a'], ['ПЕРЧАТКИ', '#2a2a2a'], ['МѢХА', '#3a2a10'], ['ТАБАКЪ', '#3a2010'], ['БАНКИРСКАЯ КОНТОРА', '#1a2a3a']];
+  let si = 0; const each = k => ({ sign: k % 2 === 0 ? SHOP[si++ % SHOP.length] : null, arc: k % 3 === 1 });
+  const rows = (a, b, z0, z1, f, o = {}) => { /* build plot by plot, leaving a gap wherever something already stands */ let p = a; while (b - p > 6){ let q = p; while (q < b && cityFree(q, Math.min(b, q + 1), z0, z1)) q += 1; q = Math.min(q, b); if (q - p > 6) row(p, q, z0, z1, f, { each, ...o }); p = q + 1; while (p < b && !cityFree(p, p + 1, z0, z1)) p += 1; } };
+  flat(cob, -206, -112, 112, 125.5); flat(cob, 112, 180, 112, 125.5);
+  rows(-112, -61, 99, 111, 'S', { fl: () => rnd() < .55 ? 3 : 2 }); rows(-84, -56, 126, 138, 'N', { fl: 3 }); rows(78.6, 97, 126, 138, 'N'); rows(103, 132.5, 126, 138, 'N'); rows(147.6, 178, 126, 138, 'N'); rows(148, 178, 99, 111, 'S');
+  for (let x = -200; x <= 176; x += 16){ if (x > -110 && x < 110) continue; lamp(x, 116); lamp(x + 8, 124); }
+  /* the Nobles' Quarter: town houses of the gentry, each behind a forecourt and its railings, with two wings, as the houses on the Kaluga river front */
+  const mansion = (cx, side, o) => { const s = side, zs = s < 0 ? 111.5 : 125.8, zf = zs + s * 14, zb = zf + s * 15, wall = ST(o.wall);
+    const m = cls({ x0: cx - 13, x1: cx + 13, z0: Math.min(zf, zb), z1: Math.max(zf, zb), f: s < 0 ? 'S' : 'N', fl: 2, gh: 4.4, uh: 4, mez: true, wall, roof: o.roof, rust: true, port: 6, portHi: true, sign: null, name: o.name, bay: 3.6 });
+    for (const q of [-1, 1]) cls({ x0: cx + q * 10.5 - 4, x1: cx + q * 10.5 + 4, z0: Math.min(zs + s * 1.5, zf - s * .5), z1: Math.max(zs + s * 1.5, zf - s * .5), f: q < 0 ? 'E' : 'W', fl: 2, gh: 3.6, uh: 3.2, wall, roof: o.roof, name: o.name + ', a wing' });
+    /* the forecourt: gravel, a round bed, railings on the street with gate piers */
+    flat(mat('#d9cfb6', { roughness: 1 }), cx - 6.5, cx + 6.5, Math.min(zs, zf), Math.max(zs, zf), .1, 3);
+    for (const q of [-1, 1]){ const x = cx + q * 3; box(stone, 1, 3, 1, x, 0, zs); box(white, 1.2, .3, 1.2, x, 3, zs); cy(white, .4, .2, .5, x, 3.3, zs, 10); addCol(x - .5, x + .5, zs - .5, zs + .5, -100, 3); }
+    for (const [a, b] of [[cx - 14.5, cx - 3.5], [cx + 3.5, cx + 14.5]]){ box(stone, b - a, .5, .5, (a + b) / 2, 0, zs); for (let x = a + .1; x < b; x += .22) box(iron, .035, 1.7, .035, x, .5, zs); box(iron, b - a, .06, .06, (a + b) / 2, 2.1, zs); addCol(a, b, zs - .3, zs + .3, -100, 2.2); }
+    hot(cx, zs + s * 2, o.name, o.text, { r: 3 }); };
+  mansion(-130, -1, { wall: '#e8dcc0', roof: ROOFS.green, name: 'The Tolstoys’ House', text: 'The town house of the Tolstoys of Kaluga, shut up since the autumn: the family went to Petersburg when the French came to Moscow and has not come back. A steward lives in one wing, and plays the harpsichord badly in the other.' });
+  mansion(-162, -1, { wall: '#f0e6c8', roof: ROOFS.grey, name: 'The Marshal’s House', text: 'The house of Ivan Petrovich Kologrivov, marshal of the nobility of the uyezd: balls in winter, cards all year, and a list on his desk of every gentleman of the uyezd who has not sent a man to the militia.' });
+  mansion(-194, -1, { wall: '#d8c0b0', roof: ROOFS.red, name: 'The Widow Bakhmeteva’s House', text: 'The widow of a brigadier, who lends money to half the nobility of the province at six per cent, and to the other half at ten.' });
+  mansion(-150, 1, { wall: '#c8d4dc', roof: ROOFS.green, name: 'The Governor’s Lodging', text: 'Kept by the town for the Governor when he comes on his rounds, which is once a year, in June, for a dinner of eleven courses. The rest of the year the rooms are let to officers of the Kaluga garrison, at the Governor’s price.' });
+  mansion(-184, 1, { wall: '#e8d0a8', roof: ROOFS.grey, name: 'The Merchant Kalugin’s House', text: 'Built by a merchant of the first guild who made his fortune in hemp and his name in the Moscow fire, when he lent his barges to carry the Archive away. He bought the house from a prince, and the coat of arms over the door with it.' });
+  ZONES.nobles = ['The Nobles’ Quarter', 'The west end of the high street, where the gentry of the uyezd keep their town houses behind railings: forecourts, porticoes, wings for the servants, and gardens behind for the dogs.'];
+  ZONE_FNS.unshift((x, z, y) => y > -1 && x > -212 && x < -114 && z > 80 && z < 158 ? 'nobles' : null);
+  PLACES.push({ n: 'The Nobles’ Quarter', x: -160, z: 118, k: 'e', go: null, to: [-112, 118, -PI / 2, 0], t: () => 'Town houses of the gentry on the west end of the high street.' }); }
 CITYB.finish();
 /* nothing grows on a street, a square or a walk */
 { const _b = bare; bare = function(x, z, r){ for (const q of CITY.paved) if (x > q[0] - .4 && x < q[1] + .4 && z > q[2] - .4 && z < q[3] + .4) return true; return _b(x, z, r); }; }

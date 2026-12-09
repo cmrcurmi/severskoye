@@ -142,3 +142,5 @@ rep("const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), skyMat); 
 
 # ---- the haystacks in front of the cathedral give way to Cathedral Square (city.js)
 rep("[205, -35], [70, 74], [88, 96], [60, 100], [-170, 60]", "[205, -35], [-170, 60]")
+# ---- no trees in the city's streets, squares and forecourts (city.js)
+rep("  const gone = (x, z) => (x > -47 && x < 49 && z > -89 && z < 47)", "  const CITYGONE = (x, z) => (x > -215 && x < -112 && z > 70 && z < 128) || (x > 56 && x < 112 && z > 58 && z < 128) || (x > -215 && x < 185 && z > 94 && z < 128);\n  const gone = (x, z) => CITYGONE(x, z) || (x > -47 && x < 49 && z > -89 && z < 47)")

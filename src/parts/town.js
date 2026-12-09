@@ -54,9 +54,9 @@ const SVT = { houses: [], paved: [], lane: { x0: 62, x1: 66, z0: 123.5, z1: 182 
   /* the high street, north side, facing the road */
   const SHOPW = [['ЧАЙ И САХАРЪ', '#3a2a1a'], ['ПОРТНОЙ', '#2a2a4a'], ['ЦИРЮЛЬНЯ', '#4a1a1a'], ['САПОЖНИКЪ', '#2a3a2a'], ['ЧАСЫ', '#1a1a2a'], ['ШЛЯПЫ', '#3a1a3a'], ['МУКА И КРУПА', '#3a3020'], ['СКОБЯНАЯ ЛАВКА', '#2a2a2a'], ['ХЛѢБЪ', '#4a3010']];
   let si = 0; const shop = () => SHOPW[si++ % SHOPW.length];
-  [[-108, -97], [-95, -84], [-82, -70]].forEach(([a, b], k) => tb({ x0: a, x1: b, z0: 100, z1: 111, f: 'S', wall: W2(), roof: R2(k), sign: k % 2 ? shop() : null, fl: k === 2 ? 3 : 2 }));
+   [].forEach(([a, b], k) => tb({ x0: a, x1: b, z0: 100, z1: 111, f: 'S', wall: W2(), roof: R2(k), sign: k % 2 ? shop() : null, fl: k === 2 ? 3 : 2 }));
   /* the high street, south side, facing the road */
-  [[-110, -98], [-75, -66], [80, 95]].forEach(([a, b], k) => tb({ x0: a, x1: b, z0: 126, z1: 137, f: 'N', wall: W2(), roof: R2(k + 1), sign: shop() }));
+  [].forEach(([a, b], k) => tb({ x0: a, x1: b, z0: 126, z1: 137, f: 'N', wall: W2(), roof: R2(k + 1), sign: shop() }));
   /* the streets round the Dvor */
   tb({ x0: -54, x1: -40, z0: 126, z1: 136, f: 'E', wall: W2(), roof: R2(0), sign: shop() }); tb({ x0: -54, x1: -40, z0: 138, z1: 148, f: 'E', wall: W2(), roof: R2(1) });
   [[125, 135], [137, 147], [149, 159], [161, 171]].forEach(([a, b], k) => tb({ x0: 37, x1: 50, z0: a, z1: b, f: 'W', wall: W2(), roof: R2(k), sign: k % 2 ? null : shop() }));
