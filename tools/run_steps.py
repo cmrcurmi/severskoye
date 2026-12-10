@@ -22,6 +22,6 @@ async def main():
                 await pg.evaluate("q => localStorage.setItem('severskoye-gfx', q)", arg); await pg.reload(); await pg.wait_for_timeout(10000)
                 await pg.evaluate("document.getElementById('enter').click()"); print('gfx', arg)
             elif kind == 'wait': await pg.wait_for_timeout(arg)
-            elif kind == 'shot': await pg.wait_for_timeout(1500); await pg.screenshot(path=f'test/{arg}.png'); print('saved', f'test/{arg}.png')
+            elif kind == 'shot': await pg.wait_for_timeout(1500); await pg.screenshot(path=f'test/{arg}.png', timeout=180000); print('saved', f'test/{arg}.png')
         print('\n'.join(logs[:20])); await b.close()
 asyncio.run(main())

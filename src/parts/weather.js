@@ -63,8 +63,8 @@ function WXHOOK(m, sh){ if (!sh.vertexShader.includes('#include <project_vertex>
   if (WX.surf) WX.surf(m, sh); }
 
 /* ---- rain: streaks round the eye, one draw call */
-{ const n = { low: 1800, med: 3600, high: 6000 }[GFX.q], pos = new Float32Array(n * 6), sd = new Float32Array(n * 6);
-  for (let i = 0; i < n; i++){ const a = rnd(), b = rnd(), c = rnd(); for (let e = 0; e < 2; e++){ sd.set([a, b, c], i * 6 + e * 3); pos[i * 6 + e * 3 + 1] = e; } }
+{ const n = { low: 1800, med: 3600, high: 6000 }[GFX.q], rr = mulberry32(5), pos = new Float32Array(n * 6), sd = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++){ const a = rr(), b = rr(), c = rr(); for (let e = 0; e < 2; e++){ sd.set([a, b, c], i * 6 + e * 3); pos[i * 6 + e * 3 + 1] = e; } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('seed', new THREE.BufferAttribute(sd, 3));
   WX.rainU = { rT: { value: 0 }, rA: { value: 0 }, rW: { value: new THREE.Vector2(1.2, .5) } };
   const m = new THREE.ShaderMaterial({ uniforms: WX.rainU, transparent: true, depthWrite: false, fog: false,
