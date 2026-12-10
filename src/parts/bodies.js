@@ -56,6 +56,24 @@ function bkHead(){ const s = GFX.top ? [16, 12] : [12, 9], hd = new THREE.Sphere
 function bkArm(){ const g = bkLathe([[0, .02], [.062, .01], [.068, -.06], [.064, -.18], [.056, -.3], [.053, -.36], [.049, -.5], [.06, -.52], [.058, -.58], [0, -.58]]); g.scale(1, 1, .95);
   const sh = new THREE.SphereGeometry(.078, 10, 8); sh.scale(1, .9, 1); /* the shoulder, so the sleeve grows out of the coat */
   return bkMerge([bkCol(sh), bkCol(g, (x, y) => y < -.51 ? bkDark(.82) : BKW)]); }
+/* ---- women, and the things that make one man unlike another ---- */
+/* a sarafan: a long full skirt from the ground (y 0) to under the bust, with a darker hem band */
+function bkSarafan(){ const g = bkLathe([[0, .015], [.33, .015], [.335, .07], [.31, .3], [.275, .6], [.235, .88], [.2, 1.08], [.19, 1.2], [0, 1.2]], GFX.top ? 16 : 11); g.scale(1.05, 1, .86); return bkMerge([bkCol(g, (x, y) => y < .085 ? bkDark(.55) : y > 1.13 ? bkDark(.8) : BKW)]); }
+/* a woman's bodice and shoulders over the sarafan's top, narrower than a man's coat */
+function bkBodice(S = 1.47){ const g = bkLathe([[0, 1.08], [.19, 1.08], [.198, 1.18], [.212, 1.27], [.2, 1.36], [.165, S - .03], [.1, S + .02], [.055, S + .07], [0, S + .07]], GFX.top ? 14 : 10); g.scale(1.08, 1, .86);
+  const bust = new THREE.SphereGeometry(.105, 8, 6); bust.scale(1.5, .7, .6); bust.translate(0, 1.27, .1); return bkMerge([bkCol(g), bkCol(bust)]); }
+/* a headscarf (platok): over the crown and the back of the head, open at the face, tied under the chin with its corner hanging down the back (centre at the head's centre) */
+function bkPlatok(){ const cap = new THREE.SphereGeometry(.142, GFX.top ? 16 : 11, 9, PI / 2 + .95, PI * 2 - 1.9, 0, PI * .74); cap.scale(1, 1.12, 1.05); cap.translate(0, .006, -.006);
+  const brow = new THREE.SphereGeometry(.143, 12, 4, 0, PI * 2, 0, PI * .3); brow.scale(1, 1.12, 1.05); brow.translate(0, .007, 0);
+  const tail = new THREE.ConeGeometry(.12, .3, 4); tail.rotateY(PI / 4); tail.scale(1, 1, .25); tail.rotateX(PI); tail.translate(0, -.12, -.12);
+  const knot = new THREE.SphereGeometry(.03, 6, 4); knot.translate(0, -.15, .05); return bkMerge([bkCol(cap), bkCol(brow), bkCol(tail), bkCol(knot)]); }
+/* a peasant's beard, full or short (centre at the head's centre) */
+function bkBeard(){ const b = new THREE.SphereGeometry(.1, 10, 7, 0, PI * 2, PI * .3, PI * .7); b.scale(1.05, 1.25, .75); b.translate(0, -.075, .065); const m = new THREE.BoxGeometry(.11, .025, .03); m.translate(0, -.03, .125); return bkMerge([bkCol(b), bkCol(m)]); }
+/* hats (their brims at the top of the head; centre at the head's centre): a cloth cap with a peak, the tall felt grechnevik, a fur shapka */
+function bkKartuz(){ const c = new THREE.CylinderGeometry(.14, .13, .09, 12); c.translate(0, .1, -.01); const t = new THREE.CylinderGeometry(.15, .14, .02, 12); t.translate(0, .15, -.02); const p = new THREE.CylinderGeometry(.11, .11, .012, 10, 1, false, -PI / 2.4, PI / 1.2); p.scale(1, 1, .9); p.translate(0, .06, .08); return bkMerge([bkCol(c), bkCol(t), bkCol(p, bkDark(.3))]); }
+function bkGrech(){ const c = new THREE.CylinderGeometry(.115, .135, .24, 12); c.translate(0, .19, 0); const b = new THREE.CylinderGeometry(.19, .19, .015, 14); b.translate(0, .075, 0); return bkMerge([bkCol(c), bkCol(b)]); }
+function bkShapka(){ const c = new THREE.SphereGeometry(.15, 12, 7, 0, PI * 2, 0, PI * .55); c.scale(1.05, .9, 1.05); c.translate(0, .04, 0); const r = new THREE.TorusGeometry(.14, .035, 6, 14); r.rotateX(PI / 2); r.translate(0, .06, 0); return bkMerge([bkCol(c), bkCol(r, bkDark(.75))]); }
+
 function bkHand(){ const h = new THREE.SphereGeometry(.05, 8, 6); h.scale(.8, 1.3, .6); h.translate(0, -.635, .005); const th = new THREE.SphereGeometry(.018, 5, 4); th.scale(.8, 1.4, .8); th.translate(0, -.62, .03); return bkMerge([h, th]); }
 
 /* ---- horses: the Herd's frame (the body centred at 1.25 m, legs hung from .95 m at x ±.16, z ±.55) ---- */

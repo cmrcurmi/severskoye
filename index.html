@@ -1616,6 +1616,24 @@ function bkHead(){ const s = GFX.top ? [16, 12] : [12, 9], hd = new THREE.Sphere
 function bkArm(){ const g = bkLathe([[0, .02], [.062, .01], [.068, -.06], [.064, -.18], [.056, -.3], [.053, -.36], [.049, -.5], [.06, -.52], [.058, -.58], [0, -.58]]); g.scale(1, 1, .95);
   const sh = new THREE.SphereGeometry(.078, 10, 8); sh.scale(1, .9, 1); /* the shoulder, so the sleeve grows out of the coat */
   return bkMerge([bkCol(sh), bkCol(g, (x, y) => y < -.51 ? bkDark(.82) : BKW)]); }
+/* ---- women, and the things that make one man unlike another ---- */
+/* a sarafan: a long full skirt from the ground (y 0) to under the bust, with a darker hem band */
+function bkSarafan(){ const g = bkLathe([[0, .015], [.33, .015], [.335, .07], [.31, .3], [.275, .6], [.235, .88], [.2, 1.08], [.19, 1.2], [0, 1.2]], GFX.top ? 16 : 11); g.scale(1.05, 1, .86); return bkMerge([bkCol(g, (x, y) => y < .085 ? bkDark(.55) : y > 1.13 ? bkDark(.8) : BKW)]); }
+/* a woman's bodice and shoulders over the sarafan's top, narrower than a man's coat */
+function bkBodice(S = 1.47){ const g = bkLathe([[0, 1.08], [.19, 1.08], [.198, 1.18], [.212, 1.27], [.2, 1.36], [.165, S - .03], [.1, S + .02], [.055, S + .07], [0, S + .07]], GFX.top ? 14 : 10); g.scale(1.08, 1, .86);
+  const bust = new THREE.SphereGeometry(.105, 8, 6); bust.scale(1.5, .7, .6); bust.translate(0, 1.27, .1); return bkMerge([bkCol(g), bkCol(bust)]); }
+/* a headscarf (platok): over the crown and the back of the head, open at the face, tied under the chin with its corner hanging down the back (centre at the head's centre) */
+function bkPlatok(){ const cap = new THREE.SphereGeometry(.142, GFX.top ? 16 : 11, 9, PI / 2 + .95, PI * 2 - 1.9, 0, PI * .74); cap.scale(1, 1.12, 1.05); cap.translate(0, .006, -.006);
+  const brow = new THREE.SphereGeometry(.143, 12, 4, 0, PI * 2, 0, PI * .3); brow.scale(1, 1.12, 1.05); brow.translate(0, .007, 0);
+  const tail = new THREE.ConeGeometry(.12, .3, 4); tail.rotateY(PI / 4); tail.scale(1, 1, .25); tail.rotateX(PI); tail.translate(0, -.12, -.12);
+  const knot = new THREE.SphereGeometry(.03, 6, 4); knot.translate(0, -.15, .05); return bkMerge([bkCol(cap), bkCol(brow), bkCol(tail), bkCol(knot)]); }
+/* a peasant's beard, full or short (centre at the head's centre) */
+function bkBeard(){ const b = new THREE.SphereGeometry(.1, 10, 7, 0, PI * 2, PI * .3, PI * .7); b.scale(1.05, 1.25, .75); b.translate(0, -.075, .065); const m = new THREE.BoxGeometry(.11, .025, .03); m.translate(0, -.03, .125); return bkMerge([bkCol(b), bkCol(m)]); }
+/* hats (their brims at the top of the head; centre at the head's centre): a cloth cap with a peak, the tall felt grechnevik, a fur shapka */
+function bkKartuz(){ const c = new THREE.CylinderGeometry(.14, .13, .09, 12); c.translate(0, .1, -.01); const t = new THREE.CylinderGeometry(.15, .14, .02, 12); t.translate(0, .15, -.02); const p = new THREE.CylinderGeometry(.11, .11, .012, 10, 1, false, -PI / 2.4, PI / 1.2); p.scale(1, 1, .9); p.translate(0, .06, .08); return bkMerge([bkCol(c), bkCol(t), bkCol(p, bkDark(.3))]); }
+function bkGrech(){ const c = new THREE.CylinderGeometry(.115, .135, .24, 12); c.translate(0, .19, 0); const b = new THREE.CylinderGeometry(.19, .19, .015, 14); b.translate(0, .075, 0); return bkMerge([bkCol(c), bkCol(b)]); }
+function bkShapka(){ const c = new THREE.SphereGeometry(.15, 12, 7, 0, PI * 2, 0, PI * .55); c.scale(1.05, .9, 1.05); c.translate(0, .04, 0); const r = new THREE.TorusGeometry(.14, .035, 6, 14); r.rotateX(PI / 2); r.translate(0, .06, 0); return bkMerge([bkCol(c), bkCol(r, bkDark(.75))]); }
+
 function bkHand(){ const h = new THREE.SphereGeometry(.05, 8, 6); h.scale(.8, 1.3, .6); h.translate(0, -.635, .005); const th = new THREE.SphereGeometry(.018, 5, 4); th.scale(.8, 1.4, .8); th.translate(0, -.62, .03); return bkMerge([h, th]); }
 
 /* ---- horses: the Herd's frame (the body centred at 1.25 m, legs hung from .95 m at x ±.16, z ±.55) ---- */
@@ -4308,6 +4326,9 @@ G.court.members.forEach(spawnCourtier); showVisitor(); PARKLAMPS.forEach(a => { 
 /* ------------------------------------------------------------------ crowds: hundreds of soldiers and villagers, drawn in a handful of instanced meshes */
 function mergeStatic(n0, n1){ const list = scene.children.slice(n0, n1 === undefined ? scene.children.length : n1).filter(o => o.isMesh && !o.isInstancedMesh && !o.isPoints && !o.isSprite && !o.userData.dynamic && !o.userData.keep); if (list.length < 2) return null; const g = new THREE.Group(); for (const o of list){ o.updateMatrixWorld(true); scene.remove(o); g.add(o); } scene.add(g); mergeDeep(g); return g; }
 function underGround(n0){ const out = [], bb = new THREE.Box3(); for (const o of scene.children.slice(n0)){ if (o.userData.keep) continue; bb.setFromObject(o); if (bb.max.y < -1.5 && isFinite(bb.max.y)) out.push(o); } return out; }
+/* one person's own proportions and colouring (CRV), from its own random stream so the world's layout is untouched */
+const CRV = (() => { const r = mulberry32(4471), Rr = (a, b) => a + (b - a) * r(), SK = [[1.05, 1.03, 1], [1, 1, 1], [.94, .9, .88], [.86, .8, .76], [1.04, .98, .95], [.9, .86, .82]].map(a => new THREE.Color(...a)), HR = ['#3a2a1e', '#5a4028', '#7a5a38', '#2a2420', '#8a7a6a', '#a08860', '#4a3424'].map(LIN);
+  const f = () => ({ h: Rr(.93, 1.07), b: Rr(.9, 1.12), skin: SK[r() * SK.length | 0], hair: HR[r() * HR.length | 0], hk: r() * 3 | 0, bd: r() < .6 }); f.LINEN = LIN('#e6dfcf'); f.Z = new THREE.Matrix4().makeScale(0, 0, 0); return f; })();
 class Crowd {
   constructor(max, opts = {}){
     this.max = max; this.n = 0; this.musket = !!opts.musket; const D = new THREE.Object3D(); this.D = D;
@@ -4320,42 +4341,56 @@ class Crowd {
     const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
     this.legs = mk(leg, white.clone(), max * 2); this.body = mk(body, white.clone(), max); this.head = mk(head, PMAT.skin, max, false); this.hat = mk(hat, white.clone(), max); this.arms = mk(arm, white.clone(), max * 2);
     if (this.musket){ const mg = new THREE.BoxGeometry(.05, 1.5, .06); mg.translate(0, .55, 0); this.gun = mk(mg, PMAT.wood, max, false); }
+    else { const sk = new THREE.CylinderGeometry(.2, .34, 1.1, 8); sk.translate(0, .55, 0); this.skirt = mk(sk, white.clone(), max); /* a woman, from afar */ }
     this.cols = []; this.p = [];
     /* near the eye, the men are drawn in the better shapes of bodies.js (as many as GFX.nmax); the rest stay boxes */
     if (GFX.hi){ const vc = () => { const m = white.clone(); m.vertexColors = true; return m; }, nm = Math.min(max, GFX.nmax), tor = bkTorso({ shoulder: 1.6, collar: true }); tor.translate(0, -.72, 0);
-      this.N = { max: nm, legs: mk(bkLeg(this.musket ? 'boot' : 'lapti'), vc(), nm * 2), body: mk(tor, vc(), nm), head: mk(bkHead(), BKM.face, nm, false), arms: mk(bkArm(), vc(), nm * 2), hands: mk(bkHand(), BKM.skin, nm * 2, false) }; }
+      this.N = { max: nm, legs: mk(bkLeg(this.musket ? 'boot' : 'lapti'), vc(), nm * 2), body: mk(tor, vc(), nm), head: mk(bkHead(), BKM.face, nm), arms: mk(bkArm(), vc(), nm * 2), hands: mk(bkHand(), BKM.skin, nm * 2) };
+      /* the villagers: women in sarafan and headscarf, men bearded or not under three kinds of hat */
+      if (!this.musket){ const N = this.N; N.fbody = mk(bkBodice().translate(0, -.72, 0), vc(), nm); N.skirt = mk(bkSarafan(), vc(), nm); N.scarf = mk(bkPlatok(), vc(), nm); N.beard = mk(bkBeard(), vc(), nm); N.hats = [mk(bkKartuz(), vc(), nm), mk(bkGrech(), vc(), nm), mk(bkShapka(), vc(), nm)]; } }
   }
-  add(coat, legs, hat){ const i = this.n++; const c = new THREE.Color(), lc = new THREE.Color(), hc = new THREE.Color(); c.copy(LIN(coat)); lc.copy(LIN(legs)); hc.copy(LIN(hat));
+  add(coat, legs, hat, fem){ const i = this.n++; const c = new THREE.Color(), lc = new THREE.Color(), hc = new THREE.Color(); c.copy(LIN(coat)); lc.copy(LIN(legs)); hc.copy(LIN(hat));
     this.body.setColorAt(i, c); this.arms.setColorAt(i * 2, c); this.arms.setColorAt(i * 2 + 1, c); this.legs.setColorAt(i * 2, lc); this.legs.setColorAt(i * 2 + 1, lc); this.hat.setColorAt(i, hc);
     for (const m of [this.body, this.arms, this.legs, this.hat]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    this.p.push({ x: 0, y: 0, z: 0, ry: 0, ph: rnd() * 6, mv: 0, pose: 0, down: 0, vis: true }); this.setCount(); return i; }
-  setCount(){ const n = this.n; this.body.count = this.head.count = this.hat.count = n; this.legs.count = this.arms.count = n * 2; if (this.gun) this.gun.count = n; }
+    /* no two alike: height, build, skin; a woman (villagers only) is shorter and wears linen sleeves; a man has his own beard and hat */
+    const v = CRV(), w = !!fem && !this.musket; if (w) this.arms.setColorAt(i * 2, CRV.LINEN), this.arms.setColorAt(i * 2 + 1, CRV.LINEN); if (this.skirt){ this.skirt.setColorAt(i, c); this.skirt.instanceColor.needsUpdate = true; }
+    this.p.push({ x: 0, y: 0, z: 0, ry: 0, ph: rnd() * 6, mv: 0, pose: 0, down: 0, vis: true, fem: w, sh: v.h * (w ? .94 : 1), sb: v.b * (w ? .9 : 1), skin: v.skin, hair: v.hair, hk: v.hk, bd: !w && v.bd }); this.setCount(); return i; }
+  setCount(){ const n = this.n; this.body.count = this.head.count = this.hat.count = n; this.legs.count = this.arms.count = n * 2; if (this.gun) this.gun.count = n; if (this.skirt) this.skirt.count = n; }
   update(){
     const D = this.D; let near = null;
     if (this.N && this.body.visible){ const c = camera.position, r = GFX.near, L = []; for (let i = 0; i < this.n; i++){ const q = this.p[i]; if (!q.vis) continue; const d = Math.abs(q.x - c.x) + Math.abs(q.z - c.z); if (d < r * 1.3){ const e = Math.hypot(q.x - c.x, q.z - c.z); if (e < r) L.push([e, i]); } }
-      if (L.length > this.N.max){ L.sort((a, b) => a[0] - b[0]); L.length = this.N.max; } near = new Map(L.map((p, j) => [p[1], j])); const N = this.N; N.body.count = N.head.count = L.length; N.legs.count = N.arms.count = N.hands.count = L.length * 2; }
-    else if (this.N){ const N = this.N; N.body.count = N.head.count = N.legs.count = N.arms.count = N.hands.count = 0; }
+      if (L.length > this.N.max){ L.sort((a, b) => a[0] - b[0]); L.length = this.N.max; } near = new Map(L.map((p, j) => [p[1], j])); const N = this.N; N.body.count = N.head.count = L.length; N.legs.count = N.arms.count = N.hands.count = L.length * 2; if (N.skirt){ N.fbody.count = N.skirt.count = N.scarf.count = N.beard.count = L.length; for (const h of N.hats) h.count = L.length; } }
+    else if (this.N){ const N = this.N; N.body.count = N.head.count = N.legs.count = N.arms.count = N.hands.count = 0; if (N.skirt){ N.fbody.count = N.skirt.count = N.scarf.count = N.beard.count = 0; for (const h of N.hats) h.count = 0; } }
     for (let i = 0; i < this.n; i++){ const q = this.p[i];
-      if (!q.vis){ D.position.set(0, -500, 0); D.rotation.set(0, 0, 0); D.scale.setScalar(.001); D.updateMatrix(); for (const m of [this.body, this.head, this.hat, this.gun]) if (m) m.setMatrixAt(i, D.matrix); for (const m of [this.legs, this.arms]){ m.setMatrixAt(i * 2, D.matrix); m.setMatrixAt(i * 2 + 1, D.matrix); } D.scale.setScalar(1); continue; }
+      if (!q.vis){ D.position.set(0, -500, 0); D.rotation.set(0, 0, 0); D.scale.setScalar(.001); D.updateMatrix(); for (const m of [this.body, this.head, this.hat, this.gun]) if (m) m.setMatrixAt(i, D.matrix); for (const m of [this.legs, this.arms]){ m.setMatrixAt(i * 2, D.matrix); m.setMatrixAt(i * 2 + 1, D.matrix); } if (this.skirt) this.skirt.setMatrixAt(i, D.matrix); D.scale.setScalar(1); continue; }
       const s = Math.sin(q.ph) * q.mv, cy = Math.cos(q.ry), sy = Math.sin(q.ry), down = q.down, j = near ? near.get(i) : undefined, N = this.N, me = this;
       const LG = j === undefined ? this.legs : N.legs, BD = j === undefined ? this.body : N.body, HD = j === undefined ? this.head : N.head, AR = j === undefined ? this.arms : N.arms, k = j === undefined ? i : j;
       if (j !== undefined){ /* the box man stands down while his better self is drawn */ D.position.set(0, -500, 0); D.rotation.set(0, 0, 0); D.scale.setScalar(.001); D.updateMatrix(); for (const m of [this.body, this.head]) m.setMatrixAt(i, D.matrix); for (const m of [this.legs, this.arms]){ m.setMatrixAt(i * 2, D.matrix); m.setMatrixAt(i * 2 + 1, D.matrix); } D.scale.setScalar(1);
         const cp = (a, b, n) => { if (a.instanceColor && b.instanceColor) for (let t = 0; t < n; t++) b.instanceColor.array.set(a.instanceColor.array.subarray((i * n + t) * 3, (i * n + t) * 3 + 3), (j * n + t) * 3); }; cp(this.body, N.body, 1); cp(this.legs, N.legs, 2); cp(this.arms, N.arms, 2); }
       const put = (m, idx, lx, ly, lz, rx, rz = 0) => { // local offsets in the figure's frame, then laid down if fallen
-        let X = lx, Y = ly, Z = lz;
+        const sb = q.sb || 1, sh = q.sh || 1; let X = lx * sb, Y = ly * sh, Z = lz * sb;
         if (down){ const t2 = Y; Y = .18 + Z * 0; Z = -t2 * .95; }
-        D.position.set(q.x + X * cy + Z * sy, q.y + Y, q.z - X * sy + Z * cy); D.rotation.set(down ? rx - PI / 2 : rx, q.ry, rz, 'YXZ'); D.updateMatrix(); m.setMatrixAt(idx, D.matrix); };
+        D.position.set(q.x + X * cy + Z * sy, q.y + Y, q.z - X * sy + Z * cy); D.rotation.set(down ? rx - PI / 2 : rx, q.ry, rz, 'YXZ'); D.scale.set(sb, sh, sb); D.updateMatrix(); D.scale.setScalar(1); m.setMatrixAt(idx, D.matrix); };
       put(LG, k * 2, -.1, .86, 0, s * .55); put(LG, k * 2 + 1, .1, .86, 0, -s * .55);
       put(BD, k, 0, .72, 0, 0); put(HD, k, 0, 1.84, 0, 0); put(this.hat, i, 0, 2.0, 0, 0);
       const aim = q.pose === 1, armA = aim ? -1.45 : -s * .4;
       put(AR, k * 2, -.25, 1.6, 0, aim ? -1.2 : armA, aim ? -.4 : 0); put(AR, k * 2 + 1, .25, 1.6, 0, aim ? -1.5 : s * .4, aim ? .2 : 0);
       if (j !== undefined){ put(N.hands, k * 2, -.25, 1.6, 0, aim ? -1.2 : armA, aim ? -.4 : 0); put(N.hands, k * 2 + 1, .25, 1.6, 0, aim ? -1.5 : s * .4, aim ? .2 : 0); }
+      const Z0 = CRV.Z;
+      if (j !== undefined){ N.head.setColorAt(k, q.skin || BKW);
+        if (N.skirt){ const ci = this.body.instanceColor.array, hi = this.hat.instanceColor.array, col = (m, a, o) => { m.instanceColor.array.set(a.subarray(o * 3, o * 3 + 3), k * 3); };
+          this.hat.setMatrixAt(i, Z0);
+          if (q.fem){ LG.setMatrixAt(k * 2, Z0); LG.setMatrixAt(k * 2 + 1, Z0); N.body.setMatrixAt(k, Z0); put(N.fbody, k, 0, .72, 0, 0); put(N.skirt, k, 0, 0, 0, 0); put(N.scarf, k, 0, 1.84, 0, 0); N.beard.setMatrixAt(k, Z0); for (const h of N.hats) h.setMatrixAt(k, Z0); col(N.fbody, ci, i); col(N.skirt, ci, i); col(N.scarf, hi, i); }
+          else { N.fbody.setMatrixAt(k, Z0); N.skirt.setMatrixAt(k, Z0); N.scarf.setMatrixAt(k, Z0); if (q.bd){ put(N.beard, k, 0, 1.84, 0, 0); N.beard.setColorAt(k, q.hair); } else N.beard.setMatrixAt(k, Z0); N.hats.forEach((h, n) => { if (n === q.hk){ put(h, k, 0, 1.84, 0, 0); col(h, hi, i); } else h.setMatrixAt(k, Z0); }); } } }
+      else if (this.skirt){ if (q.fem){ LG.setMatrixAt(k * 2, Z0); LG.setMatrixAt(k * 2 + 1, Z0); put(this.skirt, i, 0, 0, 0, 0); } else this.skirt.setMatrixAt(i, Z0); }
+      if (j !== undefined && this.skirt) this.skirt.setMatrixAt(i, Z0);
       if (this.gun){ if (q.nogun) put(this.gun, i, 0, -90, 0, 0); else if (aim) put(this.gun, i, .06, 1.45, .35, -PI / 2 + .05); else put(this.gun, i, .3, 1.05, -.05, .18, -.12); }
     }
-    for (const m of [this.legs, this.body, this.head, this.hat, this.arms, this.gun]) if (m) m.instanceMatrix.needsUpdate = true;
-    if (this.N) for (const k in this.N){ const m = this.N[k]; if (!m.isInstancedMesh) continue; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    for (const m of [this.legs, this.body, this.head, this.hat, this.arms, this.gun, this.skirt]) if (m) m.instanceMatrix.needsUpdate = true;
+    if (this.N) for (const m of this.nAll()){ m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
-  setVisible(v){ for (const m of [this.legs, this.body, this.head, this.hat, this.arms, this.gun]) if (m) m.visible = v; if (this.N) for (const k in this.N) if (this.N[k].isInstancedMesh) this.N[k].visible = v; }
+  nAll(){ const N = this.N, L = []; for (const k in N){ if (N[k].isInstancedMesh) L.push(N[k]); else if (Array.isArray(N[k])) L.push(...N[k]); } return L; }
+  setVisible(v){ for (const m of [this.legs, this.body, this.head, this.hat, this.arms, this.gun, this.skirt]) if (m) m.visible = v; if (this.N) for (const m of this.nAll()) m.visible = v; }
 }
 /* simple instanced horses for cavalry */
 class Herd {
@@ -4739,7 +4774,7 @@ const FOLK = { crowd: new Crowd(isTouch ? 150 : 250, {}), list: [] };
   const STREETS = [[[SX, -20], [SX, 104]], [[EX0, ENDS[0].z], [EX1, ENDS[0].z]], [[EX0, ENDS[1].z], [EX1, ENDS[1].z]], [[QTR.x0 + 4, QTR.main], [218, QTR.main]], [[QTR.cross[0], 136], [QTR.cross[0], 230]], [[QTR.cross[1], 136], [QTR.cross[1], 230]], [[-117.5, 167], [-85.5, 167]], [[SX - 4, 128], [222, 128]], [[0, 98], [0, 126]], [[-108, 120], [108, 120]], [[64, 125], [64, 181]], [[-33.5, 126], [-33.5, 177.5]], [[33.5, 126], [33.5, 177.5]], [[-33.5, 177.5], [33.5, 177.5]], [[-22, 107], [20, 107]], [[-200, 119], [-110, 119]], [[110, 119], [176, 119]], [[86, 108], [86, 70]], [[-40, 197], [40, 197]], [[-150, 200.5], [-80, 200.5]], [[-101, 164], [-101, 254]], [[-126, 164], [-126, 254]], [[-150, 230], [-80, 230]]];
   const W = [18, 9, 9, 22, 10, 10, 6, 8, 5, 20, 5, 6, 6, 6, 7, 9, 6, 8, 9, 6, 6, 4, 4], tot = W.reduce((a, b) => a + b, 0);
   for (let k = 0; k < FOLK.crowd.max; k++){ let r = rnd() * tot, s = 0; while (r > W[s]) r -= W[s++]; const [a, b] = STREETS[s], u = rnd(), fem = rnd() < .45;
-    const i = FOLK.crowd.add(fem ? pick(SKIRT) : pick(COATS), fem ? '#2a2420' : '#d2c9b6', fem ? pick(['#b8302a', '#d8c070', '#e8e0d0', '#3a5a8a']) : pick(['#3a3028', '#4e3c2e', '#2a2a2a']));
+    const i = FOLK.crowd.add(fem ? pick(SKIRT) : pick(COATS), fem ? '#2a2420' : '#d2c9b6', fem ? pick(['#b8302a', '#d8c070', '#e8e0d0', '#3a5a8a']) : pick(['#3a3028', '#4e3c2e', '#2a2a2a']), fem);
     const q = FOLK.crowd.p[i], side = (rnd() - .5) * 5; q.x = a[0] + (b[0] - a[0]) * u + (a[1] === b[1] ? 0 : side); q.z = a[1] + (b[1] - a[1]) * u + (a[1] === b[1] ? side : 0);
     FOLK.list.push({ q, s, a, b, u, dir: rnd() < .5 ? 1 : -1, sp: R(.7, 1.3), stop: rnd() * 8, side, flee: 0, fem, react: R(.5, 1.6) }); }
   ANIM.push(dt => { if (BATTLE.on){ FOLK.crowd.setVisible(false); return; } const near = px > -40 && px < 260 && pz > -60 && pz < 260; FOLK.crowd.setVisible(near && !CINE.on); if (!near || CINE.on) return;
@@ -6587,10 +6622,10 @@ const TOOLS = {
 class Hands {
   constructor(max){ this.p = []; this.max = max; this.D = new THREE.Object3D(); this.M = new THREE.Matrix4(); this.N = new THREE.Matrix4(); const w = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), leg = new THREE.BoxGeometry(.13, .84, .14), arm = new THREE.BoxGeometry(.1, .6, .11), body = new THREE.CylinderGeometry(.19, .25, .78, 9), skirt = new THREE.CylinderGeometry(.2, .36, .86, 10); leg.translate(0, -.42, 0); arm.translate(0, -.3, 0); body.translate(0, .36, 0); skirt.translate(0, .43, 0);
     /* the better shapes (bodies.js): a gang is a few dozen at most, so all of them, near or far */ const hi = GFX.hi, vc = () => { const m = w.clone(); m.vertexColors = hi; return m; }, tor = hi ? bkTorso({ shoulder: 1.54, collar: true }).translate(0, -.84, 0) : body;
-    this.legs = wInst(hi ? bkLeg('lapti') : leg, vc(), max * 2); this.arms = wInst(hi ? bkArm() : arm, vc(), max * 2); this.body = wInst(tor, vc(), max); this.skirt = wInst(skirt, w.clone(), max); this.head = wInst(hi ? bkHead() : new THREE.SphereGeometry(.125, 9, 7), hi ? BKM.face : PMAT.skin, max); this.hat = wInst(new THREE.CylinderGeometry(.12, .15, .16, 9), w.clone(), max); this.tool = {}; this.all = [this.legs, this.arms, this.body, this.skirt, this.head, this.hat]; if (hi){ this.hands = wInst(bkHand(), BKM.skin, max * 2); this.all.push(this.hands); } }
+    this.legs = wInst(hi ? bkLeg('lapti') : leg, vc(), max * 2); this.arms = wInst(hi ? bkArm() : arm, vc(), max * 2); this.body = wInst(tor, vc(), max); this.skirt = wInst(hi ? bkSarafan().scale(1, .74, 1) : skirt, hi ? vc() : w.clone(), max); this.head = wInst(hi ? bkHead() : new THREE.SphereGeometry(.125, 9, 7), hi ? BKM.face : PMAT.skin, max); this.hat = wInst(new THREE.CylinderGeometry(.12, .15, .16, 9), w.clone(), max); this.tool = {}; this.all = [this.legs, this.arms, this.body, this.skirt, this.head, this.hat]; if (hi){ this.hands = wInst(bkHand(), BKM.skin, max * 2); this.scarf = wInst(bkPlatok(), vc(), max); this.all.push(this.hands, this.scarf); } }
   add(o){ const i = this.p.length, q = { x: 0, z: 0, ry: 0, ph: rnd() * 6, mv: 0, aR: 0, aL: 0, bend: 0, fem: false, tool: null, ...o }; this.p.push(q); const c = LIN(q.coat || pick(['#6a5a40', '#5a4a38', '#7a6a50', '#8a7a5a', '#5a5a4a', '#9a9078'])), h = LIN(q.fem ? pick(['#b8302a', '#d8c070', '#e8e0d0', '#3a5a8a']) : pick(['#3a3028', '#8a7a58', '#4e3c2e'])), s = LIN(q.fem ? pick(['#8a2a2a', '#2a4a6a', '#6a4a2a', '#7a5a2a']) : '#c8bea8');
     this.body.setColorAt(i, c); this.hat.setColorAt(i, h); this.skirt.setColorAt(i, s); for (const k of [0, 1]){ this.arms.setColorAt(i * 2 + k, q.fem ? LIN('#e4dccb') : c); this.legs.setColorAt(i * 2 + k, s); }
-    if (q.tool && !this.tool[q.tool]){ this.tool[q.tool] = wInst(TOOLS[q.tool], wTint(), this.max); this.all.push(this.tool[q.tool]); } for (const m of [this.body, this.hat, this.skirt, this.head]) m.count = i + 1; this.legs.count = this.arms.count = (i + 1) * 2; if (this.hands) this.hands.count = (i + 1) * 2; return q; }
+    if (q.tool && !this.tool[q.tool]){ this.tool[q.tool] = wInst(TOOLS[q.tool], wTint(), this.max); this.all.push(this.tool[q.tool]); } for (const m of [this.body, this.hat, this.skirt, this.head]) m.count = i + 1; if (this.scarf){ this.scarf.count = i + 1; this.scarf.setColorAt(i, h); this.scarf.instanceColor.needsUpdate = true; } this.legs.count = this.arms.count = (i + 1) * 2; if (this.hands) this.hands.count = (i + 1) * 2; return q; }
   setVisible(v){ for (const m of this.all) m.visible = v; }
   update(){ const D = this.D, n = {}; for (const k in this.tool) n[k] = 0;
     const at = (m, i, base, x, y, z, rx, rz = 0) => { D.position.set(x, y, z); D.rotation.set(rx, 0, rz); D.scale.setScalar(1); D.updateMatrix(); this.N.multiplyMatrices(base, D.matrix); m.setMatrixAt(i, this.N); };
@@ -6598,7 +6633,7 @@ class Hands {
     this.p.forEach((q, i) => { const s = Math.sin(q.ph) * q.mv; D.position.set(q.x, floorH(q.x, q.z), q.z); D.rotation.set(0, q.ry, 0); D.scale.setScalar(q.hide ? .0001 : 1); D.updateMatrix(); R0.copy(D.matrix);
       for (const k of [0, 1]) at(this.legs, i * 2 + k, R0, k ? .1 : -.1, .86, 0, (k ? -s : s) * .55); if (q.fem) at(this.skirt, i, R0, 0, .08, 0, 0); else { D.position.set(0, -99, 0); D.updateMatrix(); this.skirt.setMatrixAt(i, D.matrix); }
       D.position.set(0, .84, 0); D.rotation.set(q.bend, 0, 0); D.scale.setScalar(1); D.updateMatrix(); T0.multiplyMatrices(R0, D.matrix);   /* everything above the hips bends together */
-      at(this.body, i, T0, 0, 0, 0, 0); at(this.head, i, T0, 0, .92, 0, 0); at(this.hat, i, T0, 0, q.fem ? .98 : 1.04, 0, 0); at(this.arms, i * 2, T0, -.25, .7, 0, q.aL - s * .3); at(this.arms, i * 2 + 1, T0, .25, .7, 0, q.aR + s * .3); if (this.hands){ at(this.hands, i * 2, T0, -.25, .7, 0, q.aL - s * .3); at(this.hands, i * 2 + 1, T0, .25, .7, 0, q.aR + s * .3); }
+      at(this.body, i, T0, 0, 0, 0, 0); at(this.head, i, T0, 0, .92, 0, 0); if (this.scarf){ if (q.fem){ at(this.scarf, i, T0, 0, .92, 0, 0); D.position.set(0, -99, 0); D.updateMatrix(); this.hat.setMatrixAt(i, D.matrix); } else { at(this.hat, i, T0, 0, 1.04, 0, 0); D.position.set(0, -99, 0); D.updateMatrix(); this.scarf.setMatrixAt(i, D.matrix); } } else at(this.hat, i, T0, 0, q.fem ? .98 : 1.04, 0, 0); at(this.arms, i * 2, T0, -.25, .7, 0, q.aL - s * .3); at(this.arms, i * 2 + 1, T0, .25, .7, 0, q.aR + s * .3); if (this.hands){ at(this.hands, i * 2, T0, -.25, .7, 0, q.aL - s * .3); at(this.hands, i * 2 + 1, T0, .25, .7, 0, q.aR + s * .3); }
       if (q.tool){ D.position.set(.25, .7, 0); D.rotation.set(q.aR + s * .3, 0, 0); D.updateMatrix(); const A = new THREE.Matrix4().multiplyMatrices(T0, D.matrix); at(this.tool[q.tool], n[q.tool]++, A, 0, q.tool === 'yoke' ? .12 : -.55, 0, q.tool === 'scythe' || q.tool === 'rake' ? -q.aR - .75 - q.bend : 0); } });
     for (const k in this.tool) this.tool[k].count = n[k]; for (const m of this.all){ m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } } }
 
