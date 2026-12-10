@@ -208,3 +208,13 @@ rep("""  add(new THREE.BoxGeometry(.24, .28, .66), HM.coat, 0, 1.98, 1.58, .95);
 """  if (GFX.hi){ const hg = bkG('ohead', () => { const h = bkHorseHead(); h.scale(1.12, 1.1, 1.14); return h; }); add(hg, bkVC(HM.coat), 0, 1.98, 1.58, .95); } else add(new THREE.BoxGeometry(.24, .28, .66), HM.coat, 0, 1.98, 1.58, .95);""")
 rep("""    add(new THREE.BoxGeometry(.15, .62, .18), HM.coat, 0, -.3, 0, 0, lg); add(new THREE.BoxGeometry(.1, .5, .1), HM.coat, 0, -.85, 0, 0, lg); add(new THREE.BoxGeometry(.13, .1, .15), HM.hoof, 0, -1.1, .01, 0, lg); legs.push(lg); }""",
 """    if (GFX.hi) add(bkG('oleg', () => { const l = bkHorseLeg(1.15); l.scale(1.25, 1, 1.2); return l; }), bkVC(HM.coat), 0, 0, 0, 0, lg); else { add(new THREE.BoxGeometry(.15, .62, .18), HM.coat, 0, -.3, 0, 0, lg); add(new THREE.BoxGeometry(.1, .5, .1), HM.coat, 0, -.85, 0, 0, lg); add(new THREE.BoxGeometry(.13, .1, .15), HM.hoof, 0, -1.1, .01, 0, lg); } legs.push(lg); }""")
+
+# ---- spruce tiers: jagged, drooping branch skirts in place of smooth cones (deterministic: the world's random stream is untouched)
+rep("function spruce(x, z, H){", """function spruceTier(r, h, sd){ const g = new THREE.ConeGeometry(r, h, 16, 2), p = g.attributes.position, a = sd * 12.9898;
+  for (let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rr = Math.hypot(x, z); if (rr < 1e-4) continue; const t = Math.atan2(z, x);
+    if (y < -h * .49){ const k = 1 + .2 * Math.sin(t * 7 + a) + .12 * Math.sin(t * 13 + a * 1.7) + .07 * Math.sin(t * 23 + a * 2.3); p.setXYZ(i, x * k, y - h * .2 * Math.max(0, k - .75), z * k); }
+    else if (Math.abs(y) < h * .01){ const k = .92 + .1 * Math.sin(t * 5 + a * .7); p.setXYZ(i, x * k, y - h * .05, z * k); } }
+  g.computeVertexNormals(); return g; }
+function spruce(x, z, H){""")
+rep("const c = new THREE.ConeGeometry(r, h, 9); c.rotateY(rnd() * PI);", "const c = spruceTier(r, h, x * .37 + z * .71 + i); c.rotateY(rnd() * PI);")
+rep("const s = new THREE.ConeGeometry(r * .7, h * .35, 9); s.translate(x, gy +", "const s = spruceTier(r * .72, h * .35, x * .37 + z * .71 + i); s.translate(x, gy +")

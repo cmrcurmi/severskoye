@@ -91,3 +91,5 @@ ANIM.push(() => { const g = WX.U.wxGrey.value, h = skyUniforms.hor.value; WX.U.w
     g.strokeStyle = 'rgba(90,64,30,.45)'; for (let i = 0; i < 14; i++){ let x = R2(0, w), y = R2(0, h); g.lineWidth = R2(.5, 1.3); g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 8; s++){ x += R2(-12, 12); y += R2(3, 14); g.lineTo(x, y); } g.stroke(); }
     speckle(g, w, h, 16000, ['#c99a45', '#f0c878', '#b88a3c', '#8a6a3a'], .05, .2, 1, 3); });
   for (const m of [M.logs, M.ext]) if (m){ m.bumpMap = m.map; m.bumpScale = m === M.logs ? .03 : .008; m.needsUpdate = true; } }
+/* foliage is left alone: mud and lichen mean nothing on needles, and woods are where surfaces overlap most */
+for (const m of [M.spruce, typeof WLEAF === 'object' ? WLEAF : null, ctyM.leaf, ctyM.bloom]) if (m) m.userData.noWear = true;
