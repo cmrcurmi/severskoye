@@ -107,3 +107,13 @@ Read `CLAUDE.md` before making changes, or have your coding assistant read it.
 ## Graphics
 
 The title page (also the ? page) has a Graphics setting: **Low** keeps the old box figures and is the fastest; **Medium** draws the people and horses near you with shaped coats, faces, hands and proper horses; **High** draws more of them in more detail, with knees that bend, sharper shadows and a finer picture. Changing it saves the game and reloads the page.
+
+The weather changes by itself, a few times a day, with the season: clear, fair with clouds, cloudy, overcast, rain and, in winter, snow. The clouds move across the sky and cast their shadows on the ground; rain falls and rings on the ponds; after it the walls are dark and the roads hold puddles that mirror the sky. The panel shows the weather under the date. Everything that stands out of doors is weathered by where it stands: mud splashed up the foot of walls, streaks under the eaves, moss and lichen on old roofs, worn ground. The huts are dressed as Russian izbas, with crossed log ends, carved window frames, shutters and gable boards, and a yard of woodpile, barrel and hay. Women wear the sarafan and headscarf, and nobody in a crowd is quite like the next: height, build, skin, beards and hats differ.
+
+At **Medium** and **High** the picture is graded like a photograph: quieter colours that grow greyer under cloud, warm light and cool shade, a vignette and a fine grain. At **High** the brightest things (the sky near the sun, flames) also glow.
+
+## Wrecking the enemy's camps
+
+Creep up to the back of an enemy camp on foot (their sentries face the road and the gate) and climb in. Inside, keep away from the soldiers: one who looks at you for long will raise the alarm. Fire their tents (the fire spreads), cut their horse lines, foul their water, or do the older work of firing the powder, burning the forage, spiking the guns and stealing the orders. A petard blows in the gate of the French camp or the Wolf's Nest.
+
+In dead ground outside each camp is a place marked **The sap**. Pay the pitmen and they will drive a gallery under the camp in about a week, if the enemy's engineers do not hear the picks first. When it is under their powder store, carry the powder down, light the fuse and get well away.
