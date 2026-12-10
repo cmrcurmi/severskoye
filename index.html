@@ -10420,7 +10420,7 @@ function faClear(){ for (const b of FA.balls) scene.remove(b.m); FA.balls.length
 { const _bl = battleLeave; battleLeave = function(){ faClear(); CB.hold = null; CB.aimT = -1; FA.fov = 0; _bl(); SABRE.g.visible = SABRE.drawn; camera.rotation.z = 0; }; }
 
 /* ------------------------------------------------------------------ the SA80: an L85A2 rifle out of its century, at the user's wish
-   9 takes it up or puts it away (F, Z or the gun case put it away too). Left button or X fires, right button raises the SUSAT (4×), R reloads, V switches between R (single shots) and A (automatic).
+   9 takes it up or puts it away (F, Z or the gun case put it away too). Left button or X fires, K (or the right button) raises the SUSAT (4×) and K again lowers it, R reloads, V switches between R (single shots) and A (automatic).
    5.56 mm, a 30-round magazine and one in the chamber; about 650 rounds a minute on automatic. The magazines never run out, but each one must be changed:
    with a round still chambered it is a quick change (2.3 s, 30 + 1); empty, the bolt has locked back and the cocking handle must be pulled as well (3.1 s).
    It works anywhere the Count is in his own body: at home, below ground, on horseback, in battle (B in battle), as a captive. Not while another man is being played (SPYM) or in a cutscene.
@@ -10500,7 +10500,7 @@ function saSnd(kind){ if (!soundOn || !ensureAudio()) return; const t0 = actx.cu
 
 /* ---- taking it up and putting it away ---- */
 function saTake(on){ if (on && !saOK()) return; SA.out = !!on; SA.aim = SA.trig = false; if (on){ if (SABRE.drawn) toggleSabre(); if (CB.hold) gunHold(null); saSnd('cock');
-    if (!SA.tip){ SA.tip = true; toast('The SA80. <b>Click</b> or <b>X</b> fires · <b>right button</b> the SUSAT sight · <b>R</b> reloads · <b>V</b> single shots or automatic · <b>9</b> puts it away.'); } }
+    if (!SA.tip){ SA.tip = true; toast('The SA80. <b>Click</b> or <b>X</b> fires · <b>K</b> (or the right button) the SUSAT sight · <b>R</b> reloads · <b>V</b> single shots or automatic · <b>9</b> puts it away.'); } }
   else if (SA.rl){ SA.rl = null; SA.mag = 30; SA.magM.visible = true; } }
 { const _ts = toggleSabre; toggleSabre = function(){ _ts(); if (SABRE.drawn && SA.out) saTake(false); }; }
 { const _gh = gunHold; gunHold = function(id){ if (id && SA.out) saTake(false); return _gh(id); }; }
@@ -10538,15 +10538,16 @@ function saBattleHit(d){ const L = BATTLE.lord, eye = camera.position.y, dx = d[
   if (!best) return; if (rnd() < clamp(1 - bs / 900, .5, .97)){ killMan(best.u, best.m); if (rnd() < .12) bSay(`The Count’s strange rifle drops a man of ${best.u.name} at ${Math.round(bs)} paces.`); } }
 
 /* ---- input: before anything else hears it, while the rifle is out ---- */
-addEventListener('keydown', e => { if (e.repeat){ if (SA.out && ['KeyX', 'KeyR', 'KeyV', 'Digit9'].includes(e.code)) e.stopImmediatePropagation(); return; }
+addEventListener('keydown', e => { if (e.repeat){ if (SA.out && ['KeyX', 'KeyR', 'KeyV', 'KeyK', 'Digit9'].includes(e.code)) e.stopImmediatePropagation(); return; }
   if (e.code === 'Digit9' && saFree()){ e.stopImmediatePropagation(); saTake(!SA.out); return; }
   if (!SA.out || !saFree()) return;
-  if (e.code === 'KeyR'){ e.stopImmediatePropagation(); saReload(); }
+  if (e.code === 'KeyK'){ e.stopImmediatePropagation(); SA.aim = !SA.aim; }
+  else if (e.code === 'KeyR'){ e.stopImmediatePropagation(); saReload(); }
   else if (e.code === 'KeyV'){ e.stopImmediatePropagation(); SA.mode = SA.mode === 'A' ? 'R' : 'A'; saSnd('sel'); CB.nameT = 1.5; }
   else if (e.code === 'KeyX'){ e.stopImmediatePropagation(); SA.trig = true; saFire(); } }, true);
 addEventListener('keyup', e => { if (e.code === 'KeyX' && SA.out) SA.trig = false; }, true);
-addEventListener('mousedown', e => { if (!SA.out || !saFree() || document.pointerLockElement !== canvas) return; if (e.button === 0){ e.stopImmediatePropagation(); SA.trig = true; saFire(); } else if (e.button === 2){ e.stopImmediatePropagation(); SA.aim = true; } }, true);
-addEventListener('mouseup', e => { if (e.button === 0) SA.trig = false; else if (e.button === 2) SA.aim = false; }, true);
+addEventListener('mousedown', e => { if (!SA.out || !saFree() || document.pointerLockElement !== canvas) return; if (e.button === 0){ e.stopImmediatePropagation(); SA.trig = true; saFire(); } else if (e.button === 2){ e.stopImmediatePropagation(); SA.aim = true; SA.rmb = true; } }, true);
+addEventListener('mouseup', e => { if (e.button === 0) SA.trig = false; else if (e.button === 2 && SA.rmb) { SA.aim = false; SA.rmb = false; } }, true);
 document.addEventListener('mousemove', e => { if (SA.ads <= .01 || document.pointerLockElement !== canvas || (typeof SCOPE !== 'undefined' && SCOPE.on)) return; const k = camera.fov / 70 - 1; yaw -= e.movementX * .0022 * k; pitch -= e.movementY * .0022 * k; });
 if (isTouch){ for (const [id, txt, b, dn, up] of [['saBtn', 'SA80', 580, () => saTake(!SA.out), null], ['saFire', 'Fire', 670, () => { if (SA.out){ SA.trig = true; saFire(); } }, () => { SA.trig = false; }], ['saRl', 'Reload', 760, () => { if (SA.out) saReload(); }, null], ['saAim', 'Sight', 850, () => { SA.aim = !SA.aim; }, null]]){
   const d = document.createElement('button'); d.id = id; d.textContent = txt; d.style.cssText = `position:absolute;right:26px;bottom:${b}px;width:72px;height:72px;border-radius:50%;background:rgba(20,16,14,.6);color:var(--ink);border:1px solid rgba(201,162,74,.8);font-size:14px;pointer-events:auto`; hud.appendChild(d); d.addEventListener('touchstart', e => { e.preventDefault(); dn(); }); if (up) d.addEventListener('touchend', up); } }
