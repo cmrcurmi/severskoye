@@ -16,7 +16,7 @@ Read this before changing anything. The game is large (about 1 MB of JavaScript 
   - `crowd` gives `Crowd`, `Herd` and `mergeStatic`.
   - `battle` gives `BATTLE`, `BFIELDS` and `UT`.
   - `outlaw` gives `WN` and `OUT`.
-  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `taverns`, `resist`, `conquest`, `raid`, `billet`, `terror`, `market`, `town`, `wilds`, `vice`, `dining`, `city`, `garden`, `garrison`, `hamlets`, `pokrov`, `play`, `fieldarms`, `thin`, then `relief` (always last: it reads the finished scene).
+  - `grounds`, then `defenses`, then `factions`, then `fortress`, then `ui8`, then `outposts`, then `map9`, then `time`, `fate`, `warworks`, `campaign`, `work`, `combat`, `escort`, `captive`, `armoury`, `acts`, `street`, `drill`, `tactics`, `school`, `host`, `country`, `nature`, `estate`, `camps`, `towns`, `church2`, `family`, `prison`, `spies`, `guns`, `hospital`, `taverns`, `resist`, `conquest`, `raid`, `sapper`, `billet`, `terror`, `market`, `town`, `wilds`, `vice`, `dining`, `city`, `garden`, `garrison`, `hamlets`, `pokrov`, `play`, `fieldarms`, `thin`, then `relief` (always last: it reads the finished scene).
 - **Never edit `index.html` directly.**
 
 ## Core conventions (defined in base.html)
@@ -151,6 +151,7 @@ Wrap them:
 | resist | the grey cloak (P, `G.cloak`: nobody knows the Count in it) and the brotherhood in the village (`G.rsv`, `ensureRsv`, `RSV`): Stepan the carter, the drying barn, its stages from grumbling to blood |
 | conquest | who holds which fort (`G.own`), battles fought to the flag (`BATTLE.fin`), the General in command (`BATTLE.auto`, P), the Count in his own body on the field (`BATTLE.body`, B) |
 | raid | inside an enemy camp, in the cloak or after its field party is beaten: powder, forage, guns, the colonel's papers (`RAID`, `G.sab[k]`) |
+| sapper | breaking into the enemy camps and wrecking them (`SAP`): over the back palisade unseen (`CAMPS[k].sneak`, `c.seen`; the back is dead ground on foot, `sapBack`), a petard on the gate; inside, the tents (fire spreads to the forage), the horse lines and the water casks (`sabX(k)`); a mine gallery from a sap head outside (`G.sap[k]`, `ensureSap`: dig, ready, charged, spent; the enemy may hear it) that lifts the middle of the camp (`sapBoom`) |
 | billet | the French and Poles quartered on the farms they hold (`G.bil`, `BIL`) |
 | terror | hunting the brotherhood by fear (`G.ter`): searches, the round-up at the well, the raid on the barn |
 | market | the Gostiny Dvor (`MKT.dv`, `MKT.shops` and their keepers) south of the high road; the Blue Lantern's women (`LANT`, `lantOps`); `ensureVice` |
